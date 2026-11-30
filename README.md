@@ -1,4 +1,4 @@
-# Kystblikk 0.6
+# Kystblikk 0.7
 
 Kjørbar webprototype med daglig, defensiv import av redskapsdata.
 
@@ -6,6 +6,9 @@ Kjørbar webprototype med daglig, defensiv import av redskapsdata.
 
 - Responsivt Kystblikk-grensesnitt med kart, filter og siste funn.
 - KSDK-telleren summerer bare antall redskaper funnet i inneværende kalenderår. Årstallet beregnes i nettleseren og oppdateres automatisk ved midnatt, også når året skifter.
+- Dykketokt er hovedflyten: lagre siste posisjon, se tidligere besøkte områder og sammenligne dem med KSDK-funn i samme kart.
+- Besøk lagres lokalt i nettleseren på enheten. De deles ikke automatisk med andre telefoner eller klubbmedlemmer.
+- Planlagt plass for algedata fra Mattilsynet er tydelig merket «Ikke aktivert». Appen viser ingen oppdiktede algevurderinger.
 - Automatisk henting fra Fiskeridirektoratets ArcGIS-tjeneste for opprenskingstokt.
 - Automatisk forsøk på CSV-eksport fra statistikken for tapte og funne fritidsfiskeredskaper.
 - Klubbfilter for `Karmøy Sportsdykker Klubb`, også med vanlige navnevarianter.

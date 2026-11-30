@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#061827">
-  <title>Kystblikk – redskapsfunn</title>
+  <title>Kystblikk – planlegg dykketokt</title>
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="styles.css">
@@ -21,10 +21,10 @@
   <main>
     <section id="oversikt" class="hero glass">
       <div class="hero-copy">
-        <p class="eyebrow">KARMØY · DYKKING · REDSKAPSOPPRYDDING</p>
-        <h1>Se hva som er funnet<br><em>under overflaten.</em></h1>
-        <p class="lede">Daglig oppdatert oversikt over rapporterte funn fra Karmøy Sportsdykker Klubb og Fiskeridirektoratets opprenskingstokt.</p>
-        <div class="hero-actions"><a class="primary" href="#kart">Åpne kart</a><a class="secondary" href="#funn">Se siste funn</a></div>
+        <p class="eyebrow">KARMØY · DYKKETOKT · TEINEOPPRYDDING</p>
+        <h1>Planlegg neste<br><em>dykketokt.</em></h1>
+        <p class="lede">Se siste posisjon, tidligere besøkte områder og funn fra Karmøy Sportsdykkerklubb før dere vurderer dagens tokt.</p>
+        <div class="hero-actions"><a class="primary" href="#tokt">Planlegg tokt</a><a class="secondary" href="#kart">Åpne kart</a></div>
       </div>
       <div class="diver-art" aria-hidden="true">
         <svg viewBox="0 0 420 320" role="img">
@@ -43,19 +43,40 @@
       </div>
     </section>
 
-    <section class="stats" aria-label="Datastatus">
-      <article class="stat glass"><span class="stat-icon green">●</span><div><strong id="club-count" aria-live="polite">–</strong><small id="club-count-label">Redskaper funnet av KSDK i inneværende år</small></div></article>
-      <article class="stat glass"><span class="stat-icon yellow">●</span><div><strong id="official-count">–</strong><small>Offentlige funn</small></div></article>
-      <article class="stat glass"><span class="stat-icon cyan">↻</span><div><strong id="last-update">–</strong><small>Sist oppdatert</small></div></article>
+    <section class="stats" aria-label="Toktoversikt">
+      <article class="stat glass primary-stat"><span class="stat-icon green">●</span><div><strong id="club-count" aria-live="polite">–</strong><small id="club-count-label">Redskaper funnet av KSDK i inneværende år</small></div></article>
+      <article class="stat glass"><span class="stat-icon cyan">⌖</span><div><strong id="last-place">Ikke lagret</strong><small id="last-place-meta">Lagre posisjonen på neste tokt</small></div></article>
+      <article class="stat glass"><span class="stat-icon purple">◆</span><div><strong id="visited-count">0</strong><small>tidligere besøkte områder på denne enheten</small></div></article>
+    </section>
+
+    <section id="tokt" class="mission-grid">
+      <article class="mission-card glass">
+        <p class="eyebrow">DAGENS TOKT</p>
+        <h2>Lagre hvor dere var</h2>
+        <p>Gi området et navn og lagre telefonens posisjon når dere er på stedet. Siste posisjon og tidligere områder vises sammen med KSDK-funn i kartet.</p>
+        <label for="area-name">Navn på området <span>(valgfritt)</span></label>
+        <div class="position-form">
+          <input id="area-name" maxlength="80" autocomplete="off" placeholder="For eksempel Veavågen nord">
+          <button id="save-position" class="action-button" type="button">Lagre posisjon nå</button>
+        </div>
+        <p id="position-message" class="position-message" aria-live="polite">Posisjonen lagres bare på denne enheten.</p>
+        <button id="show-last" class="secondary-button" type="button" disabled>Vis siste posisjon i kartet</button>
+      </article>
+
+      <article class="mission-card glass">
+        <div class="mission-card-heading"><div><p class="eyebrow">TIDLIGERE OMRÅDER</p><h2>Hvor har vi vært?</h2></div><span class="local-badge">Lokalt lagret</span></div>
+        <div id="visits-list" class="visits-list"><p class="empty-state">Ingen tidligere områder er lagret på denne enheten.</p></div>
+      </article>
     </section>
 
     <section id="kart" class="section-grid">
-      <div class="section-heading"><p class="eyebrow">SJØKART</p><h2>Redskapsfunn i kartet</h2><p>Grønt viser klubbregistreringer. Gult viser funn fra Fiskeridirektoratets opprenskingstokt.</p></div>
+      <div class="section-heading"><p class="eyebrow">TOKTKART</p><h2>Besøk og KSDK-funn</h2><p>Blå firkant viser siste posisjon, lilla viser tidligere besøk og grønt viser redskapsfunn fra Karmøy Sportsdykkerklubb.</p></div>
       <div class="map-shell glass">
         <div class="map-toolbar" role="group" aria-label="Kartfilter">
-          <button class="filter active" data-filter="all">Alle</button>
-          <button class="filter" data-filter="club_report">KSDK</button>
-          <button class="filter" data-filter="official_cleanup">Fiskeridirektoratet</button>
+          <button class="filter active" data-filter="mission">Tokt + KSDK</button>
+          <button class="filter" data-filter="visits">Besøkte områder</button>
+          <button class="filter" data-filter="club_report">Bare KSDK-funn</button>
+          <button class="filter" data-filter="all">Alle offentlige kilder</button>
         </div>
         <div id="map" aria-label="Kart over redskapsfunn"></div>
         <div id="map-empty" class="map-empty" hidden>Ingen kartpunkter i valgt datasett.</div>
@@ -63,13 +84,18 @@
     </section>
 
     <section id="funn" class="findings glass">
-      <div class="section-heading compact"><p class="eyebrow">SISTE REGISTRERINGER</p><h2>Funn og opprydding</h2></div>
+      <div class="section-heading compact"><p class="eyebrow">KARMØY SPORTSDYKKERKLUBB</p><h2>Siste registrerte funn</h2></div>
       <div id="findings-list" class="findings-list"><div class="skeleton"></div><div class="skeleton"></div></div>
       <p id="data-note" class="data-note"></p>
     </section>
+
+    <section class="future-card glass" aria-labelledby="algae-title">
+      <div><p class="eyebrow">SENERE</p><h2 id="algae-title">Algedata for skjellsanking</h2><p>Planlagt kartlag fra Mattilsynet. Ingen algevurderinger vises før en pålitelig datakilde er koblet til og kontrollert.</p></div>
+      <span class="planned-badge">Ikke aktivert</span>
+    </section>
   </main>
 
-  <footer><span>Kystblikk</span><span>Planleggingsverktøy – ikke navigasjonskart</span></footer>
+  <footer><span>Kystblikk</span><span>Planleggingsverktøy – ikke navigasjonskart eller sikkerhetsvurdering</span></footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="app.js"></script>

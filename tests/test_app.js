@@ -4,7 +4,9 @@ const {
   yearFromValue,
   featureYear,
   gearQuantity,
-  countClubGearForYear
+  countClubGearForYear,
+  normalizeVisitHistory,
+  countVisitedAreas
 } = require('../app.js');
 
 const club = (date, quantity = 1, extra = {}) => ({
@@ -43,4 +45,24 @@ test('club total includes only gear from the selected calendar year', () => {
   assert.equal(countClubGearForYear(features, 2025), 8);
   assert.equal(countClubGearForYear(features, 2026), 5);
   assert.equal(countClubGearForYear(features, 2027), 11);
+});
+
+test('visit history is validated, sorted newest first and limited to valid positions', () => {
+  const visits = normalizeVisitHistory([
+    { id: 'old', lat: 59.2, lon: 5.2, visitedAt: '2026-01-01T10:00:00Z', name: 'Gammelt område' },
+    { id: 'bad', lat: 190, lon: 5.2, visitedAt: '2026-11-01T10:00:00Z', name: 'Ugyldig' },
+    { id: 'new', lat: '59.3', lon: '5.3', visitedAt: '2026-11-30T10:00:00Z', name: 'Nytt område' }
+  ]);
+  assert.equal(visits.length, 2);
+  assert.equal(visits[0].id, 'new');
+  assert.equal(visits[1].id, 'old');
+});
+
+test('nearby visits count as one previously visited area', () => {
+  const visits = [
+    { lat: 59.3001, lon: 5.3001, visitedAt: '2026-11-30T10:00:00Z' },
+    { lat: 59.3004, lon: 5.3004, visitedAt: '2026-11-29T10:00:00Z' },
+    { lat: 59.3100, lon: 5.3100, visitedAt: '2026-11-28T10:00:00Z' }
+  ];
+  assert.equal(countVisitedAreas(visits), 2);
 });

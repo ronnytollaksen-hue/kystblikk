@@ -19,7 +19,7 @@ ARCGIS_BASE = os.getenv("FISKERIDIR_ARCGIS_URL", "https://gis.fiskeridir.no/serv
 DEFAULT_CLUB_CSV = "https://public.tableau.com/views/InteractiveVisualization_0/Dashboard3.csv?:showVizHome=no"
 CLUB_CSV_URL = os.getenv("KSDK_CSV_URL", DEFAULT_CLUB_CSV)
 CLUB_TARGETS = ("karmoy sportsdykker klubb", "karmoy sportsdykkerklubb", "karmoy sportsdykker")
-USER_AGENT = os.getenv("KYSTBLIKK_USER_AGENT", "Kystblikk/0.6 (daily public-data sync; contact: set KYSTBLIKK_USER_AGENT)")
+USER_AGENT = os.getenv("KYSTBLIKK_USER_AGENT", "Kystblikk/0.7 (daily public-data sync; contact: set KYSTBLIKK_USER_AGENT)")
 TIMEOUT = int(os.getenv("KYSTBLIKK_TIMEOUT", "45"))
 
 
