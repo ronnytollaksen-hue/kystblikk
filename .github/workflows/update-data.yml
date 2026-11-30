@@ -44,6 +44,30 @@ jobs:
       - name: Hent og kontroller årets KSDK-funn
         run: python scripts/update_data.py
 
+      - name: Bekreft at live-nedlastingen faktisk lyktes
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          status = json.loads(Path("data/status.json").read_text(encoding="utf-8"))
+          report = status.get("sources", {}).get("club_reports", {})
+          network_methods = {
+              "tableau_crosstab_browser",
+              "tableau_bootstrap",
+              "discovered_csv",
+              "explicit_csv",
+          }
+          method = report.get("method")
+          count = int(report.get("count") or 0)
+          if report.get("status") != "ok" or method not in network_methods or count < 1:
+              raise SystemExit(f"Live-nedlastingen er ikke verifisert: {report}")
+          if method == "tableau_crosstab_browser" and not report.get("worksheet"):
+              raise SystemExit("Crosstab-nedlastingen mangler bekreftet regneark")
+          print(f"Live-nedlasting verifisert: {count} funn via {method}")
+          PY
+
       - name: Kjør importtestene
         run: python -m pytest -q
 
