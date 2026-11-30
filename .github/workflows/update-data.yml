@@ -16,11 +16,12 @@ concurrency:
 jobs:
   update-data:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       # Valgfri reserve hvis automatisk oppdagelse av Tableau-visningen feiler.
       KYSTBLIKK_TABLEAU_VIEW_URL: ${{ vars.KYSTBLIKK_TABLEAU_VIEW_URL }}
       KYSTBLIKK_TABLEAU_CSV_URL: ${{ secrets.KYSTBLIKK_TABLEAU_CSV_URL }}
+      KYSTBLIKK_TABLEAU_SHEET: ${{ vars.KYSTBLIKK_TABLEAU_SHEET }}
 
     steps:
       - name: Hent prosjektet
@@ -36,13 +37,15 @@ jobs:
           cache-dependency-path: requirements-data.txt
 
       - name: Installer dataverktøy
-        run: python -m pip install --disable-pip-version-check -r requirements-data.txt
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements-data.txt
+          python -m playwright install --with-deps chromium
 
       - name: Hent og kontroller årets KSDK-funn
         run: python scripts/update_data.py
 
       - name: Kjør importtestene
-        run: python -m pytest -q tests/test_update_data.py
+        run: python -m pytest -q
 
       - name: Publiser bare verifiserte dataendringer
         shell: bash
