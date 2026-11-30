@@ -89,7 +89,8 @@ def test_scraper_opens_map_story_point(monkeypatch):
             return types.SimpleNamespace(worksheets=[sheet])
 
     class FakeTS:
-        def loads(self, _url):
+        def loads(self, _url, params=None):
+            assert params == {":embed": "y", ":showVizHome": "no"}
             return None
         def getWorkbook(self):
             return Workbook()
@@ -128,3 +129,24 @@ def test_atomic_outputs_from_local_input(tmp_path: Path):
     assert len(geojson["features"]) == 1
     assert report["sources"]["club_reports"]["status"] == "ok"
     assert report["sources"]["club_reports"]["count"] == 1
+
+
+def test_csv_candidates_keep_tableau_colon_parameter_literal():
+    urls = module.csv_candidates(module.DEFAULT_TABLEAU_VIEW_URL, 2026, module.DEFAULT_CLUB)
+    assert urls
+    assert "?:showVizHome=no" in urls[0]
+    assert "%3AshowVizHome" not in urls[0]
+
+
+def test_public_source_url_removes_query_secrets():
+    value = "https://tableau.example/views/book/sheet.csv?:showVizHome=no&ticket=secret"
+    assert module.public_source_url(value) == "https://tableau.example/views/book/sheet.csv"
+
+
+def test_zip_download_uses_largest_csv():
+    archive = io.BytesIO()
+    import zipfile
+    with zipfile.ZipFile(archive, "w") as output:
+        output.writestr("small.csv", b"a")
+        output.writestr("map.csv", make_crosstab())
+    assert module.parse_crosstab(module.unpack_download(archive.getvalue(), "tableau.zip"))[0].id == "gear-1"

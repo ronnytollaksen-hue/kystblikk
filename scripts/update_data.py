@@ -22,6 +22,7 @@ import re
 import sys
 import tempfile
 import unicodedata
+import zipfile
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -37,6 +38,10 @@ from urllib3.util.retry import Retry
 OFFICIAL_PAGE_URL = (
     "https://www.fiskeridir.no/statistikk-tall-og-analyse/"
     "data-og-statistikk-om-turist--og-fritidsfiske/tapte-og-funne-reiskap"
+)
+DEFAULT_TABLEAU_VIEW_URL = (
+    "https://tableau.fiskeridir.no/t/Internet/views/"
+    "Funnet_Tapt_Redskap/Funnetredskapkart"
 )
 DEFAULT_CLUB = "Karmøy Sportsdykker klubb"
 SOURCE_NAME = "Fritidsfiskeappen"
@@ -255,7 +260,164 @@ def csv_candidates(view_url: str, year: int, club: str) -> list[str]:
         {**original, ":showVizHome": "no", "Year": str(year), "Dykkarklubb": club},
         {**original, ":showVizHome": "no"},
     ]
-    return [urlunsplit((parts.scheme, parts.netloc, base_path, urlencode(q), "")) for q in query_sets]
+    # Tableau uses parameter names beginning with a literal colon. Keeping the
+    # colon readable avoids servers that do not decode ``%3AshowVizHome``.
+    return [
+        urlunsplit((parts.scheme, parts.netloc, base_path, urlencode(q, safe=":"), ""))
+        for q in query_sets
+    ]
+
+
+def unpack_download(data: bytes, filename: str = "") -> bytes:
+    """Return a CSV payload from a Tableau browser download.
+
+    Tableau normally returns one CSV file, but can package the result as a ZIP
+    when the selected view contains more than one sheet.
+    """
+    if data.startswith(b"PK\x03\x04") or filename.casefold().endswith(".zip"):
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                names = [name for name in archive.namelist() if name.casefold().endswith((".csv", ".txt"))]
+                if not names:
+                    raise ImportFailure("Tableau-ZIP-filen inneholdt ingen CSV-fil")
+                return archive.read(max(names, key=lambda name: archive.getinfo(name).file_size))
+        except zipfile.BadZipFile as exc:
+            raise ImportFailure("Tableau returnerte en ugyldig ZIP-fil") from exc
+    return data
+
+
+def _sheet_score(name: str) -> tuple[int, str]:
+    key = compact_key(name)
+    preferred = compact_key(os.getenv("KYSTBLIKK_TABLEAU_SHEET", "Funnetredskapkart"))
+    if key == preferred:
+        return (0, key)
+    if "funnetredskapkart" in key or ("funnet" in key and "kart" in key):
+        return (1, key)
+    if "redskap" in key and "kart" in key:
+        return (2, key)
+    return (3, key)
+
+
+def browser_crosstab(view_url: str) -> tuple[list[Find], dict[str, Any]]:
+    """Download the worksheet crosstab through Tableau's supported API.
+
+    The simple ``view.csv`` endpoint exports the dashboard summary, not the
+    underlying map worksheet. This method performs the same crosstab export as
+    Tableau's Download menu, using a short-lived headless Chromium session.
+    """
+    try:
+        from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+        from playwright.sync_api import sync_playwright
+    except ImportError as exc:
+        raise ImportFailure("Playwright er ikke installert") from exc
+
+    parts = urlsplit(view_url)
+    if parts.scheme not in {"http", "https"} or not parts.netloc or "/views/" not in parts.path:
+        raise ImportFailure("Ugyldig Tableau-visningsadresse")
+
+    clean_view = urlunsplit((parts.scheme, parts.netloc, parts.path.rstrip("/"), parts.query, ""))
+    api_url = f"{parts.scheme}://{parts.netloc}/javascripts/api/tableau.embedding.3.latest.min.js"
+    # Values are JSON encoded before interpolation so quotes and non-ASCII text
+    # cannot break the module script.
+    view_js = json.dumps(clean_view, ensure_ascii=False)
+    api_js = json.dumps(api_url, ensure_ascii=False)
+    page_html = f"""<!doctype html>
+<html><head><meta charset=\"utf-8\"><title>Kystblikk Tableau export</title></head>
+<body><div id=\"state\">Laster Tableau</div>
+<script type=\"module\">
+import {{ TableauEventType, CrosstabFileFormat }} from {api_js};
+const state = document.getElementById('state');
+const viz = document.createElement('tableau-viz');
+viz.id = 'kystblikk-viz';
+viz.src = {view_js};
+viz.setAttribute('toolbar', 'hidden');
+viz.setAttribute('hide-tabs', '');
+viz.style.width = '1280px';
+viz.style.height = '900px';
+
+function collectSheets(sheet, output = []) {{
+  if (!sheet) return output;
+  if (sheet.name) output.push(sheet.name);
+  if (sheet.worksheets) {{
+    for (const child of sheet.worksheets) collectSheets(child, output);
+  }}
+  if (sheet.activeStoryPoint && sheet.activeStoryPoint.containedSheet) {{
+    collectSheets(sheet.activeStoryPoint.containedSheet, output);
+  }}
+  return output;
+}}
+
+viz.addEventListener(TableauEventType.FirstInteractive, () => {{
+  const names = [...new Set(collectSheets(viz.workbook.activeSheet))];
+  window.kystblikkTableau = {{
+    ready: true,
+    names,
+    exportSheet: async (name) => viz.exportCrosstabAsync(name, CrosstabFileFormat.CSV)
+  }};
+  state.textContent = 'Klar: ' + names.join(', ');
+}});
+window.addEventListener('error', event => {{ window.kystblikkError = String(event.message || event.error); }});
+window.addEventListener('unhandledrejection', event => {{ window.kystblikkError = String(event.reason); }});
+document.body.appendChild(viz);
+</script></body></html>"""
+
+    errors: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="kystblikk-tableau-") as temp_dir:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(
+                headless=True,
+                args=["--no-sandbox", "--disable-dev-shm-usage"],
+            )
+            context = browser.new_context(accept_downloads=True, locale="nb-NO")
+            page = context.new_page()
+            try:
+                page.set_content(page_html, wait_until="domcontentloaded", timeout=60_000)
+                page.wait_for_function(
+                    "window.kystblikkTableau?.ready === true || Boolean(window.kystblikkError)",
+                    timeout=150_000,
+                )
+                browser_error = page.evaluate("window.kystblikkError || ''")
+                if browser_error:
+                    raise ImportFailure(f"Tableau-visningen feilet i nettleseren: {browser_error}")
+                names = page.evaluate("window.kystblikkTableau.names") or []
+                requested = os.getenv("KYSTBLIKK_TABLEAU_SHEET", "").strip()
+                if requested and requested not in names:
+                    names.insert(0, requested)
+                names = sorted(dict.fromkeys(str(name) for name in names if str(name).strip()), key=_sheet_score)
+                if not names:
+                    # The stable view is itself a worksheet; this known name is
+                    # a safe final candidate if Tableau omits sheet metadata.
+                    names = ["Funnetredskapkart"]
+
+                for name in names:
+                    try:
+                        with page.expect_download(timeout=120_000) as download_info:
+                            page.evaluate(
+                                "async name => await window.kystblikkTableau.exportSheet(name)",
+                                name,
+                            )
+                        download = download_info.value
+                        target = Path(temp_dir) / (download.suggested_filename or f"{compact_key(name)}.csv")
+                        download.save_as(target)
+                        payload = unpack_download(target.read_bytes(), target.name)
+                        finds = parse_crosstab(payload)
+                        if finds:
+                            return finds, {
+                                "method": "tableau_crosstab_browser",
+                                "url": clean_view,
+                                "worksheet": name,
+                                "download": download.suggested_filename,
+                            }
+                    except Exception as exc:
+                        errors.append(f"{name}: {exc}")
+            except PlaywrightTimeoutError as exc:
+                errors.append(f"Tableau ble ikke klar innen tidsgrensen: {exc}")
+            finally:
+                context.close()
+                browser.close()
+
+    detail = " | ".join(errors[-6:]) if errors else "ingen nedlasting startet"
+    raise ImportFailure("Crosstab-nedlasting i nettleser feilet. " + detail)
 
 
 def decode_delimited(data: bytes) -> tuple[list[list[str]], str]:
@@ -407,7 +569,10 @@ def scrape_tableau(view_url: str) -> tuple[list[Find], dict[str, Any]]:
         raise ImportFailure("TableauScraper er ikke installert") from exc
 
     ts = TS()
-    ts.loads(view_url)
+    # Supplying the embed parameters explicitly is required by newer Tableau
+    # Server releases; without them the URL can return the normal landing page
+    # instead of the bootstrap configuration.
+    ts.loads(view_url, params={":embed": "y", ":showVizHome": "no"})
     workbook = ts.getWorkbook()
     diagnostics: list[dict[str, Any]] = []
     best: list[Find] = []
@@ -535,6 +700,9 @@ def source_from_network(session: requests.Session, year: int, club: str,
     explicit_view = os.getenv("KYSTBLIKK_TABLEAU_VIEW_URL", "").strip()
     if explicit_view:
         views.append(explicit_view)
+    # This is the current stable worksheet behind the official page. Keep it as
+    # a known starting point while still discovering future replacements.
+    views.append(DEFAULT_TABLEAU_VIEW_URL)
     try:
         page = get_bytes(session, page_url).decode("utf-8", errors="replace")
         views.extend(discover_tableau_views(page, page_url))
@@ -543,6 +711,12 @@ def source_from_network(session: requests.Session, year: int, club: str,
 
     views = list(dict.fromkeys(views))
     for view in views:
+        try:
+            finds, diagnostics = browser_crosstab(view)
+            if finds:
+                return finds, diagnostics
+        except Exception as exc:
+            errors.append(f"tableau_crosstab_browser {view}: {exc}")
         try:
             finds, diagnostics = scrape_tableau(view)
             if finds:
@@ -561,6 +735,17 @@ def source_from_network(session: requests.Session, year: int, club: str,
     raise ImportFailure("Automatisk kilde ga ingen gyldige kartdata. " + detail)
 
 
+def public_source_url(value: Any) -> str:
+    """Remove filters, tickets and other query secrets before publishing status."""
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    parts = urlsplit(text)
+    if parts.scheme in {"http", "https"} and parts.netloc:
+        return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+    return Path(text).name
+
+
 def make_status(existing: dict[str, Any], *, now: str, year: int, club: str,
                 count: int, source: dict[str, Any], categories: Counter[str]) -> dict[str, Any]:
     status = dict(existing)
@@ -576,7 +761,8 @@ def make_status(existing: dict[str, Any], *, now: str, year: int, club: str,
         "categories": dict(categories),
         "source": SOURCE_NAME,
         "method": source.get("method"),
-        "url": source.get("url"),
+        "url": public_source_url(source.get("url")),
+        "worksheet": source.get("worksheet"),
         "checked_at": now,
     }
     status["sources"] = sources
