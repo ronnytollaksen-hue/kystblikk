@@ -1,361 +1,657 @@
 #!/usr/bin/env python3
-"""Build Kystblikk's normalized map data from a Fiskeridirektoratet Tableau export.
+"""Daily, defensive import of KSDK finds from Fiskeridirektoratet Tableau.
 
-The Tableau "Kart Funnet" crosstab is a matrix: one tool is repeated on four
-rows (Depth, Latitude, Longitude and Rope). This script groups rows by the stable
-ID field before counting or writing GeoJSON, so one tool is always one feature.
+The importer never replaces valid map data when a download is malformed or
+unexpectedly incomplete. It supports three source strategies, in this order:
+1. An explicit KYSTBLIKK_TABLEAU_CSV_URL.
+2. A Tableau view URL (explicit or discovered from the official page) through
+   TableauScraper.
+3. Tableau's documented .csv view endpoint.
+
+It also parses the UTF-16 crosstab produced by Download -> Crosstab.
 """
-
 from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
+import html
 import io
 import json
 import os
 import re
 import sys
 import tempfile
-import urllib.request
+import unicodedata
 from collections import Counter
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
+from urllib.parse import parse_qsl, quote, urlencode, urljoin, urlsplit, urlunsplit
+from zoneinfo import ZoneInfo
 
-ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_INPUT = ROOT / "data" / "source" / "Kart Funnet.csv"
-DEFAULT_GEOJSON = ROOT / "data" / "gear.geojson"
-DEFAULT_STATUS = ROOT / "data" / "status.json"
-DEFAULT_CLUB = "Karmøy Sportsdykker klubb"
-SOURCE_PAGE = (
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+OFFICIAL_PAGE_URL = (
     "https://www.fiskeridir.no/statistikk-tall-og-analyse/"
     "data-og-statistikk-om-turist--og-fritidsfiske/tapte-og-funne-reiskap"
 )
-
-GEAR_GROUP = {
-    "LobsterTrap": "Teine",
-    "FykeNet": "Ruse",
-    "Net": "Garn",
-    "Other": "Annet",
-}
-SEABED_CONDITION = {
-    "Rocky": "Stein",
-    "Sand": "Sand",
-    "Mountain": "Fjell",
-}
-SEABED_LANDSCAPE = {
-    "Slope": "Skrånende",
-    "Steep slope": "Bratt skråning",
-    "Flat": "Flatt",
-}
+DEFAULT_CLUB = "Karmøy Sportsdykker klubb"
+SOURCE_NAME = "Fritidsfiskeappen"
+USER_AGENT = "Kystblikk/1.0 (+https://github.com/ronnytollaksen-hue/kystblikk)"
+OSLO = ZoneInfo("Europe/Oslo")
 
 
-def _norm(value: str) -> str:
-    return " ".join((value or "").replace("\xa0", " ").split()).casefold()
+class ImportFailure(RuntimeError):
+    """A source failed validation; current published data must be preserved."""
 
 
-def _decode(data: bytes) -> str:
-    encodings = ["utf-16"] if data.startswith((b"\xff\xfe", b"\xfe\xff")) else []
-    encodings += ["utf-8-sig", "cp1252", "latin-1"]
-    for encoding in encodings:
-        try:
-            return data.decode(encoding)
-        except UnicodeDecodeError:
-            continue
-    raise ValueError("CSV-en kunne ikke dekodes")
+@dataclass
+class Find:
+    id: str
+    club: str
+    found_date: str
+    latitude: float
+    longitude: float
+    gear_type: str
+    tool_type: str = ""
+    trap_size: str = ""
+    depth_m: float | None = None
+    seabed_condition: str = ""
+    seabed_landscape: str = ""
+    growth: str = ""
+    rope: float | None = None
+    created: str = ""
+    updated: str = ""
+    source_row: dict[str, Any] = field(default_factory=dict, repr=False)
+
+    @property
+    def year(self) -> int:
+        return datetime.fromisoformat(self.found_date.replace("Z", "+00:00")).year
+
+    def to_feature(self) -> dict[str, Any]:
+        props = {
+            "id": self.id,
+            "club": self.club,
+            "dykkarklubb": self.club,
+            "found_date": self.found_date,
+            "foundDate": self.found_date,
+            "date": self.found_date[:10],
+            "year": self.year,
+            "gear_type": self.gear_type,
+            "type": self.gear_type,
+            "category": self.gear_type,
+            "tool_type": self.tool_type,
+            "trap_size": self.trap_size,
+            "depth_m": self.depth_m,
+            "depth": self.depth_m,
+            "seabed_condition": self.seabed_condition,
+            "seabed": self.seabed_condition,
+            "seabed_landscape": self.seabed_landscape,
+            "growth": self.growth,
+            "rope": self.rope,
+            "created": self.created,
+            "updated": self.updated,
+            "source": SOURCE_NAME,
+        }
+        return {
+            "type": "Feature",
+            "id": self.id,
+            "geometry": {"type": "Point", "coordinates": [self.longitude, self.latitude]},
+            "properties": props,
+        }
 
 
-def _delimiter(text: str) -> str:
-    sample = "\n".join(text.splitlines()[:5])
-    try:
-        return csv.Sniffer().sniff(sample, delimiters="\t;,").delimiter
-    except csv.Error:
-        return "\t" if "\t" in sample else ";"
+def norm(value: Any) -> str:
+    text = "" if value is None else str(value)
+    text = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in text if not unicodedata.combining(ch)).casefold().strip()
 
 
-def _number(value: str | None) -> float | None:
+def compact_key(value: Any) -> str:
+    return re.sub(r"[^a-z0-9]", "", norm(value))
+
+
+def parse_number(value: Any) -> float | None:
     if value is None:
         return None
-    clean = value.strip().replace("\xa0", "").replace(" ", "").replace(",", ".")
-    if not clean:
+    text = str(value).strip().replace("\u00a0", "").replace(" ", "")
+    if not text:
         return None
+    if text.count(",") == 1 and text.count(".") == 0:
+        text = text.replace(",", ".")
+    elif text.count(",") and text.count("."):
+        if text.rfind(",") > text.rfind("."):
+            text = text.replace(".", "").replace(",", ".")
+        else:
+            text = text.replace(",", "")
     try:
-        return float(clean)
+        return float(text)
     except ValueError:
         return None
 
 
-def _date(value: str) -> tuple[str, int]:
-    value = (value or "").strip()
-    for fmt in ("%d.%m.%Y %H:%M:%S", "%d.%m.%Y %H:%M", "%d.%m.%Y", "%Y-%m-%dT%H:%M:%S"):
+def parse_date(value: Any) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    candidates = (
+        "%d.%m.%Y %H:%M:%S",
+        "%d.%m.%Y %H:%M",
+        "%d.%m.%Y",
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%dT%H:%M:%S",
+        "%Y-%m-%d",
+    )
+    for fmt in candidates:
         try:
-            parsed = datetime.strptime(value, fmt)
-            return parsed.isoformat(), parsed.year
+            dt = datetime.strptime(text, fmt)
+            return dt.replace(tzinfo=OSLO).isoformat()
         except ValueError:
             pass
-    raise ValueError(f"Ugyldig funndato: {value!r}")
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=OSLO)
+        return dt.isoformat()
+    except ValueError:
+        return ""
 
 
-def _safe_id(row: dict[str, str], lat: float, lon: float) -> str:
-    existing = row.get("ID", "").strip()
-    if existing:
-        return existing
-    basis = "|".join(
-        [
-            row.get("Dykkarklubb", ""),
-            row.get("FoundDate", ""),
-            f"{lat:.8f}",
-            f"{lon:.8f}",
-            row.get("ToolType", ""),
-        ]
+def gear_label(group: str, tool_type: str, trap_size: str) -> str:
+    group_n, tool_n, size_n = norm(group), norm(tool_type), norm(trap_size)
+    if "teine" in group_n or "lobstertrap" in tool_n:
+        if size_n == "large":
+            return "Stor teine"
+        if size_n == "small":
+            return "Liten teine"
+        return "Teine"
+    if "ruse" in group_n or "fykenet" in tool_n:
+        return "Ruse"
+    if "garn" in group_n or tool_n == "net":
+        return "Garn"
+    return "Annet"
+
+
+def request_session() -> requests.Session:
+    session = requests.Session()
+    retry = Retry(
+        total=4,
+        connect=4,
+        read=4,
+        backoff_factor=1.5,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=frozenset({"GET"}),
     )
-    return "fingerprint-" + hashlib.sha256(basis.encode("utf-8")).hexdigest()[:24]
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    session.headers.update({"User-Agent": USER_AGENT, "Accept": "text/html,text/csv,*/*"})
+    return session
 
 
-def _gear_detail(row: dict[str, str], group: str) -> str:
-    if group != "Teine":
-        return group
-    size = row.get("LobsterTrapSizeType", "")
-    return {"Small": "Liten teine", "Large": "Stor teine"}.get(size, "Teine")
+def get_bytes(session: requests.Session, url: str, timeout: int = 90) -> bytes:
+    response = session.get(url, timeout=timeout)
+    response.raise_for_status()
+    if not response.content:
+        raise ImportFailure(f"Tomt svar fra {url}")
+    return response.content
 
 
-def _read_rows(data: bytes) -> tuple[list[list[str]], int, int]:
-    text = _decode(data)
-    rows = list(csv.reader(io.StringIO(text), delimiter=_delimiter(text)))
-    if not rows:
-        raise ValueError("CSV-en er tom")
-    width = max(map(len, rows))
-    rows = [row + [""] * (width - len(row)) for row in rows]
-    header_index = next(
-        (
-            i
-            for i, row in enumerate(rows[:20])
-            if "ID" in row and any(_norm(cell) == _norm("Dykkarklubb") for cell in row)
-        ),
-        -1,
+def clean_embedded_url(value: str, base_url: str) -> str:
+    value = html.unescape(value).strip(" \'\"<>;,)")
+    value = value.replace("\\/", "/").replace("\\u002F", "/").replace("\\u002f", "/")
+    if value.startswith("//"):
+        value = "https:" + value
+    return urljoin(base_url, value)
+
+
+def discover_tableau_views(page_html: str, base_url: str = OFFICIAL_PAGE_URL) -> list[str]:
+    """Extract stable /views/workbook/view URLs from common Tableau embeds."""
+    decoded = html.unescape(page_html).replace("\\/", "/")
+    candidates: list[str] = []
+    patterns = (
+        r"(?:src|href|url)\s*=\s*[\"']([^\"']*tableau[^\"']*/views/[^\"']+)[\"']",
+        r"https?://[^\s\"'<>]+/views/[^\s\"'<>]+",
+        r"//[^\s\"'<>]*tableau[^\s\"'<>]*/views/[^\s\"'<>]+",
     )
-    if header_index < 0:
-        raise ValueError("CSV-en mangler feltene ID og Dykkarklubb")
-    return rows, header_index, width
+    for pattern in patterns:
+        for match in re.findall(pattern, decoded, flags=re.I):
+            url = clean_embedded_url(match, base_url)
+            parts = urlsplit(url)
+            if "/views/" not in parts.path:
+                continue
+            # Remove transient bootstrap/session paths and keep normal view links.
+            if "/vizql/" in parts.path or "/bootstrapSession/" in parts.path:
+                continue
+            query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+                     if k not in {":apiID", ":display_count", ":origin"}]
+            url = urlunsplit((parts.scheme or "https", parts.netloc, parts.path.rstrip("/"), urlencode(query), ""))
+            candidates.append(url)
+
+    # Older embeds store host_url and name separately.
+    host = re.search(r"host_url[^>\n]*value=[\"']([^\"']+)", decoded, flags=re.I)
+    name = re.search(r"name[^>\n]*value=[\"']([^\"']+)", decoded, flags=re.I)
+    if host and name:
+        candidates.append(clean_embedded_url(host.group(1), base_url).rstrip("/") + "/views/" + name.group(1).lstrip("/"))
+
+    unique: list[str] = []
+    for url in candidates:
+        if url not in unique:
+            unique.append(url)
+    return unique
 
 
-def parse_tableau_crosstab(data: bytes, club_name: str = DEFAULT_CLUB) -> tuple[list[dict[str, Any]], dict[str, int]]:
-    """Return one normalized record per unique equipment ID."""
-    rows, header_index, width = _read_rows(data)
-    header = rows[header_index]
-    indexes = {name: header.index(name) for name in header if name}
-    required = {"Latitude", "Dykkarklubb", "FoundDate", "ToolType", "ID"}
-    missing = sorted(required - indexes.keys())
-    if missing:
-        raise ValueError("CSV-en mangler felt: " + ", ".join(missing))
-
-    id_index = indexes["ID"]
-    metric_index = id_index + 1
-    if metric_index >= width:
-        raise ValueError("CSV-en mangler målekolonnen etter ID")
-
-    grouped: dict[str, dict[str, str]] = {}
-    raw_club_rows = 0
-    for values in rows[header_index + 1 :]:
-        if _norm(values[indexes["Dykkarklubb"]]) != _norm(club_name):
-            continue
-        raw_club_rows += 1
-        base = {name: values[index] for name, index in indexes.items() if index <= id_index}
-        raw_id = base.get("ID", "").strip()
-        provisional = raw_id or f"row-{raw_club_rows}"
-        record = grouped.setdefault(provisional, base)
-        # Preserve the precise latitude from the dimension column. The measure
-        # row named Latitude contains a rounded display value and must not win.
-        record["_latitude_exact"] = base.get("Latitude", "")
-        metric = values[metric_index].strip()
-        populated = [(i, values[i].strip()) for i in range(metric_index + 1, width) if values[i].strip()]
-        if populated:
-            value_index, value = populated[0]
-            record[metric] = value
-            record["_longitude_exact"] = header[value_index].strip()
-
-    normalized: dict[str, dict[str, Any]] = {}
-    for raw in grouped.values():
-        lat = _number(raw.get("_latitude_exact"))
-        lon = _number(raw.get("_longitude_exact"))
-        if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
-            continue
-        found_iso, year = _date(raw.get("FoundDate", ""))
-        item_id = _safe_id(raw, lat, lon)
-        group = GEAR_GROUP.get(raw.get("ToolType", ""), raw.get("Redskap  (group)", "") or "Annet")
-        condition = SEABED_CONDITION.get(raw.get("SeaBedConditionsType", ""), raw.get("SeaBedConditionsType", ""))
-        landscape = SEABED_LANDSCAPE.get(raw.get("SeaBedLandscapeType", ""), raw.get("SeaBedLandscapeType", ""))
-        seabed = " - ".join(part for part in (condition, landscape) if part) or "Ikke oppgitt"
-        normalized[item_id] = {
-            "id": item_id,
-            "club": raw.get("Dykkarklubb", "").strip(),
-            "foundDate": found_iso,
-            "year": year,
-            "gearGroup": group,
-            "gearDetail": _gear_detail(raw, group),
-            "depthMeters": _number(raw.get("Depth")),
-            "seabedCondition": condition or None,
-            "seabedLandscape": landscape or None,
-            "seabed": seabed,
-            "ropeConnectedToBuoy": _norm(raw.get("RopeConnectedToBuoy", "")) == "true",
-            "locationName": raw.get("LocationName", "").strip() or None,
-            "created": raw.get("Created", "").strip() or None,
-            "lastUpdated": raw.get("LastUpdated", "").strip() or None,
-            "latitude": lat,
-            "longitude": lon,
-        }
-
-    records = sorted(normalized.values(), key=lambda item: (item["foundDate"], item["id"]), reverse=True)
-    diagnostics = {
-        "source_rows": len(rows) - header_index - 1,
-        "club_rows": raw_club_rows,
-        "candidate_ids": len(grouped),
-        "unique_ids": len(records),
-        "duplicate_rows_removed": max(0, raw_club_rows - len(records)),
-    }
-    if not records:
-        raise ValueError(f"Fant ingen gyldige funn for {club_name}")
-    return records, diagnostics
+def csv_candidates(view_url: str, year: int, club: str) -> list[str]:
+    parts = urlsplit(view_url)
+    path = parts.path.rstrip("/")
+    if path.endswith(".csv"):
+        base_path = path
+    else:
+        base_path = path + ".csv"
+    original = dict(parse_qsl(parts.query, keep_blank_values=True))
+    query_sets = [
+        {**original, ":showVizHome": "no", "År": str(year), "Dykkarklubb": club},
+        {**original, ":showVizHome": "no", "Year": str(year), "Dykkarklubb": club},
+        {**original, ":showVizHome": "no"},
+    ]
+    return [urlunsplit((parts.scheme, parts.netloc, base_path, urlencode(q), "")) for q in query_sets]
 
 
-def to_geojson(records: Iterable[dict[str, Any]]) -> dict[str, Any]:
-    features = []
-    for item in records:
-        properties = {key: value for key, value in item.items() if key not in {"latitude", "longitude"}}
-        properties["source"] = "Fiskeridirektoratet / Fritidsfiskeappen"
-        features.append(
-            {
-                "type": "Feature",
-                "id": item["id"],
-                "geometry": {
-                    "type": "Point",
-                    "coordinates": [item["longitude"], item["latitude"]],
-                },
-                "properties": properties,
-            }
-        )
-    return {"type": "FeatureCollection", "features": features}
-
-
-def build_status(
-    records: list[dict[str, Any]],
-    diagnostics: dict[str, int],
-    source: dict[str, Any],
-    now: datetime,
-) -> dict[str, Any]:
-    current_year = now.year
-    years = Counter(item["year"] for item in records)
-    current = [item for item in records if item["year"] == current_year]
-    newest = max((item["foundDate"] for item in records), default=None)
-    return {
-        "generated_at": now.isoformat(),
-        "club": DEFAULT_CLUB,
-        "current_year": current_year,
-        "current_year_count": len(current),
-        "feature_count": len(records),
-        "latest_found_date": newest,
-        "year_counts": {str(year): years[year] for year in sorted(years)},
-        "gear_counts_current_year": dict(sorted(Counter(item["gearGroup"] for item in current).items())),
-        "gear_detail_counts_current_year": dict(
-            sorted(Counter(item["gearDetail"] for item in current).items())
-        ),
-        "deduplication": diagnostics,
-        "source": source,
-        "automation": {
-            "schedule": "daily",
-            "tableau_url_configured": bool(os.getenv("KYSTBLIKK_TABLEAU_CSV_URL")),
-            "source_page": SOURCE_PAGE,
-        },
-    }
-
-
-def _download(url: str) -> bytes:
-    request = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "Kystblikk-data-bot/1.0 (+https://github.com/ronnytollaksen-hue/kystblikk)",
-            "Accept": "text/csv,text/plain,*/*",
-        },
-    )
-    with urllib.request.urlopen(request, timeout=60) as response:
-        data = response.read()
-        content_type = response.headers.get("Content-Type", "")
-    if not data or ("html" in content_type.lower() and b"<html" in data[:1000].lower()):
-        raise ValueError("Tableau svarte ikke med en CSV-fil")
-    return data
-
-
-def _write_json(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as handle:
-        json.dump(payload, handle, ensure_ascii=False, indent=2)
-        handle.write("\n")
-        temporary = Path(handle.name)
-    temporary.replace(path)
-
-
-def load_source(input_path: Path | None, source_url: str | None) -> tuple[bytes, dict[str, Any]]:
-    checked = datetime.now(timezone.utc).isoformat()
-    if source_url:
+def decode_delimited(data: bytes) -> tuple[list[list[str]], str]:
+    encodings = ["utf-16"] if data.startswith((b"\xff\xfe", b"\xfe\xff")) else ["utf-8-sig", "utf-16", "cp1252"]
+    last_error: Exception | None = None
+    for encoding in encodings:
         try:
-            return _download(source_url), {
-                "status": "ok",
-                "mode": "tableau",
-                "url": source_url,
-                "checked_at": checked,
-            }
-        except Exception as error:
-            if not DEFAULT_INPUT.exists():
-                raise
-            print(f"Advarsel: Tableau-kilden feilet, bruker siste kontrollerte eksport: {error}", file=sys.stderr)
-            return DEFAULT_INPUT.read_bytes(), {
-                "status": "degraded",
-                "mode": "seed-fallback",
-                "message": str(error),
-                "checked_at": checked,
-            }
-    chosen = input_path or DEFAULT_INPUT
-    return chosen.read_bytes(), {
-        "status": "ok",
-        "mode": "local-export",
-        "file": chosen.name,
-        "checked_at": checked,
-    }
+            text = data.decode(encoding)
+            sample = text[:10000]
+            delimiter = "\t" if sample.count("\t") >= max(sample.count(";"), sample.count(",")) else ";"
+            rows = list(csv.reader(io.StringIO(text), delimiter=delimiter))
+            if rows:
+                return rows, encoding
+        except (UnicodeError, csv.Error) as exc:
+            last_error = exc
+    raise ImportFailure(f"Klarte ikke å lese CSV/crosstab: {last_error}")
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--input", type=Path, help="Lokal Tableau CSV-eksport")
-    parser.add_argument("--source-url", help="Stabil Tableau CSV-URL")
-    parser.add_argument("--club", default=os.getenv("KYSTBLIKK_CLUB_NAME", DEFAULT_CLUB))
-    parser.add_argument("--year", type=int, help="Overstyr året brukt på hovedsiden")
-    parser.add_argument("--geojson", type=Path, default=DEFAULT_GEOJSON)
-    parser.add_argument("--status", type=Path, default=DEFAULT_STATUS)
-    args = parser.parse_args(argv)
+def find_header(rows: list[list[str]]) -> int:
+    for i, row in enumerate(rows[:30]):
+        keys = {compact_key(cell) for cell in row}
+        if "id" in keys and ({"dykkarklubb", "founddate"} & keys):
+            return i
+    raise ImportFailure("Filen mangler forventede felt som ID, Dykkarklubb og FoundDate")
 
-    source_url = args.source_url or os.getenv("KYSTBLIKK_TABLEAU_CSV_URL") or None
-    input_path = args.input or (Path(os.environ["KYSTBLIKK_CSV_PATH"]) if os.getenv("KYSTBLIKK_CSV_PATH") else None)
-    data, source = load_source(input_path, source_url)
-    records, diagnostics = parse_tableau_crosstab(data, args.club)
-    now = datetime.now(timezone.utc)
-    if args.year:
-        now = now.replace(year=args.year)
-    geojson = to_geojson(records)
-    status = build_status(records, diagnostics, source, now)
 
-    minimum = int(os.getenv("KYSTBLIKK_MIN_YEAR_COUNT", "1"))
-    if status["current_year_count"] < minimum:
-        raise SystemExit(
-            f"Avbryter: fant bare {status['current_year_count']} funn i {status['current_year']}; minimum er {minimum}"
-        )
-    _write_json(args.geojson, geojson)
-    _write_json(args.status, status)
-    print(
-        f"Skrev {len(records)} unike funn; {status['current_year_count']} gjelder {status['current_year']}"
+def row_dict(headers: list[str], row: list[str]) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for i, header in enumerate(headers):
+        key = compact_key(header)
+        if key and key not in result and i < len(row):
+            result[key] = row[i].strip()
+    return result
+
+
+def getv(item: dict[str, Any], *aliases: str) -> Any:
+    normalized = {compact_key(k): v for k, v in item.items()}
+    for alias in aliases:
+        key = compact_key(alias)
+        if key in normalized and str(normalized[key]).strip() not in {"", "nan", "None"}:
+            return normalized[key]
+    # TableauScraper often appends -value or aggregation markers.
+    for alias in aliases:
+        target = compact_key(alias)
+        for key, value in normalized.items():
+            if target and target in key and str(value).strip() not in {"", "nan", "None"}:
+                return value
+    return ""
+
+
+def build_find(item: dict[str, Any], measures: dict[str, Any] | None = None,
+               exact_lat: Any = "", exact_lon: Any = "") -> Find | None:
+    measures = measures or {}
+    identity = str(getv(item, "ID", "Gear ID", "Reiskap ID")).strip()
+    club = str(getv(item, "Dykkarklubb", "Dykkerklubb", "Club")).strip()
+    found = parse_date(getv(item, "FoundDate", "Found Date", "Funndato", "Dato"))
+    lat = parse_number(exact_lat or getv(item, "Latitude", "Latitude (generated)", "Breddegrad"))
+    lon = parse_number(exact_lon or getv(item, "Longitude", "Longitude (generated)", "Lengdegrad"))
+    if not identity or not found or lat is None or lon is None:
+        return None
+    tool = str(getv(item, "ToolType", "Tool Type", "Redskapstype")).strip()
+    size = str(getv(item, "LobsterTrapSizeType", "Lobster Trap Size Type", "Teinestørrelse")).strip()
+    group = str(getv(item, "Redskap (group)", "Redskap  (group)", "Redskap", "Gear group")).strip()
+    depth = parse_number(measures.get("depth") or getv(item, "Depth", "Dybde"))
+    rope = parse_number(measures.get("rope") or getv(item, "Rope", "Tau"))
+    return Find(
+        id=identity,
+        club=club,
+        found_date=found,
+        latitude=lat,
+        longitude=lon,
+        gear_type=gear_label(group, tool, size),
+        tool_type=tool,
+        trap_size=size,
+        depth_m=depth,
+        seabed_condition=str(getv(item, "SeaBedConditionsType", "Sea Bed Conditions Type", "Bunnforhold")).strip(),
+        seabed_landscape=str(getv(item, "SeaBedLandscapeType", "Sea Bed Landscape Type", "Bunnlandskap")).strip(),
+        growth=str(getv(item, "GrowthType", "Growth Type", "Begroing")).strip(),
+        rope=rope,
+        created=parse_date(getv(item, "Created", "Opprettet")),
+        updated=parse_date(getv(item, "LastUpdated", "Last Updated", "Oppdatert")),
+        source_row=item,
     )
+
+
+def parse_crosstab(data: bytes) -> list[Find]:
+    rows, _encoding = decode_delimited(data)
+    header_i = find_header(rows)
+    headers = rows[header_i]
+    header_map = {compact_key(v): i for i, v in enumerate(headers) if v.strip()}
+    id_i = header_map["id"]
+    measure_i = id_i + 1 if id_i + 1 < len(headers) and not headers[id_i + 1].strip() else None
+    top_headers = rows[header_i - 1] if header_i > 0 else []
+
+    grouped: dict[str, dict[str, Any]] = {}
+    for row in rows[header_i + 1:]:
+        item = row_dict(headers, row)
+        identity = str(getv(item, "ID")).strip()
+        if not identity:
+            continue
+        entry = grouped.setdefault(identity, {"item": item, "measures": {}, "lat": "", "lon": ""})
+        entry["item"].update({k: v for k, v in item.items() if v})
+        if measure_i is None or measure_i >= len(row):
+            continue
+        measure = compact_key(row[measure_i])
+        value = ""
+        value_i: int | None = None
+        for i in range(measure_i + 1, len(row)):
+            if row[i].strip():
+                value, value_i = row[i].strip(), i
+                break
+        if measure and value:
+            entry["measures"][measure] = value
+        if value_i is not None:
+            # The KSDK map crosstab has exact latitude in the first column and
+            # exact longitude in the second header row at the mark's column.
+            if row and parse_number(row[0]) is not None:
+                entry["lat"] = row[0]
+            if value_i < len(headers) and parse_number(headers[value_i]) is not None:
+                entry["lon"] = headers[value_i]
+            elif value_i < len(top_headers) and parse_number(top_headers[value_i]) is not None:
+                entry["lon"] = top_headers[value_i]
+
+    finds: list[Find] = []
+    for entry in grouped.values():
+        measures = entry["measures"]
+        lat = entry["lat"] or measures.get("latitude", "")
+        lon = entry["lon"] or measures.get("longitude", "")
+        found = build_find(entry["item"], measures, lat, lon)
+        if found:
+            finds.append(found)
+    return finds
+
+
+def dataframe_finds(frame: Any) -> list[Find]:
+    records = frame.to_dict(orient="records")
+    finds: list[Find] = []
+    for item in records:
+        found = build_find(item)
+        if found:
+            finds.append(found)
+    return finds
+
+
+def scrape_tableau(view_url: str) -> tuple[list[Find], dict[str, Any]]:
+    try:
+        from tableauscraper import TableauScraper as TS
+    except ImportError as exc:
+        raise ImportFailure("TableauScraper er ikke installert") from exc
+
+    ts = TS()
+    ts.loads(view_url)
+    workbook = ts.getWorkbook()
+    diagnostics: list[dict[str, Any]] = []
+    best: list[Find] = []
+    best_name = ""
+
+    def inspect(candidate: Any, context: str) -> None:
+        nonlocal best, best_name
+        for worksheet in getattr(candidate, "worksheets", []):
+            frame = worksheet.data
+            columns = [str(col) for col in getattr(frame, "columns", [])]
+            parsed = dataframe_finds(frame)
+            label = f"{context} / {worksheet.name}" if context else worksheet.name
+            diagnostics.append({"name": label, "rows": len(frame), "columns": columns[:40], "parsed": len(parsed)})
+            if len(parsed) > len(best):
+                best, best_name = parsed, label
+
+    inspect(workbook, "start")
+
+    # The official dashboard is a Tableau story with tabs such as
+    # "Oversikt", "Reiskap i kart" and "Funne reiskap". The point data is
+    # normally available only after opening the map story point.
+    try:
+        story_info = workbook.getStoryPoints() or {}
+        nested = story_info.get("storyPoints", []) if isinstance(story_info, dict) else []
+        points: list[dict[str, Any]] = []
+        for group in nested:
+            if isinstance(group, list):
+                points.extend(point for point in group if isinstance(point, dict))
+            elif isinstance(group, dict):
+                points.append(group)
+        points.sort(key=lambda point: (0 if "reiskapikart" in compact_key(point.get("storyPointCaption", "")) else 1))
+        # Inspect the map tab first, then other tabs only if no detailed rows
+        # were found. This limits requests to Tableau.
+        for point in points:
+            caption = str(point.get("storyPointCaption", "")).strip()
+            if best and "reiskapikart" not in compact_key(caption):
+                continue
+            point_id = point.get("storyPointId")
+            if point_id is None:
+                continue
+            try:
+                story_workbook = workbook.goToStoryPoint(storyPointId=int(point_id))
+                inspect(story_workbook, caption or f"story {point_id}")
+            except Exception as exc:
+                diagnostics.append({"name": caption or f"story {point_id}", "error": str(exc)})
+    except Exception as exc:
+        diagnostics.append({"name": "story points", "error": str(exc)})
+
+    if not best:
+        names = ", ".join(item["name"] for item in diagnostics)
+        raise ImportFailure(f"Ingen Tableau-ark inneholdt ID, dato og koordinater. Ark: {names}")
+    return best, {"worksheet": best_name, "worksheets": diagnostics}
+
+
+def dedupe_filter_validate(finds: Iterable[Find], club: str, year: int,
+                           previous_count: int = 0, previous_years: set[int] | None = None) -> list[Find]:
+    club_key = norm(club)
+    unique: dict[str, Find] = {}
+    for find in finds:
+        if norm(find.club) != club_key or find.year != year:
+            continue
+        if not (55.0 <= find.latitude <= 72.5 and 3.0 <= find.longitude <= 32.0):
+            continue
+        unique[find.id] = find
+    result = sorted(unique.values(), key=lambda item: (item.found_date, item.id), reverse=True)
+
+    previous_years = previous_years or set()
+    same_year_baseline = year in previous_years
+    allow_shrink = os.getenv("KYSTBLIKK_ALLOW_SHRINK", "").strip() == "1"
+    if same_year_baseline and previous_count and not allow_shrink:
+        minimum = max(1, int(previous_count * 0.60))
+        if len(result) < minimum:
+            raise ImportFailure(
+                f"Kilden ga bare {len(result)} funn mot {previous_count} publiserte for {year}; "
+                f"grensen er {minimum}. Eksisterende data beholdes."
+            )
+    return result
+
+
+def read_previous(path: Path) -> tuple[int, set[int]]:
+    if not path.exists():
+        return 0, set()
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        features = doc.get("features", [])
+        years = set()
+        for feature in features:
+            props = feature.get("properties", {})
+            year = props.get("year")
+            if not year:
+                date = props.get("found_date") or props.get("foundDate") or props.get("date")
+                try:
+                    year = datetime.fromisoformat(str(date).replace("Z", "+00:00")).year
+                except (TypeError, ValueError):
+                    year = None
+            if year:
+                years.add(int(year))
+        return len(features), years
+    except (OSError, ValueError, TypeError):
+        return 0, set()
+
+
+def atomic_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=False) + "\n"
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as handle:
+        handle.write(text)
+        temp_name = handle.name
+    Path(temp_name).replace(path)
+
+
+def source_from_network(session: requests.Session, year: int, club: str,
+                        page_url: str) -> tuple[list[Find], dict[str, Any]]:
+    errors: list[str] = []
+    explicit_csv = os.getenv("KYSTBLIKK_TABLEAU_CSV_URL", "").strip()
+    if explicit_csv:
+        try:
+            finds = parse_crosstab(get_bytes(session, explicit_csv))
+            if finds:
+                return finds, {"method": "explicit_csv", "url": explicit_csv}
+        except Exception as exc:  # continue to automatic discovery
+            errors.append(f"explicit_csv: {exc}")
+
+    views: list[str] = []
+    explicit_view = os.getenv("KYSTBLIKK_TABLEAU_VIEW_URL", "").strip()
+    if explicit_view:
+        views.append(explicit_view)
+    try:
+        page = get_bytes(session, page_url).decode("utf-8", errors="replace")
+        views.extend(discover_tableau_views(page, page_url))
+    except Exception as exc:
+        errors.append(f"discover: {exc}")
+
+    views = list(dict.fromkeys(views))
+    for view in views:
+        try:
+            finds, diagnostics = scrape_tableau(view)
+            if finds:
+                return finds, {"method": "tableau_bootstrap", "url": view, **diagnostics}
+        except Exception as exc:
+            errors.append(f"tableau_bootstrap {view}: {exc}")
+        for candidate in csv_candidates(view, year, club):
+            try:
+                finds = parse_crosstab(get_bytes(session, candidate))
+                if finds:
+                    return finds, {"method": "discovered_csv", "url": candidate}
+            except Exception as exc:
+                errors.append(f"csv {candidate}: {exc}")
+
+    detail = " | ".join(errors[-8:]) if errors else "ingen Tableau-visning funnet i nettsiden"
+    raise ImportFailure("Automatisk kilde ga ingen gyldige kartdata. " + detail)
+
+
+def make_status(existing: dict[str, Any], *, now: str, year: int, club: str,
+                count: int, source: dict[str, Any], categories: Counter[str]) -> dict[str, Any]:
+    status = dict(existing)
+    status["generated_at"] = now
+    status["feature_count"] = count
+    status["year"] = year
+    sources = dict(status.get("sources") or {})
+    sources["club_reports"] = {
+        "status": "ok",
+        "count": count,
+        "club": club,
+        "year": year,
+        "categories": dict(categories),
+        "source": SOURCE_NAME,
+        "method": source.get("method"),
+        "url": source.get("url"),
+        "checked_at": now,
+    }
+    status["sources"] = sources
+    return status
+
+
+def run(args: argparse.Namespace) -> int:
+    now_dt = datetime.now(timezone.utc)
+    year = args.year or datetime.now(OSLO).year
+    geo_path, status_path = Path(args.output), Path(args.status)
+    previous_count, previous_years = read_previous(geo_path)
+
+    if args.input:
+        raw_finds = parse_crosstab(Path(args.input).read_bytes())
+        source = {"method": "local_crosstab", "url": str(Path(args.input).name)}
+    else:
+        raw_finds, source = source_from_network(request_session(), year, args.club, args.page_url)
+
+    finds = dedupe_filter_validate(raw_finds, args.club, year, previous_count, previous_years)
+    # A successful non-empty source can legitimately yield zero in a new year.
+    if not raw_finds:
+        raise ImportFailure("Kilden inneholdt ingen lesbare registreringer")
+
+    geojson = {
+        "type": "FeatureCollection",
+        "name": "KSDK funn",
+        "generated_at": now_dt.isoformat(),
+        "year": year,
+        "source": SOURCE_NAME,
+        "features": [find.to_feature() for find in finds],
+    }
+    existing_status: dict[str, Any] = {}
+    if status_path.exists():
+        try:
+            existing_status = json.loads(status_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+    categories = Counter(find.gear_type for find in finds)
+    status = make_status(
+        existing_status,
+        now=now_dt.isoformat(),
+        year=year,
+        club=args.club,
+        count=len(finds),
+        source=source,
+        categories=categories,
+    )
+    atomic_json(geo_path, geojson)
+    atomic_json(status_path, status)
+    print(json.dumps({
+        "status": "ok",
+        "year": year,
+        "club": args.club,
+        "count": len(finds),
+        "categories": dict(categories),
+        "method": source.get("method"),
+        "output": str(geo_path),
+    }, ensure_ascii=False))
     return 0
 
 
+def parser() -> argparse.ArgumentParser:
+    result = argparse.ArgumentParser(description=__doc__)
+    result.add_argument("--input", help="Lokal UTF-16/UTF-8 Tableau-crosstab for kontroll eller reservekjøring")
+    result.add_argument("--output", default="data/gear.geojson", help="GeoJSON som appen leser")
+    result.add_argument("--status", default="data/status.json", help="Statusfil som appen/arbeidsflyten leser")
+    result.add_argument("--club", default=os.getenv("KYSTBLIKK_CLUB", DEFAULT_CLUB))
+    result.add_argument("--year", type=int, default=None, help="Standard er inneværende år i Norge")
+    result.add_argument("--page-url", default=OFFICIAL_PAGE_URL)
+    return result
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(run(parser().parse_args()))
+    except ImportFailure as exc:
+        print(f"DATAIMPORT FEILET: {exc}", file=sys.stderr)
+        raise SystemExit(2)

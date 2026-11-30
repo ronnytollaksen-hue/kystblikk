@@ -1,53 +1,130 @@
+from __future__ import annotations
+
+import csv
+import importlib.util
+import io
 import json
-import tempfile
-import unittest
-from collections import Counter
+import sys
+import types
 from pathlib import Path
 
-from scripts.update_data import DEFAULT_INPUT, build_status, parse_tableau_crosstab, to_geojson
-from datetime import datetime, timezone
+import pytest
+
+SCRIPT = Path(__file__).parents[1] / "scripts" / "update_data.py"
+spec = importlib.util.spec_from_file_location("update_data", SCRIPT)
+module = importlib.util.module_from_spec(spec)
+assert spec.loader
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
 
 
-class TableauImportTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.data = DEFAULT_INPUT.read_bytes()
-        cls.records, cls.diagnostics = parse_tableau_crosstab(cls.data)
-
-    def test_one_feature_per_unique_id(self):
-        self.assertEqual(213, len(self.records))
-        self.assertEqual(213, len({item["id"] for item in self.records}))
-        self.assertEqual(852, self.diagnostics["club_rows"])
-        self.assertEqual(639, self.diagnostics["duplicate_rows_removed"])
-
-    def test_current_year_categories(self):
-        counts = Counter(item["gearDetail"] for item in self.records if item["year"] == 2026)
-        self.assertEqual(
-            {"Stor teine": 84, "Liten teine": 73, "Ruse": 31, "Garn": 22, "Annet": 3},
-            dict(counts),
-        )
-
-    def test_geojson_has_required_popup_fields(self):
-        collection = to_geojson(self.records)
-        self.assertEqual("FeatureCollection", collection["type"])
-        self.assertEqual(213, len(collection["features"]))
-        for feature in collection["features"]:
-            self.assertEqual("Point", feature["geometry"]["type"])
-            props = feature["properties"]
-            for field in ("foundDate", "gearDetail", "depthMeters", "seabed"):
-                self.assertIn(field, props)
-
-    def test_2026_homepage_count(self):
-        status = build_status(
-            self.records,
-            self.diagnostics,
-            {"status": "ok", "mode": "test"},
-            datetime(2026, 11, 30, tzinfo=timezone.utc),
-        )
-        self.assertEqual(2026, status["current_year"])
-        self.assertEqual(213, status["current_year_count"])
-        self.assertEqual(213, status["feature_count"])
+def make_crosstab() -> bytes:
+    output = io.StringIO()
+    writer = csv.writer(output, delimiter="\t", lineterminator="\n")
+    writer.writerow([""] * 16 + ["Longitude"])
+    writer.writerow([
+        "Latitude", "Created", "Dykkarklubb", "FoundDate", "GrowthType", "LastUpdated",
+        "LobsterTrapSizeType", "LobsterTrapType", "LocationName", "RopeConnectedToBuoy",
+        "SeaBedConditionsType", "SeaBedLandscapeType", "ToolType", "Redskap  (group)",
+        "ID", "", "5,300000000",
+    ])
+    base = [
+        "59,150000000", "25.03.2026 21:16:23", "Karmøy Sportsdykker klubb",
+        "08.03.2026 21:15:00", "Small", "25.03.2026 21:16:23", "Large", "Other", "",
+        "False", "Rocky", "Slope", "LobsterTrap", "Teine", "gear-1",
+    ]
+    for measure, value in [("Depth", "17,00"), ("Latitude", "59,15"), ("Longitude", "5,30"), ("Rope", "1,00")]:
+        writer.writerow(base + [measure, value])
+    return output.getvalue().encode("utf-16")
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_parse_tableau_crosstab_deduplicates_measure_rows():
+    finds = module.parse_crosstab(make_crosstab())
+    assert len(finds) == 1
+    find = finds[0]
+    assert find.id == "gear-1"
+    assert find.gear_type == "Stor teine"
+    assert find.depth_m == 17
+    assert find.latitude == pytest.approx(59.15)
+    assert find.longitude == pytest.approx(5.3)
+
+
+def test_discover_tableau_view_from_modern_embed():
+    page = '<tableau-viz src="https://tableau.fiskeridir.no/views/Fritidsfiske/Reiskapikart?:showVizHome=no"></tableau-viz>'
+    views = module.discover_tableau_views(page)
+    assert len(views) == 1
+    assert views[0].startswith("https://tableau.fiskeridir.no/views/Fritidsfiske/Reiskapikart")
+
+
+def test_scraper_opens_map_story_point(monkeypatch):
+    record = {
+        "ID-value": "gear-1",
+        "Dykkarklubb-alias": "Karmøy Sportsdykker klubb",
+        "FoundDate-value": "08.03.2026 21:15:00",
+        "Latitude-value": "59,15",
+        "Longitude-value": "5,30",
+        "ToolType-value": "LobsterTrap",
+        "LobsterTrapSizeType-value": "Large",
+        "Redskap (group)-value": "Teine",
+    }
+
+    class Frame:
+        columns = list(record)
+        def __len__(self):
+            return 1
+        def to_dict(self, orient="records"):
+            assert orient == "records"
+            return [record]
+
+    class Workbook:
+        worksheets = []
+        def getStoryPoints(self):
+            return {"storyPoints": [[
+                {"storyPointId": 1, "storyPointCaption": "Oversikt"},
+                {"storyPointId": 2, "storyPointCaption": "Reiskap i kart"},
+            ]]}
+        def goToStoryPoint(self, storyPointId):
+            assert storyPointId == 2
+            sheet = types.SimpleNamespace(name="Kartpunkt", data=Frame())
+            return types.SimpleNamespace(worksheets=[sheet])
+
+    class FakeTS:
+        def loads(self, _url):
+            return None
+        def getWorkbook(self):
+            return Workbook()
+
+    monkeypatch.setitem(sys.modules, "tableauscraper", types.SimpleNamespace(TableauScraper=FakeTS))
+    finds, diagnostics = module.scrape_tableau("https://tableau.example/views/book/story")
+    assert len(finds) == 1
+    assert finds[0].gear_type == "Stor teine"
+    assert "Reiskap i kart" in diagnostics["worksheet"]
+
+
+def test_same_year_large_drop_is_rejected():
+    find = module.parse_crosstab(make_crosstab())[0]
+    with pytest.raises(module.ImportFailure, match="Eksisterende data beholdes"):
+        module.dedupe_filter_validate([find], module.DEFAULT_CLUB, 2026, previous_count=213, previous_years={2026})
+
+
+def test_year_rollover_may_start_small():
+    find = module.parse_crosstab(make_crosstab())[0]
+    find.found_date = "2027-01-02T12:00:00+01:00"
+    result = module.dedupe_filter_validate([find], module.DEFAULT_CLUB, 2027, previous_count=213, previous_years={2026})
+    assert len(result) == 1
+
+
+def test_atomic_outputs_from_local_input(tmp_path: Path):
+    source = tmp_path / "Kart Funnet.csv"
+    source.write_bytes(make_crosstab())
+    geo = tmp_path / "gear.geojson"
+    status = tmp_path / "status.json"
+    args = module.parser().parse_args([
+        "--input", str(source), "--output", str(geo), "--status", str(status), "--year", "2026"
+    ])
+    assert module.run(args) == 0
+    geojson = json.loads(geo.read_text(encoding="utf-8"))
+    report = json.loads(status.read_text(encoding="utf-8"))
+    assert len(geojson["features"]) == 1
+    assert report["sources"]["club_reports"]["status"] == "ok"
+    assert report["sources"]["club_reports"]["count"] == 1
