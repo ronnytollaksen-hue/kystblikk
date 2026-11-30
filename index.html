@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#061827">
+  <title>Kystblikk – redskapsfunn</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#oversikt" aria-label="Kystblikk hjem">
+      <span class="brand-mark">K</span><span><strong>Kystblikk</strong><small>Kysten. Dykket. Funnet.</small></span>
+    </a>
+    <div id="sync-pill" class="sync-pill pending"><span></span> Leser data …</div>
+  </header>
+
+  <main>
+    <section id="oversikt" class="hero glass">
+      <div class="hero-copy">
+        <p class="eyebrow">KARMØY · DYKKING · REDSKAPSOPPRYDDING</p>
+        <h1>Se hva som er funnet<br><em>under overflaten.</em></h1>
+        <p class="lede">Daglig oppdatert oversikt over rapporterte funn fra Karmøy Sportsdykker Klubb og Fiskeridirektoratets opprenskingstokt.</p>
+        <div class="hero-actions"><a class="primary" href="#kart">Åpne kart</a><a class="secondary" href="#funn">Se siste funn</a></div>
+      </div>
+      <div class="diver-art" aria-hidden="true">
+        <svg viewBox="0 0 420 320" role="img">
+          <defs><linearGradient id="fin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#74f7da"/><stop offset="1" stop-color="#2fb4ff"/></linearGradient></defs>
+          <g fill="none" stroke="url(#fin)" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="229" cy="101" r="34" stroke-width="11"/>
+            <path d="M201 96h55M228 67v-19M250 46h42" stroke-width="9"/>
+            <path d="M195 126c-37 31-54 66-74 101M245 129c41 22 70 42 101 72" stroke-width="18"/>
+            <path d="M188 144c21 28 50 48 85 56M168 173c30 23 60 43 96 63" stroke-width="24"/>
+            <path d="M128 219l-58 30 70 8M276 235l62 18-56 31" stroke-width="18"/>
+            <path d="M344 194l13-20m-13 20l-20-7m20 7l18 15" stroke-width="10"/>
+            <circle cx="99" cy="91" r="7" stroke-width="4" opacity=".8"/><circle cx="68" cy="59" r="4" stroke-width="3" opacity=".5"/>
+          </g>
+        </svg>
+        <span class="ok-badge">OK</span>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Datastatus">
+      <article class="stat glass"><span class="stat-icon green">●</span><div><strong id="club-count">–</strong><small>KSDK-funn</small></div></article>
+      <article class="stat glass"><span class="stat-icon yellow">●</span><div><strong id="official-count">–</strong><small>Offentlige funn</small></div></article>
+      <article class="stat glass"><span class="stat-icon cyan">↻</span><div><strong id="last-update">–</strong><small>Sist oppdatert</small></div></article>
+    </section>
+
+    <section id="kart" class="section-grid">
+      <div class="section-heading"><p class="eyebrow">SJØKART</p><h2>Redskapsfunn i kartet</h2><p>Grønt viser klubbregistreringer. Gult viser funn fra Fiskeridirektoratets opprenskingstokt.</p></div>
+      <div class="map-shell glass">
+        <div class="map-toolbar" role="group" aria-label="Kartfilter">
+          <button class="filter active" data-filter="all">Alle</button>
+          <button class="filter" data-filter="club_report">KSDK</button>
+          <button class="filter" data-filter="official_cleanup">Fiskeridirektoratet</button>
+        </div>
+        <div id="map" aria-label="Kart over redskapsfunn"></div>
+        <div id="map-empty" class="map-empty" hidden>Ingen kartpunkter i valgt datasett.</div>
+      </div>
+    </section>
+
+    <section id="funn" class="findings glass">
+      <div class="section-heading compact"><p class="eyebrow">SISTE REGISTRERINGER</p><h2>Funn og opprydding</h2></div>
+      <div id="findings-list" class="findings-list"><div class="skeleton"></div><div class="skeleton"></div></div>
+      <p id="data-note" class="data-note"></p>
+    </section>
+  </main>
+
+  <footer><span>Kystblikk</span><span>Planleggingsverktøy – ikke navigasjonskart</span></footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
