@@ -229,3 +229,17 @@ def test_incomplete_same_year_import_keeps_published_files(update, tmp_path, mon
 
     assert output.read_bytes() == output_before
     assert status.read_bytes() == status_before
+
+
+def test_same_year_refresh_cannot_drop_even_one_published_finding(update, monkeypatch):
+    monkeypatch.delenv("KYSTBLIKK_ALLOW_SHRINK", raising=False)
+    verified = update.parse_crosstab(FIXTURE.read_bytes())
+
+    with pytest.raises(update.ImportFailure, match="212 funn mot 213 publiserte"):
+        update.dedupe_filter_validate(
+            verified[:-1],
+            CLUB,
+            YEAR,
+            previous_count=213,
+            previous_years={YEAR},
+        )

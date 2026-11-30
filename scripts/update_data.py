@@ -44,6 +44,7 @@ DEFAULT_TABLEAU_VIEW_URL = (
     "Funnet_Tapt_Redskap/Funnetredskapkart"
 )
 DEFAULT_CLUB = "Karmøy Sportsdykker klubb"
+DEFAULT_STORY_POINT = "Reiskap i kart"
 SOURCE_NAME = "Fritidsfiskeappen"
 USER_AGENT = "Kystblikk/1.0 (+https://github.com/ronnytollaksen-hue/kystblikk)"
 OSLO = ZoneInfo("Europe/Oslo")
@@ -298,7 +299,7 @@ def _sheet_score(name: str) -> tuple[int, str]:
     return (3, key)
 
 
-def browser_crosstab(view_url: str) -> tuple[list[Find], dict[str, Any]]:
+def browser_crosstab(view_url: str, year: int, club: str) -> tuple[list[Find], dict[str, Any]]:
     """Download the worksheet crosstab through Tableau's supported API.
 
     The simple ``view.csv`` endpoint exports the dashboard summary, not the
@@ -325,7 +326,7 @@ def browser_crosstab(view_url: str) -> tuple[list[Find], dict[str, Any]]:
 <html><head><meta charset=\"utf-8\"><title>Kystblikk Tableau export</title></head>
 <body><div id=\"state\">Laster Tableau</div>
 <script type=\"module\">
-import {{ TableauEventType, CrosstabFileFormat }} from {api_js};
+    import {{ TableauEventType, CrosstabFileFormat, FilterUpdateType }} from {api_js};
 const state = document.getElementById('state');
 const viz = document.createElement('tableau-viz');
 viz.id = 'kystblikk-viz';
@@ -335,27 +336,133 @@ viz.setAttribute('hide-tabs', '');
 viz.style.width = '1280px';
 viz.style.height = '900px';
 
-function collectSheets(sheet, output = []) {{
+function sheetType(sheet) {{
+  return String(sheet?.sheetType || '').toLowerCase();
+}}
+
+// exportCrosstabAsync accepts only worksheet names that belong to the active
+// dashboard.  Passing the story or dashboard name itself is what caused the
+// previous invalid-selection-sheet failure.
+function collectWorksheets(sheet, output = []) {{
   if (!sheet) return output;
-  if (sheet.name) output.push(sheet.name);
-  if (sheet.worksheets) {{
-    for (const child of sheet.worksheets) collectSheets(child, output);
+  const children = Array.from(sheet.worksheets || []);
+  if (children.length) {{
+    for (const child of children) collectWorksheets(child, output);
+  }} else if (sheet.name && !sheetType(sheet).includes('story') &&
+             !sheetType(sheet).includes('dashboard')) {{
+    output.push(sheet.name);
   }}
-  if (sheet.activeStoryPoint && sheet.activeStoryPoint.containedSheet) {{
-    collectSheets(sheet.activeStoryPoint.containedSheet, output);
+  if (sheet.activeStoryPoint?.containedSheet) {{
+    collectWorksheets(sheet.activeStoryPoint.containedSheet, output);
   }}
   return output;
 }}
 
-viz.addEventListener(TableauEventType.FirstInteractive, () => {{
-  const names = [...new Set(collectSheets(viz.workbook.activeSheet))];
-  window.kystblikkTableau = {{
-    ready: true,
+function currentStory() {{
+  const active = viz.workbook.activeSheet;
+  if (sheetType(active).includes('story')) return active;
+  return active?.activeStoryPoint?.parentStory || null;
+}}
+
+function storyPoints() {{
+  const story = currentStory();
+  return Array.from(story?.storyPoints || []).map(point => ({{
+    caption: String(point.caption || ''), index: point.index
+  }}));
+}}
+
+function refresh() {{
+  const active = viz.workbook.activeSheet;
+  const published = Array.from(viz.workbook.publishedSheetsInfo || [])
+    .map(info => String(info.name || '')).filter(Boolean);
+  const names = [...new Set(collectWorksheets(active))];
+  window.kystblikkTableau.state = {{
+    activeName: String(active?.name || ''),
+    activeType: sheetType(active),
+    storyCaption: String(active?.activeStoryPoint?.caption || ''),
     names,
-    exportSheet: async (name) => viz.exportCrosstabAsync(name, CrosstabFileFormat.CSV)
+    published,
+    storyPoints: storyPoints()
   }};
   state.textContent = 'Klar: ' + names.join(', ');
+  return window.kystblikkTableau.state;
+}}
+
+function findWorksheet(sheet, name) {{
+  if (!sheet) return null;
+  for (const child of Array.from(sheet.worksheets || [])) {{
+    if (child.name === name) return child;
+    const nested = findWorksheet(child, name);
+    if (nested) return nested;
+  }}
+  if (sheet.activeStoryPoint?.containedSheet) {{
+    return findWorksheet(sheet.activeStoryPoint.containedSheet, name);
+  }}
+  return sheet.name === name && !sheetType(sheet).includes('story') &&
+         !sheetType(sheet).includes('dashboard') ? sheet : null;
+}}
+
+async function applyFilters(name, year, club) {{
+  const worksheet = findWorksheet(viz.workbook.activeSheet, name);
+  if (!worksheet?.applyFilterAsync) return [];
+  const applied = [];
+  for (const field of ['År', 'Year']) {{
+    try {{
+      await worksheet.applyFilterAsync(field, String(year), FilterUpdateType.Replace);
+      applied.push(field);
+      break;
+    }} catch (_) {{}}
+  }}
+  for (const field of ['Dykkarklubb', 'Dykkerklubb']) {{
+    try {{
+      await worksheet.applyFilterAsync(field, club, FilterUpdateType.Replace);
+      applied.push(field);
+      break;
+    }} catch (_) {{}}
+  }}
+  return applied;
+}}
+
+async function activatePublished(name) {{
+  await viz.workbook.activateSheetAsync(name);
+  return refresh();
+}}
+
+async function activateStoryPoint(caption) {{
+  const story = currentStory();
+  const points = Array.from(story?.storyPoints || []);
+  const wanted = String(caption).toLocaleLowerCase('nb-NO');
+  const point = points.find(item => String(item.caption || '').toLocaleLowerCase('nb-NO') === wanted) ||
+    points.find(item => String(item.caption || '').toLocaleLowerCase('nb-NO').includes(wanted));
+  if (!point) return false;
+  // Tableau versions expose story navigation on either the story object or the
+  // point's parent.  Feature-detect both instead of assuming one server build.
+  for (const owner of [story, point.parentStory]) {{
+    if (owner && typeof owner.activateStoryPointAsync === 'function') {{
+      await owner.activateStoryPointAsync(point.index);
+      refresh();
+      return true;
+    }}
+  }}
+  return false;
+}}
+
+viz.addEventListener(TableauEventType.FirstInteractive, () => {{
+  window.kystblikkTableau = {{
+    ready: true,
+    state: {{}},
+    refresh,
+    activatePublished,
+    activateStoryPoint,
+    applyFilters,
+    exportSheet: async (name) => viz.exportCrosstabAsync(name, CrosstabFileFormat.CSV)
+  }};
+  refresh();
 }});
+for (const eventName of ['StoryPointSwitch', 'TabSwitch']) {{
+  const eventType = TableauEventType[eventName];
+  if (eventType) viz.addEventListener(eventType, () => refresh());
+}}
 window.addEventListener('error', event => {{ window.kystblikkError = String(event.message || event.error); }});
 window.addEventListener('unhandledrejection', event => {{ window.kystblikkError = String(event.reason); }});
 document.body.appendChild(viz);
@@ -364,10 +471,14 @@ document.body.appendChild(viz);
     errors: list[str] = []
     with tempfile.TemporaryDirectory(prefix="kystblikk-tableau-") as temp_dir:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(
-                headless=True,
-                args=["--no-sandbox", "--disable-dev-shm-usage"],
-            )
+            launch_options: dict[str, Any] = {
+                "headless": True,
+                "args": ["--no-sandbox", "--disable-dev-shm-usage"],
+            }
+            chromium_executable = os.getenv("KYSTBLIKK_CHROMIUM_EXECUTABLE", "").strip()
+            if chromium_executable:
+                launch_options["executable_path"] = chromium_executable
+            browser = playwright.chromium.launch(**launch_options)
             context = browser.new_context(accept_downloads=True, locale="nb-NO")
             page = context.new_page()
             try:
@@ -379,37 +490,113 @@ document.body.appendChild(viz);
                 browser_error = page.evaluate("window.kystblikkError || ''")
                 if browser_error:
                     raise ImportFailure(f"Tableau-visningen feilet i nettleseren: {browser_error}")
-                names = page.evaluate("window.kystblikkTableau.names") or []
                 requested = os.getenv("KYSTBLIKK_TABLEAU_SHEET", "").strip()
-                if requested and requested not in names:
-                    names.insert(0, requested)
-                names = sorted(dict.fromkeys(str(name) for name in names if str(name).strip()), key=_sheet_score)
-                if not names:
-                    # The stable view is itself a worksheet; this known name is
-                    # a safe final candidate if Tableau omits sheet metadata.
-                    names = ["Funnetredskapkart"]
 
-                for name in names:
+                def state() -> dict[str, Any]:
+                    return page.evaluate("window.kystblikkTableau.refresh()") or {}
+
+                def try_active(context_label: str) -> tuple[list[Find], dict[str, Any]] | None:
+                    current = state()
+                    raw_names = [str(name) for name in current.get("names", []) if str(name).strip()]
+                    names = sorted(dict.fromkeys(raw_names), key=_sheet_score)
+                    if requested and requested in names:
+                        names.remove(requested)
+                        names.insert(0, requested)
+                    if not names:
+                        errors.append(
+                            f"{context_label}: ingen eksportbare regneark i aktiv visning "
+                            f"{current.get('activeName', '')!r}"
+                        )
+                    for name in names:
+                        try:
+                            applied = page.evaluate(
+                                "async args => await window.kystblikkTableau.applyFilters(args.name, args.year, args.club)",
+                                {"name": name, "year": year, "club": club},
+                            ) or []
+                            with page.expect_download(timeout=120_000) as download_info:
+                                page.evaluate(
+                                    "async name => await window.kystblikkTableau.exportSheet(name)",
+                                    name,
+                                )
+                            download = download_info.value
+                            target = Path(temp_dir) / (download.suggested_filename or f"{compact_key(name)}.csv")
+                            download.save_as(target)
+                            payload = unpack_download(target.read_bytes(), target.name)
+                            finds = parse_crosstab(payload)
+                            if finds:
+                                return finds, {
+                                    "method": "tableau_crosstab_browser",
+                                    "url": clean_view,
+                                    "worksheet": name,
+                                    "story_point": current.get("storyCaption") or context_label,
+                                    "filters": applied,
+                                    "download": download.suggested_filename,
+                                }
+                        except Exception as exc:
+                            errors.append(f"{context_label} / {name}: {exc}")
+                    return None
+
+                result = try_active("start")
+                if result:
+                    return result
+
+                story_caption = os.getenv("KYSTBLIKK_TABLEAU_STORY_POINT", DEFAULT_STORY_POINT).strip()
+                navigated = False
+                try:
+                    navigated = bool(page.evaluate(
+                        "async caption => await window.kystblikkTableau.activateStoryPoint(caption)",
+                        story_caption,
+                    ))
+                except Exception as exc:
+                    errors.append(f"story API {story_caption}: {exc}")
+
+                # Some Tableau Server versions expose story metadata but not a
+                # public activation method.  Clicking the visible story caption
+                # is the same operation a user performs before Download ->
+                # Crosstab, and Playwright can safely cross iframe boundaries.
+                if not navigated:
+                    for frame in page.frames:
+                        try:
+                            locator = frame.get_by_text(story_caption, exact=True)
+                            for index in range(locator.count()):
+                                candidate = locator.nth(index)
+                                if candidate.is_visible():
+                                    candidate.click(timeout=15_000, force=True)
+                                    navigated = True
+                                    break
+                            if navigated:
+                                break
+                        except Exception:
+                            continue
+                if navigated:
+                    page.wait_for_timeout(5_000)
+                    result = try_active(story_caption)
+                    if result:
+                        return result
+                else:
+                    errors.append(f"Fant ikke story-punktet {story_caption!r}")
+
+                # Last fallback: activate another published view in the same
+                # workbook when the publisher exposed the map as its own tab.
+                current = state()
+                published = [str(name) for name in current.get("published", []) if str(name).strip()]
+                for published_name in sorted(dict.fromkeys(published), key=_sheet_score):
+                    if published_name == current.get("activeName"):
+                        continue
+                    key = compact_key(published_name)
+                    if "kart" not in key and "reiskap" not in key and "redskap" not in key:
+                        continue
                     try:
-                        with page.expect_download(timeout=120_000) as download_info:
-                            page.evaluate(
-                                "async name => await window.kystblikkTableau.exportSheet(name)",
-                                name,
-                            )
-                        download = download_info.value
-                        target = Path(temp_dir) / (download.suggested_filename or f"{compact_key(name)}.csv")
-                        download.save_as(target)
-                        payload = unpack_download(target.read_bytes(), target.name)
-                        finds = parse_crosstab(payload)
-                        if finds:
-                            return finds, {
-                                "method": "tableau_crosstab_browser",
-                                "url": clean_view,
-                                "worksheet": name,
-                                "download": download.suggested_filename,
-                            }
+                        page.evaluate(
+                            "async name => await window.kystblikkTableau.activatePublished(name)",
+                            published_name,
+                        )
+                        page.wait_for_timeout(3_000)
+                        result = try_active(f"publisert visning {published_name}")
+                        if result:
+                            return result
                     except Exception as exc:
-                        errors.append(f"{name}: {exc}")
+                        errors.append(f"publisert visning {published_name}: {exc}")
             except PlaywrightTimeoutError as exc:
                 errors.append(f"Tableau ble ikke klar innen tidsgrensen: {exc}")
             finally:
@@ -643,7 +830,11 @@ def dedupe_filter_validate(finds: Iterable[Find], club: str, year: int,
     same_year_baseline = year in previous_years
     allow_shrink = os.getenv("KYSTBLIKK_ALLOW_SHRINK", "").strip() == "1"
     if same_year_baseline and previous_count and not allow_shrink:
-        minimum = max(1, int(previous_count * 0.60))
+        # Findings are historical cleanup records.  A normal daily refresh may
+        # add records, but must never silently remove already published records.
+        # A verified upstream correction can still be accepted explicitly with
+        # KYSTBLIKK_ALLOW_SHRINK=1.
+        minimum = previous_count
         if len(result) < minimum:
             raise ImportFailure(
                 f"Kilden ga bare {len(result)} funn mot {previous_count} publiserte for {year}; "
@@ -712,7 +903,7 @@ def source_from_network(session: requests.Session, year: int, club: str,
     views = list(dict.fromkeys(views))
     for view in views:
         try:
-            finds, diagnostics = browser_crosstab(view)
+            finds, diagnostics = browser_crosstab(view, year, club)
             if finds:
                 return finds, diagnostics
         except Exception as exc:
@@ -763,6 +954,8 @@ def make_status(existing: dict[str, Any], *, now: str, year: int, club: str,
         "method": source.get("method"),
         "url": public_source_url(source.get("url")),
         "worksheet": source.get("worksheet"),
+        "story_point": source.get("story_point"),
+        "filters": source.get("filters") or [],
         "checked_at": now,
     }
     status["sources"] = sources
