@@ -1,10 +1,11 @@
-# Kystblikk 0.5
+# Kystblikk 0.6
 
 Kjørbar webprototype med daglig, defensiv import av redskapsdata.
 
 ## Hva som er implementert
 
 - Responsivt Kystblikk-grensesnitt med kart, filter og siste funn.
+- KSDK-telleren summerer bare antall redskaper funnet i inneværende kalenderår. Årstallet beregnes i nettleseren og oppdateres automatisk ved midnatt, også når året skifter.
 - Automatisk henting fra Fiskeridirektoratets ArcGIS-tjeneste for opprenskingstokt.
 - Automatisk forsøk på CSV-eksport fra statistikken for tapte og funne fritidsfiskeredskaper.
 - Klubbfilter for `Karmøy Sportsdykker Klubb`, også med vanlige navnevarianter.
@@ -49,7 +50,7 @@ Dette skriver:
 Sett en tydelig kontaktidentifikasjon før produksjon:
 
 ```bash
-export KYSTBLIKK_USER_AGENT='Kystblikk/0.5 kontakt=din-epost@example.no'
+export KYSTBLIKK_USER_AGENT='Kystblikk/0.6 kontakt=din-epost@example.no'
 python scripts/update_data.py
 ```
 
