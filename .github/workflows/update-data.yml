@@ -1,29 +1,20 @@
-name: Oppdater og publiser Kystblikk
+name: Oppdater Kystblikk-data
 
 on:
-  push:
-    branches: [main]
   schedule:
-    # 04:17 norsk vintertid / 05:17 norsk sommertid.
-    - cron: '17 03 * * *'
+    - cron: "17 04 * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: kystblikk-data-og-pages
+  group: kystblikk-data
   cancel-in-progress: false
 
 jobs:
-  update-and-deploy:
+  update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Hent kildekoden
         uses: actions/checkout@v4
@@ -31,57 +22,25 @@ jobs:
       - name: Sett opp Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
 
-      - name: Sett opp Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Hent redskapsdata
+      - name: Bygg dedupliserte kartdata
         env:
-          KSDK_CSV_URL: ${{ vars.KSDK_CSV_URL }}
-          KYSTBLIKK_USER_AGENT: Kystblikk/0.7 GitHub-Actions ${{ github.repository }}
-        shell: bash
+          KYSTBLIKK_TABLEAU_CSV_URL: ${{ vars.KYSTBLIKK_TABLEAU_CSV_URL }}
+          KYSTBLIKK_MIN_YEAR_COUNT: "1"
+        run: python scripts/update_data.py
+
+      - name: Kjør datatester
+        run: python -m unittest discover -s tests -v
+
+      - name: Publiser bare reelle endringer
         run: |
-          if [ -z "$KSDK_CSV_URL" ]; then unset KSDK_CSV_URL; fi
-          set +e
-          python scripts/update_data.py
-          sync_exit=$?
-          set -e
-          if [ "$sync_exit" -eq 2 ]; then
-            echo '::warning::Ingen kilde svarte. Tidligere data er beholdt.'
-          elif [ "$sync_exit" -ne 0 ]; then
-            exit "$sync_exit"
+          if git diff --quiet -- data/gear.geojson data/status.json; then
+            echo "Ingen dataendringer."
+            exit 0
           fi
-
-      - name: Kjør tester
-        run: |
-          python -m unittest discover -s tests -v
-          node --test tests/test_app.js
-
-      - name: Lagre oppdaterte data
-        run: |
-          git config user.name 'kystblikk-data-bot'
-          git config user.email 'kystblikk-data-bot@users.noreply.github.com'
+          git config user.name "kystblikk-data-bot"
+          git config user.email "kystblikk-data-bot@users.noreply.github.com"
           git add data/gear.geojson data/status.json
-          if git diff --cached --quiet; then
-            echo 'Ingen dataendringer.'
-          else
-            git commit -m 'data: daglig oppdatering'
-            git push
-          fi
-
-      - name: Aktiver GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Pakk nettsiden
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
-
-      - name: Publiser GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          git commit -m "data: daglig oppdatering"
+          git push
