@@ -33,10 +33,15 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Sett opp Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Hent redskapsdata
         env:
           KSDK_CSV_URL: ${{ vars.KSDK_CSV_URL }}
-          KYSTBLIKK_USER_AGENT: Kystblikk/0.5 GitHub-Actions ${{ github.repository }}
+          KYSTBLIKK_USER_AGENT: Kystblikk/0.7 GitHub-Actions ${{ github.repository }}
         shell: bash
         run: |
           if [ -z "$KSDK_CSV_URL" ]; then unset KSDK_CSV_URL; fi
@@ -51,7 +56,9 @@ jobs:
           fi
 
       - name: Kjør tester
-        run: python -m unittest discover -s tests -v
+        run: |
+          python -m unittest discover -s tests -v
+          node --test tests/test_app.js
 
       - name: Lagre oppdaterte data
         run: |
