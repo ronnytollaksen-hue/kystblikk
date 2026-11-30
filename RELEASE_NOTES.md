@@ -1,5 +1,12 @@
 # Kystblikk - release notes
 
+## Kartfiks
+
+- Leaflets kritiske kartstiler ligger nå lokalt i `leaflet-fallback.css`, slik at kartfliser og kartlag plasseres riktig selv om den eksterne stilfilen ikke lastes.
+- OpenStreetMap-fliser hentes fra det kanoniske endepunktet uten deldomener.
+- Kartet måler størrelsen på nytt etter innlasting og ved responsive størrelsesendringer.
+- Alle 213 gyldige KSDK-posisjoner tegnes i et eget kartlag, med validering av koordinater.
+
 ## Resultat
 
 - 213 unike KSDK-funn i 2026.

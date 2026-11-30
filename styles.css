@@ -63,7 +63,7 @@ h2 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1; letter-spacin
 .filter { flex: 0 0 auto; border: 1px solid #285366; border-radius: 999px; padding: 7px 12px; color: var(--muted); background: transparent; cursor: pointer; }
 .filter:hover, .filter:focus-visible { color: var(--ink); border-color: var(--mint); }
 .filter.active { color: #00242c; border-color: #83f5d5; background: #a1f5dc; font-weight: 750; }
-#map { height: 560px; background: #a9d5e5; }
+#map { width: 100%; height: 560px; background: #a9d5e5; isolation: isolate; }
 .map-message { padding: 20px; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { color: var(--ink); background: #062838; }
 .popup { min-width: 190px; }

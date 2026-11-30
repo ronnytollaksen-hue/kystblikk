@@ -72,6 +72,15 @@ function markerStyle(properties) {
   return { radius: 7, color: '#002231', weight: 2, fillColor: colors[properties.gearDetail] || '#eefbff', fillOpacity: .92 };
 }
 
+function pointCoordinates(feature) {
+  const coordinates = feature?.geometry?.coordinates;
+  if (!Array.isArray(coordinates) || coordinates.length < 2) return null;
+  const lon = Number(coordinates[0]);
+  const lat = Number(coordinates[1]);
+  if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon) > 180 || Math.abs(lat) > 90) return null;
+  return [lat, lon];
+}
+
 function filteredFeatures() {
   const current = currentYearFeatures();
   return state.filter === 'Alle' ? current : current.filter((f) => f.properties.gearDetail === state.filter);
@@ -81,18 +90,22 @@ function drawMap({ fit = false } = {}) {
   if (!state.map || !window.L) return;
   if (state.layer) state.layer.remove();
   state.layer = L.layerGroup().addTo(state.map);
-  const visible = filteredFeatures();
+  const visible = filteredFeatures().filter(pointCoordinates);
   visible.forEach((feature) => {
-    const [lon, lat] = feature.geometry.coordinates;
-    L.circleMarker([lat, lon], markerStyle(feature.properties))
+    L.circleMarker(pointCoordinates(feature), markerStyle(feature.properties))
       .bindPopup(popupHtml(feature.properties))
       .addTo(state.layer);
   });
   $('#visible-count').textContent = formatNumber.format(visible.length);
   if (fit && visible.length) {
-    const bounds = L.latLngBounds(visible.map((f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]]));
+    const bounds = L.latLngBounds(visible.map(pointCoordinates));
     state.map.fitBounds(bounds.pad(.12), { maxZoom: 12 });
   }
+}
+
+function refreshMapSize() {
+  if (!state.map) return;
+  state.map.invalidateSize({ pan: false });
 }
 
 function initMap() {
@@ -100,12 +113,27 @@ function initMap() {
     $('#map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes. Prøv å oppdatere siden.</p>';
     return;
   }
-  state.map = L.map('map', { zoomControl: true, scrollWheelZoom: false }).setView([59.27, 5.32], 10);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  state.map = L.map('map', { zoomControl: true, scrollWheelZoom: false, preferCanvas: true }).setView([59.27, 5.32], 10);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 18,
+    crossOrigin: true,
+    keepBuffer: 4,
+    updateWhenIdle: true,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).addTo(state.map);
   drawMap({ fit: true });
+
+  // Leaflet measures the container when the map is created. Re-measure after
+  // layout and on later responsive changes so tiles and points fill the card.
+  requestAnimationFrame(refreshMapSize);
+  window.setTimeout(refreshMapSize, 150);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(refreshMapSize);
+    observer.observe($('#map'));
+    state.resizeObserver = observer;
+  } else {
+    window.addEventListener('resize', refreshMapSize, { passive: true });
+  }
 }
 
 function renderLatest() {

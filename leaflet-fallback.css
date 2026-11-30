@@ -1,0 +1,138 @@
+/*
+ * Critical Leaflet layout rules kept locally.
+ *
+ * The complete Leaflet stylesheet is still loaded from unpkg. These rules are
+ * intentionally bundled with Kystblikk as a fallback: without them, tile and
+ * vector panes take part in normal document flow. The result is a few isolated
+ * 256px map tiles on a blue background and invisible KSDK points.
+ */
+.leaflet-container {
+  position: relative;
+  overflow: hidden;
+  outline-offset: 1px;
+  -webkit-tap-highlight-color: transparent;
+}
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.leaflet-pane { z-index: 400; }
+.leaflet-tile-pane { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane { z-index: 500; }
+.leaflet-marker-pane { z-index: 600; }
+.leaflet-tooltip-pane { z-index: 650; }
+.leaflet-popup-pane { z-index: 700; }
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg { z-index: 200; }
+.leaflet-control { position: relative; z-index: 800; pointer-events: auto; }
+.leaflet-top,
+.leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+.leaflet-top { top: 0; }
+.leaflet-right { right: 0; }
+.leaflet-bottom { bottom: 0; }
+.leaflet-left { left: 0; }
+.leaflet-top .leaflet-control { margin-top: 10px; }
+.leaflet-bottom .leaflet-control { margin-bottom: 10px; }
+.leaflet-left .leaflet-control { margin-left: 10px; }
+.leaflet-right .leaflet-control { margin-right: 10px; }
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.leaflet-container .leaflet-overlay-pane svg,
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+.leaflet-tile { visibility: hidden; }
+.leaflet-tile-loaded { visibility: inherit; }
+.leaflet-zoom-animated { transform-origin: 0 0; }
+svg.leaflet-zoom-animated { will-change: transform; }
+.leaflet-zoom-anim .leaflet-zoom-animated {
+  transition: transform .25s cubic-bezier(0, 0, .25, 1);
+}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile { transition: none; }
+.leaflet-zoom-anim .leaflet-zoom-hide { visibility: hidden; }
+.leaflet-interactive { cursor: pointer; pointer-events: auto; }
+.leaflet-grab { cursor: grab; }
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive { cursor: grabbing; }
+.leaflet-control-zoom a {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-bottom: 1px solid #ccc;
+  color: #111;
+  background: #fff;
+  text-align: center;
+  text-decoration: none;
+  font: bold 18px/30px Arial, Helvetica, sans-serif;
+}
+.leaflet-control-zoom a:first-child { border-radius: 4px 4px 0 0; }
+.leaflet-control-zoom a:last-child { border-bottom: 0; border-radius: 0 0 4px 4px; }
+.leaflet-control-attribution {
+  margin: 0;
+  padding: 0 5px;
+  color: #333;
+  background: rgba(255, 255, 255, .8);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.leaflet-control-attribution a { color: #0078a8; }
+.leaflet-popup { position: absolute; margin-bottom: 20px; text-align: center; }
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  padding: 1px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, .35);
+  text-align: left;
+}
+.leaflet-popup-content { margin: 13px 20px; line-height: 1.4; }
+.leaflet-popup-tip-container {
+  position: absolute;
+  left: 50%;
+  width: 40px;
+  height: 20px;
+  margin-left: -20px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.leaflet-popup-tip {
+  width: 17px;
+  height: 17px;
+  margin: -10px auto 0;
+  transform: rotate(45deg);
+  box-shadow: 3px 3px 14px rgba(0, 0, 0, .25);
+}
+.leaflet-popup-close-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  padding: 4px 4px 0 0;
+  border: 0;
+  color: #c3d7df;
+  background: transparent;
+  font: 20px/24px Tahoma, Verdana, sans-serif;
+  text-decoration: none;
+}
+.leaflet-fade-anim .leaflet-popup { opacity: 0; transition: opacity .2s linear; }
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup { opacity: 1; }
