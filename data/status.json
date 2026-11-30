@@ -1,1 +1,42 @@
-{"generated_at":"2026-11-30T20:52:34Z","feature_count":2115,"sources":{"fiskeridirektoratet":{"status":"ok","count":2115,"layers":[{"id":0,"name":"Tapte redskap 2017"},{"id":1,"name":"Tapte redskap 2018"},{"id":2,"name":"Tapte redskap 2019"},{"id":3,"name":"Tapte redskap 2020"},{"id":4,"name":"Tapte redskap 2021"},{"id":5,"name":"Tapte redskap 2022"},{"id":6,"name":"Opprenskingstokt 2023"},{"id":9,"name":"Opprenskingstokt 2024"},{"id":10,"name":"Opprenskingstokt 2025"},{"id":11,"name":"Opprenskingstokt 2026"}],"url":"https://gis.fiskeridir.no/server/rest/services/Yggdrasil/Tapte_redskap/MapServer","checked_at":"2026-11-30T20:52:34Z"},"club_reports":{"status":"error","message":"CSV-en mangler et felt for dykkeklubb. Tilgjengelige felt: attacktype1_txt, city, country_txt, Latitude (generated), Longitude (generated), Number of Records","preserved":0,"checked_at":"2026-11-30T20:52:34Z","url":"https://public.tableau.com/views/InteractiveVisualization_0/Dashboard3.csv?:showVizHome=no"}}}
+{
+  "generated_at": "2026-11-30T21:09:29.956888+00:00",
+  "club": "Karmøy Sportsdykker klubb",
+  "current_year": 2026,
+  "current_year_count": 213,
+  "feature_count": 213,
+  "latest_found_date": "2026-11-22T00:00:00",
+  "year_counts": {
+    "2026": 213
+  },
+  "gear_counts_current_year": {
+    "Annet": 3,
+    "Garn": 22,
+    "Ruse": 31,
+    "Teine": 157
+  },
+  "gear_detail_counts_current_year": {
+    "Annet": 3,
+    "Garn": 22,
+    "Liten teine": 73,
+    "Ruse": 31,
+    "Stor teine": 84
+  },
+  "deduplication": {
+    "source_rows": 852,
+    "club_rows": 852,
+    "candidate_ids": 213,
+    "unique_ids": 213,
+    "duplicate_rows_removed": 639
+  },
+  "source": {
+    "status": "ok",
+    "mode": "local-export",
+    "file": "Kart Funnet.csv",
+    "checked_at": "2026-11-30T21:09:29.895766+00:00"
+  },
+  "automation": {
+    "schedule": "daily",
+    "tableau_url_configured": false,
+    "source_page": "https://www.fiskeridir.no/statistikk-tall-og-analyse/data-og-statistikk-om-turist--og-fritidsfiske/tapte-og-funne-reiskap"
+  }
+}

@@ -1,80 +1,48 @@
-# Kystblikk 0.7
+# Kystblikk
 
-Kjørbar webprototype med daglig, defensiv import av redskapsdata.
+Kjørbar nettside for Karmøy Sportsdykkerklubbs funn av tapte redskap.
 
-## Hva som er implementert
+## Denne versjonen
 
-- Responsivt Kystblikk-grensesnitt med kart, filter og siste funn.
-- KSDK-telleren summerer bare antall redskaper funnet i inneværende kalenderår. Årstallet beregnes i nettleseren og oppdateres automatisk ved midnatt, også når året skifter.
-- Dykketokt er hovedflyten: lagre siste posisjon, se tidligere besøkte områder og sammenligne dem med KSDK-funn i samme kart.
-- Besøk lagres lokalt i nettleseren på enheten. De deles ikke automatisk med andre telefoner eller klubbmedlemmer.
-- Planlagt plass for algedata fra Mattilsynet er tydelig merket «Ikke aktivert». Appen viser ingen oppdiktede algevurderinger.
-- Automatisk henting fra Fiskeridirektoratets ArcGIS-tjeneste for opprenskingstokt.
-- Automatisk forsøk på CSV-eksport fra statistikken for tapte og funne fritidsfiskeredskaper.
-- Klubbfilter for `Karmøy Sportsdykker Klubb`, også med vanlige navnevarianter.
-- Daglig GitHub Actions-jobb kl. 03:17 UTC (04:17 norsk vintertid / 05:17 norsk sommertid).
-- Automatisk publisering til GitHub Pages etter hver oppdatering.
-- Sikker oppdatering: dersom én kilde feiler, beholdes forrige vellykkede data fra den kilden.
-- Statusfil som viser om begge kildene faktisk ble lest.
-- Ingen passord eller API-nøkler er nødvendig for Fiskeridirektoratets åpne karttjeneste.
+- viser **bare inneværende års antall** på hovedsiden
+- viser ett kartpunkt per unik redskaps-ID
+- viser funndato, redskapstype, dybde og bunnforhold i kartet
+- filtrerer på store teiner, små teiner, garn, ruser og annet
+- bygger `data/gear.geojson` og `data/status.json` fra Tableau-krysstabellen
+- har en daglig GitHub Actions-jobb med kontrollert reservekilde
 
-## Viktig skille mellom kildene
+Den kontrollerte eksporten i `data/source/Kart Funnet.csv` inneholder 852 rader for Karmøy Sportsdykkerklubb. Fire Tableau-rader hører til samme redskap. Importen grupperer derfor på `ID` og gir 213 unike funn i 2026.
 
-Fiskeridirektoratets ArcGIS-tjeneste viser resultater fra direktoratets **opprenskingstokt**. Den er ikke det samme som rapportene i Fritidsfiskeappen.
-
-Klubbdata blir bare merket som Karmøy Sportsdykker Klubb når den publiserte CSV-filen faktisk inneholder et klubbfelt med et matchende navn. Hvis klubbfeltet mangler, stopper akkurat denne importen med en synlig feilmelding. Skriptet gjetter aldri klubbtilhørighet.
-
-## Lokal test
+## Lokal kjøring
 
 ```bash
+python scripts/update_data.py --year 2026
 python -m unittest discover -s tests -v
-python scripts/update_data.py --fixture-dir tests/fixtures --output-dir /tmp/kystblikk-data
+python -m http.server 8000
 ```
 
-Start appen:
+Åpne `http://localhost:8000`.
 
-```bash
-python -m http.server 8080
-```
+## Daglig oppdatering fra Tableau
 
-Åpne `http://localhost:8080`.
+Arbeidsflyten `.github/workflows/update-data.yml` kjører daglig.
 
-## Første ekte synkronisering
+1. Legg en stabil, filtrert Tableau CSV-adresse i repository variable `KYSTBLIKK_TABLEAU_CSV_URL`.
+2. URL-en må returnere den samme «Kart Funnet»-krysstabellen med feltene `ID`, `Dykkarklubb`, `FoundDate`, `Latitude` og `ToolType`.
+3. Når adressen virker, henter jobben fersk CSV, dedupliserer og publiserer bare dersom dataene er endret.
+4. Dersom Tableau-adressen midlertidig feiler, brukes siste kontrollerte eksport. Eksisterende kartdata blir ikke erstattet med en tom fil.
 
-```bash
-python scripts/update_data.py
-```
+Den midlertidige `vizql`-adressen fra Tableau skal ikke brukes som fast kilde; den er sesjonsavhengig. Fram til en stabil eksportadresse er bekreftet, er den vedlagte CSV-en sannhetskilden.
 
-Dette skriver:
+## Filstruktur
 
-- `data/gear.geojson`
-- `data/status.json`
+- `index.html`, `styles.css`, `app.js` - statisk GitHub Pages-app
+- `data/gear.geojson` - normaliserte kartpunkter
+- `data/status.json` - årets antall og importstatus
+- `data/source/Kart Funnet.csv` - kontrollert reserveeksport
+- `scripts/update_data.py` - import og deduplisering
+- `tests/test_update_data.py` - kontroll av antall og felter
 
-Sett en tydelig kontaktidentifikasjon før produksjon:
+## Datakilde
 
-```bash
-export KYSTBLIKK_USER_AGENT='Kystblikk/0.6 kontakt=din-epost@example.no'
-python scripts/update_data.py
-```
-
-## Daglig kjøring
-
-Workflowen ligger i `.github/workflows/daily-data.yml` og kan også startes manuelt med **Run workflow**. Den henter data, kjører testene, lagrer endringer og publiserer den oppdaterte appen til GitHub Pages i samme jobb.
-
-Legg den bekreftede direkte CSV-adressen fra statistikksidens Tableau-visning i repository-variabelen `KSDK_CSV_URL`. Skriptet har en offentlig indeksert kandidat som standard, men godtar aldri dataene som klubbdata før CSV-en faktisk inneholder et klubbfelt med riktig klubbnavn.
-
-Hvis klubbkilden mangler eller feiler, fortsetter Fiskeridirektoratets åpne kartdata å bli oppdatert. Tidligere klubbdata beholdes.
-
-## Publisering
-
-Ved første kjøring forsøker workflowen å aktivere GitHub Pages automatisk og publiserer appen. Deretter publiseres siden på nytt etter hver daglige dataoppdatering og ved hver endring på `main`.
-
-Repositoryet må være offentlig, og GitHub Actions må ha tillatelse til å skrive til repositoryet. Hvis en organisasjon har blokkert automatisk Pages-aktivering, velg **Settings → Pages → Source: GitHub Actions** én gang og kjør workflowen manuelt.
-
-## Datakvalitet og sikkerhet
-
-- Appen er et informasjons- og planleggingsverktøy, ikke et godkjent navigasjonskart.
-- Posisjoner kan være unøyaktige eller mangle.
-- Rader uten koordinater vises i listen, men ikke i kartet.
-- Kildestatus vises i appen; gammel data slettes ikke ved kortvarige kildefeil.
-- Offentlige data fra Fiskeridirektoratet må brukes i tråd med NLOD og med kildehenvisning.
+Fiskeridirektoratet: <https://www.fiskeridir.no/statistikk-tall-og-analyse/data-og-statistikk-om-turist--og-fritidsfiske/tapte-og-funne-reiskap>
