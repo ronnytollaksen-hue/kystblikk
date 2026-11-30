@@ -2,7 +2,8 @@ name: Oppdater Kystblikk-data
 
 on:
   schedule:
-    - cron: "17 04 * * *"
+    # Hver dag. GitHub bruker UTC; dette er 05:17 norsk vintertid.
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -13,34 +14,46 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
+  update-data:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Valgfri reserve hvis automatisk oppdagelse av Tableau-visningen feiler.
+      KYSTBLIKK_TABLEAU_VIEW_URL: ${{ vars.KYSTBLIKK_TABLEAU_VIEW_URL }}
+      KYSTBLIKK_TABLEAU_CSV_URL: ${{ secrets.KYSTBLIKK_TABLEAU_CSV_URL }}
+
     steps:
-      - name: Hent kildekoden
+      - name: Hent prosjektet
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Sett opp Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements-data.txt
 
-      - name: Bygg dedupliserte kartdata
-        env:
-          KYSTBLIKK_TABLEAU_CSV_URL: ${{ vars.KYSTBLIKK_TABLEAU_CSV_URL }}
-          KYSTBLIKK_MIN_YEAR_COUNT: "1"
+      - name: Installer dataverktøy
+        run: python -m pip install --disable-pip-version-check -r requirements-data.txt
+
+      - name: Hent og kontroller årets KSDK-funn
         run: python scripts/update_data.py
 
-      - name: Kjør datatester
-        run: python -m unittest discover -s tests -v
+      - name: Kjør importtestene
+        run: python -m pytest -q tests/test_update_data.py
 
-      - name: Publiser bare reelle endringer
+      - name: Publiser bare verifiserte dataendringer
+        shell: bash
         run: |
-          if git diff --quiet -- data/gear.geojson data/status.json; then
+          set -euo pipefail
+          git add data/gear.geojson data/status.json
+          if git diff --cached --quiet; then
             echo "Ingen dataendringer."
             exit 0
           fi
-          git config user.name "kystblikk-data-bot"
-          git config user.email "kystblikk-data-bot@users.noreply.github.com"
-          git add data/gear.geojson data/status.json
-          git commit -m "data: daglig oppdatering"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Oppdater KSDK-data automatisk"
           git push
