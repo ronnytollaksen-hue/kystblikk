@@ -1,3 +1,12 @@
+# Kystblikk – vær-, strøm- og vannstandssymboler
+
+- Egne værsymboler for sol, skyer, regn, snø, tåke og torden.
+- Vind- og strømpiler viser retning og fire styrkenivåer; tallverdier i m/s og knop er beholdt.
+- Tidevannskortet henter Kartverkets vannstandsdata for valgt GPS-posisjon.
+- Vannstand vises i cm over middelvann (MSL), mens avvik vises separat mot astronomisk tide ved samme tidspunkt.
+- Neste flo/fjære, værbidrag og graf vises når data finnes. Manglende observasjoner merkes tydelig.
+- Layouten er tilpasset både iPhone og PC.
+
 # Kystblikk – versjonsnotater
 
 ## Kopervik som pålitelig standardposisjon – 1. desember 2026

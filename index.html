@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#00131f">
   <meta name="description" content="Kystblikk gir en samlet oversikt for planlegging av fridykking og sportsdykking ved Karmøy.">
   <title>Dykk | Kystblikk</title>
-  <link rel="stylesheet" href="styles.css?v=20261201-7">
+  <link rel="stylesheet" href="styles.css?v=20261201-8">
 </head>
 <body>
   <header class="site-header wrap">
@@ -42,19 +42,29 @@
 
     <section class="conditions wrap" id="forhold" aria-labelledby="conditions-title">
       <div class="section-heading dashboard-heading">
-        <div><p class="eyebrow">AKKURAT NÅ</p><h2 id="conditions-title">Forhold ved <span id="place-name">Karmøy</span></h2></div>
+        <div><p class="eyebrow">AKKURAT NÅ</p><h2 id="conditions-title">Forhold ved <span id="place-name">Kopervik</span></h2></div>
         <p id="conditions-updated">Henter og kontrollerer datakilder …</p>
       </div>
       <div class="conditions-grid" aria-live="polite">
-        <article class="condition-card" data-source="weather"><span class="condition-icon" aria-hidden="true">☀</span><p>Vær</p><strong id="weather-value">–</strong><small id="weather-detail">Tester værkilden</small></article>
-        <article class="condition-card wind-card" data-source="weather"><span class="condition-icon" aria-hidden="true">↗</span><p>Vind</p><div class="condition-values"><div><span>Middelvind</span><strong id="wind-value">–</strong></div><div><span>Vindkast</span><b id="gust-value">–</b></div></div><small id="wind-detail">Tester værkilden</small></article>
+        <article class="condition-card weather-card" data-source="weather"><div class="graphic-symbol weather-symbol" id="weather-symbol" aria-label="Værsymbol lastes"></div><p>Vær</p><strong id="weather-value">–</strong><small id="weather-detail">Tester værkilden</small></article>
+        <article class="condition-card wind-card" data-source="weather"><div class="graphic-symbol direction-symbol" id="wind-symbol" aria-label="Vindretning lastes"></div><p>Vind</p><div class="condition-values"><div><span>Middelvind</span><strong id="wind-value">–</strong></div><div><span>Vindkast</span><b id="gust-value">–</b></div></div><small id="wind-detail">Tester værkilden</small></article>
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">≈</span><p>Bølger</p><strong id="wave-value">–</strong><small id="wave-detail">Tester havkilden</small></article>
-        <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">↕</span><p>Tidevann</p><strong id="tide-value">–</strong><small id="tide-detail">Tester havkilden</small></article>
-        <article class="condition-card current-card" data-source="marine"><span class="condition-icon" aria-hidden="true">➜</span><p>Havstrøm</p><div class="condition-values"><div><span>Strømstyrke</span><strong id="current-value">–</strong></div><div><span>Strømretning</span><b id="current-direction">–</b></div></div><small id="current-detail">Tester havkilden</small></article>
+        <article class="condition-card current-card" data-source="marine"><div class="graphic-symbol direction-symbol" id="current-symbol" aria-label="Strømretning lastes"></div><p>Havstrøm</p><div class="condition-values"><div><span>Strømstyrke</span><strong id="current-value">–</strong></div><div><span>Strømretning</span><b id="current-direction">–</b></div></div><small id="current-detail">Tester havkilden</small></article>
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">°</span><p>Sjøtemperatur</p><strong id="sea-temp-value">–</strong><small id="sea-temp-detail">Tester havkilden</small></article>
+        <article class="condition-card tide-card" data-source="tide">
+          <div class="tide-card-heading"><div><p>Tidevann og vannstand</p><h3>Kartverket</h3></div><span class="verified-source">Verifisert kilde</span></div>
+          <div class="tide-summary-grid">
+            <div class="tide-primary"><span>Aktuell / nærmeste vannstand</span><strong id="tide-value">–</strong><small id="tide-detail">Tester Kartverket</small></div>
+            <div><span>Avvik fra astronomisk tide</span><strong class="tide-deviation" id="tide-normal">–</strong><small id="tide-normal-detail">Beregnes ved samme tidspunkt</small></div>
+            <div><span>Neste flo</span><strong id="next-high">–</strong></div>
+            <div><span>Neste fjære</span><strong id="next-low">–</strong></div>
+          </div>
+          <p class="tide-reference" id="tide-reference">Referansenivå og datagrunnlag lastes.</p>
+          <div class="tide-chart" id="tide-chart"><p class="chart-empty">Graf lastes …</p></div>
+        </article>
         <article class="condition-card visibility-card" data-source="local"><span class="condition-icon" aria-hidden="true">◉</span><p>Sikt i sjøen</p><strong id="visibility-value">Ikke målt</strong><small id="visibility-detail">Lokal dykkerrapport på denne enheten – ikke beregnet fra satellitt</small><button type="button" class="mini-button" id="record-visibility">Registrer sikt</button><a class="mini-button" href="skjellsanking.html#klorofyll">Om klorofyllindikator</a></article>
       </div>
-      <p class="source-note">Vær- og sjødata blir aktivert bare når svarene fra kildene har forventet format. Havstrøm og tidevann er tydelig merket som modellerte prognoser; kystnær nøyaktighet er begrenset. Prognoser må alltid vurderes sammen med lokale forhold.</p>
+      <p class="source-note">Vær, bølger og havstrøm er prognoser. Vannstand og astronomisk tide hentes separat fra Kartverket. «Høyere/lavere» betyr avvik fra beregnet astronomisk tide ved samme tidspunkt – ikke høyde over sjøkartnull og ikke vanlig flo/fjære. Prognoser må alltid vurderes sammen med lokale forhold.</p>
     </section>
 
     <section class="planning-links wrap" aria-labelledby="planning-title">
@@ -71,13 +81,14 @@
       <h2 id="availability-title">Datakilder</h2>
       <div class="source-status-list">
         <div><span class="source-dot testing" id="weather-dot"></span><strong>Vær og vind</strong><small id="weather-source-status">Kontrolleres ved åpning</small></div>
-        <div><span class="source-dot testing" id="marine-dot"></span><strong>Havdata</strong><small id="marine-source-status">Kontrolleres ved åpning</small></div>
+        <div><span class="source-dot testing" id="marine-dot"></span><strong>Bølger og havstrøm</strong><small id="marine-source-status">Kontrolleres ved åpning</small></div>
+        <div><span class="source-dot testing" id="tide-dot"></span><strong>© Kartverket: Vannstand og tidevann</strong><small id="tide-source-status">Kartverket kontrolleres ved åpning</small></div>
         <div><span class="source-dot waiting"></span><strong>Skjellsanking og klorofyll</strong><small><a href="skjellsanking.html">Kontrollert reserveoversikt – livekobling ikke bekreftet</a></small></div>
       </div>
     </section>
   </main>
 
   <footer class="wrap"><span>Kystblikk</span><span>Planlegging erstatter ikke lokal risikovurdering og dykkeledelse.</span></footer>
-  <script src="dashboard.js?v=20261201-2" defer></script>
+  <script src="dashboard.js?v=20261201-3" defer></script>
 </body>
 </html>

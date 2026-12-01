@@ -207,7 +207,7 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .planning-card p { min-height: 72px; margin: 0 0 16px; color: var(--muted); }
 .planning-card b { color: var(--mint); font-size: .86rem; }
 .dashboard-source { margin-bottom: 48px; }
-.source-status-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.source-status-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
 .source-status-list > div { display: grid; grid-template-columns: 12px 1fr; gap: 4px 9px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
 .source-status-list small { grid-column: 2; color: var(--muted); }
 .source-dot { width: 9px; height: 9px; margin-top: 7px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 10px rgba(255,215,106,.3); }
@@ -541,4 +541,83 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .page-hero--redskapsfunn,
   .page-hero--update { --hero-position: 60% center; }
   .page-hero--skjellsanking { --hero-position: 61% center; }
+}
+
+/* Weather, wind and current symbols */
+.graphic-symbol { position: absolute; z-index: 2; top: 12px; right: 14px; width: 58px; height: 58px; }
+.graphic-symbol svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.weather-svg .wx-cloud { fill: #d8f4ff; stroke: #88cfe6; stroke-width: 2; }
+.weather-svg .wx-sun { fill: #ffd76a; stroke: #ffb84c; stroke-width: 2; }
+.weather-svg .wx-ray, .weather-svg .wx-rain, .weather-svg .wx-snow, .weather-svg .wx-fog { fill: none; stroke-linecap: round; stroke-width: 3; }
+.weather-svg .wx-ray { stroke: #ffd76a; }
+.weather-svg .wx-rain { stroke: #53ddff; }
+.weather-svg .wx-snow { stroke: #d8f4ff; stroke-width: 2; }
+.weather-svg .wx-fog { stroke: #a7c7d5; }
+.weather-svg .wx-thunder { fill: #ffd76a; stroke: #ffb84c; stroke-width: 1.4; }
+.direction-svg { color: var(--mint); }
+.direction-svg .direction-shaft, .direction-svg .direction-head { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
+.direction-svg .strength-mark { display: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 4; }
+.direction-svg.strength-1 { color: #64edc8; }
+.direction-svg.strength-2 { color: #ffd76a; }
+.direction-svg.strength-3 { color: #ff9e64; }
+.direction-svg.strength-4 { color: #ff6f8b; }
+.direction-svg.strength-1 .mark-1, .direction-svg.strength-2 .mark-1, .direction-svg.strength-2 .mark-2,
+.direction-svg.strength-3 .mark-1, .direction-svg.strength-3 .mark-2, .direction-svg.strength-3 .mark-3,
+.direction-svg.strength-4 .strength-mark { display: block; }
+.wind-card, .current-card, .weather-card { padding-right: 72px; }
+.wind-card .condition-values, .current-card .condition-values { margin-right: -55px; }
+
+/* Verified Kartverket tide and water-level panel */
+.tide-card { grid-column: span 3; min-height: 360px; padding: 22px; overflow: hidden; }
+.tide-card::after { width: 180px; height: 180px; }
+.tide-card-heading { position: relative; z-index: 2; display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.tide-card-heading p { margin-bottom: 3px; }
+.tide-card-heading h3 { margin: 0; font-size: 1.35rem; }
+.verified-source { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border: 1px solid rgba(100,237,200,.38); border-radius: 999px; color: var(--mint); background: rgba(100,237,200,.08); font-size: .7rem; font-weight: 850; }
+.verified-source::before { content: '✓'; }
+.tide-summary-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.15fr 1.25fr .8fr .8fr; gap: 10px; }
+.tide-summary-grid > div { min-width: 0; padding: 12px; border: 1px solid #153d4d; border-radius: 13px; background: rgba(0,19,31,.55); }
+.tide-summary-grid span { display: block; margin-bottom: 7px; color: var(--muted); font-size: .68rem; font-weight: 780; }
+.tide-summary-grid strong { margin: 0 0 5px; font-size: clamp(1rem, 2vw, 1.45rem); line-height: 1.12; letter-spacing: -.02em; }
+.tide-summary-grid small { font-size: .72rem; }
+.tide-deviation.positive { color: #78e4ff; }
+.tide-deviation.negative { color: #ffd76a; }
+.tide-deviation.neutral { color: var(--mint); }
+.tide-deviation.missing { color: var(--muted); }
+.tide-reference { position: relative; z-index: 2; margin: 13px 0 8px !important; color: var(--muted) !important; font-size: .73rem !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; }
+.tide-chart { position: relative; z-index: 2; min-height: 150px; padding: 4px 4px 0; border: 1px solid #153d4d; border-radius: 13px; background: rgba(0,15,25,.68); overflow: hidden; }
+.tide-svg { display: block; width: 100%; min-width: 400px; height: 150px; }
+.tide-svg text { fill: var(--muted); font: 11px system-ui, sans-serif; }
+.chart-grid { fill: none; stroke: rgba(143,178,196,.18); stroke-width: 1; }
+.chart-line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+.tide-line { stroke: #8fb2c4; stroke-dasharray: 7 6; }
+.observation-line { stroke: #64edc8; }
+.forecast-line { stroke: #53ddff; }
+.now-line { stroke: rgba(255,215,106,.55); stroke-dasharray: 3 5; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 8px 15px; padding: 0 10px 9px; color: var(--muted); font-size: .66rem; }
+.chart-legend span::before { content: ''; display: inline-block; width: 15px; height: 3px; margin: 0 6px 2px 0; border-radius: 3px; background: currentColor; }
+.legend-tide { color: #8fb2c4; }
+.legend-observation { color: #64edc8; }
+.legend-forecast { color: #53ddff; }
+.chart-empty { display: grid; min-height: 142px; margin: 0 !important; place-items: center; color: var(--muted) !important; font-size: .78rem !important; text-transform: none !important; }
+
+@media (max-width: 980px) {
+  .tide-card { grid-column: span 2; }
+  .tide-summary-grid { grid-template-columns: 1fr 1fr; }
+  .source-status-list { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .graphic-symbol { width: 50px; height: 50px; top: 10px; right: 10px; }
+  .wind-card, .current-card, .weather-card { padding-right: 60px; }
+  .wind-card .condition-values, .current-card .condition-values { margin-right: -45px; }
+  .tide-card { grid-column: 1 / -1; min-height: 0; padding: 16px; }
+  .tide-card-heading { align-items: center; }
+  .tide-card-heading h3 { font-size: 1.15rem; }
+  .verified-source { font-size: .62rem; }
+  .tide-summary-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .tide-summary-grid > div { padding: 10px; }
+  .tide-summary-grid strong { font-size: .98rem; }
+  .tide-summary-grid small { font-size: .66rem; }
+  .tide-chart { overflow-x: auto; }
+  .tide-svg { min-width: 520px; }
 }
