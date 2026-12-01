@@ -1,0 +1,310 @@
+const state = {
+  status: null,
+  features: [],
+  map: null,
+  layer: null,
+  markers: new Map(),
+  filter: 'Alle',
+  yearColors: new Map(),
+  selectedCountYears: new Set()
+};
+
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const formatNumber = new Intl.NumberFormat('nb-NO');
+const formatDate = new Intl.DateTimeFormat('nb-NO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+function asDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function dateText(value) {
+  const date = asDate(value);
+  return date ? formatDate.format(date) : 'Ikke oppgitt';
+}
+
+function depthText(value) {
+  return Number.isFinite(Number(value)) ? `${Number(value).toLocaleString('nb-NO')} m` : 'Ikke oppgitt';
+}
+
+function uniqueFeatures(features) {
+  const byId = new Map();
+  features.forEach((feature) => {
+    const id = feature.id || feature.properties?.id;
+    if (id && !byId.has(id)) byId.set(id, feature);
+  });
+  return [...byId.values()];
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+}
+
+function setStatus(kind, text) {
+  const badge = $('#data-status');
+  badge.className = `data-status ${kind}`;
+  badge.querySelector('span').textContent = text;
+}
+
+function currentYearFeatures() {
+  const year = state.status?.current_year || new Date().getFullYear();
+  return state.features.filter((feature) => Number(feature.properties.year) === Number(year));
+}
+
+function availableYears() {
+  return [...new Set(state.features
+    .map((feature) => Number(feature.properties.year))
+    .filter(Number.isInteger))]
+    .sort((a, b) => b - a);
+}
+
+function buildYearColors() {
+  const palette = ['#64edc8', '#35c6ef', '#ffd166', '#a99bff', '#ff7c99', '#ff9f5a', '#8bd17c', '#ef88df'];
+  state.yearColors = new Map(availableYears().map((year, index) => [year, palette[index % palette.length]]));
+}
+
+function yearColor(value) {
+  return state.yearColors.get(Number(value)) || '#eefbff';
+}
+
+function updateSummary() {
+  const current = currentYearFeatures();
+  const year = state.status?.current_year || new Date().getFullYear();
+  $('#year-count').textContent = formatNumber.format(current.length);
+  $('#year-label').textContent = `Redskaper funnet i ${year}`;
+  const latest = current.map((f) => asDate(f.properties.foundDate)).filter(Boolean).sort((a,b) => b-a)[0];
+  $('#latest-date').textContent = latest ? formatDate.format(latest) : 'Ikke oppgitt';
+  const generated = asDate(state.status?.generated_at);
+  $('#updated-at').textContent = generated ? `Data bygget ${formatDate.format(generated)}` : 'Oppdatering: ukjent';
+}
+
+function updateBodycount() {
+  const uniqueIds = new Set(
+    state.features
+      .filter((feature) => state.selectedCountYears.has(Number(feature.properties.year)))
+      .map((feature) => feature.id || feature.properties?.id)
+      .filter(Boolean)
+      .map(String)
+  );
+  $('#bodycount-count').textContent = formatNumber.format(uniqueIds.size);
+}
+
+function renderBodycount() {
+  const years = availableYears();
+  state.selectedCountYears = new Set(years);
+  const controls = $('#bodycount-years');
+  controls.innerHTML = years.map((year) => `<label class="year-choice">
+    <input type="checkbox" value="${year}" checked>
+    <span class="year-swatch" style="background:${yearColor(year)}" aria-hidden="true"></span>
+    <span>${year}</span>
+  </label>`).join('');
+
+  controls.addEventListener('change', (event) => {
+    if (!event.target.matches('input[type="checkbox"]')) return;
+    const year = Number(event.target.value);
+    if (event.target.checked) state.selectedCountYears.add(year);
+    else state.selectedCountYears.delete(year);
+    updateBodycount();
+  });
+
+  $('.bodycount-actions').addEventListener('click', (event) => {
+    const action = event.target.closest('button')?.dataset.action;
+    if (!action) return;
+    const selectAll = action === 'all';
+    controls.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+      input.checked = selectAll;
+    });
+    state.selectedCountYears = selectAll ? new Set(years) : new Set();
+    updateBodycount();
+  });
+  updateBodycount();
+}
+
+function popupHtml(properties) {
+  return `<div class="popup">
+    <h3>${escapeHtml(properties.gearDetail || properties.gearGroup)}</h3>
+    <dl>
+      <div><dt>Funnet</dt><dd>${escapeHtml(dateText(properties.foundDate))}</dd></div>
+      <div><dt>Funnår</dt><dd>${escapeHtml(properties.year || 'Ikke oppgitt')}</dd></div>
+      <div><dt>Dybde</dt><dd>${escapeHtml(depthText(properties.depthMeters))}</dd></div>
+      <div><dt>Bunn</dt><dd>${escapeHtml(properties.seabed || 'Ikke oppgitt')}</dd></div>
+    </dl>
+  </div>`;
+}
+
+function markerStyle(properties) {
+  return { radius: 7, color: '#002231', weight: 2, fillColor: yearColor(properties.year), fillOpacity: .92 };
+}
+
+function pointCoordinates(feature) {
+  const coordinates = feature?.geometry?.coordinates;
+  if (!Array.isArray(coordinates) || coordinates.length < 2) return null;
+  const lon = Number(coordinates[0]);
+  const lat = Number(coordinates[1]);
+  if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon) > 180 || Math.abs(lat) > 90) return null;
+  return [lat, lon];
+}
+
+function filteredFeatures() {
+  return state.filter === 'Alle'
+    ? state.features
+    : state.features.filter((feature) => String(feature.properties.year) === String(state.filter));
+}
+
+function drawMap({ fit = false } = {}) {
+  if (!state.map || !window.L) return;
+  if (state.layer) state.layer.remove();
+  state.layer = L.layerGroup().addTo(state.map);
+  state.markers.clear();
+  const visible = filteredFeatures().filter(pointCoordinates);
+  visible.forEach((feature) => {
+    const marker = L.circleMarker(pointCoordinates(feature), markerStyle(feature.properties))
+      .bindPopup(popupHtml(feature.properties))
+      .addTo(state.layer);
+    const id = feature.id || feature.properties?.id;
+    if (id) state.markers.set(String(id), marker);
+  });
+  $('#visible-count').textContent = formatNumber.format(visible.length);
+  if (fit && visible.length) {
+    const bounds = L.latLngBounds(visible.map(pointCoordinates));
+    state.map.fitBounds(bounds.pad(.12), { maxZoom: 12 });
+  }
+}
+
+function refreshMapSize() {
+  if (!state.map) return;
+  state.map.invalidateSize({ pan: false });
+}
+
+function initMap() {
+  if (!window.L) {
+    $('#map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes. Prøv å oppdatere siden.</p>';
+    return;
+  }
+  state.map = L.map('map', { zoomControl: true, scrollWheelZoom: false, preferCanvas: true }).setView([59.27, 5.32], 10);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    crossOrigin: true,
+    keepBuffer: 4,
+    updateWhenIdle: true,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(state.map);
+  drawMap({ fit: true });
+
+  // Leaflet measures the container when the map is created. Re-measure after
+  // layout and on later responsive changes so tiles and points fill the card.
+  requestAnimationFrame(refreshMapSize);
+  window.setTimeout(refreshMapSize, 150);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(refreshMapSize);
+    observer.observe($('#map'));
+    state.resizeObserver = observer;
+  } else {
+    window.addEventListener('resize', refreshMapSize, { passive: true });
+  }
+}
+
+function renderLatest() {
+  const latest = state.features
+    .slice()
+    .sort((a,b) => String(b.properties.foundDate).localeCompare(String(a.properties.foundDate)))
+    .slice(0, 6);
+  const list = $('#latest-list');
+  if (!latest.length) {
+    list.innerHTML = '<p class="sr-error">Ingen funn er tilgjengelige for året.</p>';
+    return;
+  }
+  list.innerHTML = latest.map((feature) => {
+    const p = feature.properties;
+    const id = feature.id || p.id;
+    return `<button type="button" class="find-card" data-feature-id="${escapeHtml(id)}" aria-label="Vis ${escapeHtml(p.gearDetail || p.gearGroup)} funnet ${escapeHtml(dateText(p.foundDate))} i kartet">
+    <span class="date">${escapeHtml(dateText(p.foundDate))}</span>
+    <h3>${escapeHtml(p.gearDetail || p.gearGroup)}</h3>
+    <dl>
+      <div><dt>Dybde</dt><dd>${escapeHtml(depthText(p.depthMeters))}</dd></div>
+      <div><dt>Bunnforhold</dt><dd>${escapeHtml(p.seabed || 'Ikke oppgitt')}</dd></div>
+    </dl>
+    <span class="card-action">Vis i kart <span aria-hidden="true">→</span></span>
+  </button>`;
+  }).join('');
+}
+
+function setFilter(value, { fit = false } = {}) {
+  state.filter = String(value);
+  $$('.filter').forEach((item) => {
+    const active = item.dataset.filter === state.filter;
+    item.classList.toggle('active', active);
+    item.setAttribute('aria-pressed', String(active));
+  });
+  drawMap({ fit });
+}
+
+function renderYearFilters() {
+  const bar = $('#year-filters');
+  const buttons = [
+    '<button class="filter active" type="button" data-filter="Alle" aria-pressed="true">Alle år</button>',
+    ...availableYears().map((year) => `<button class="filter" type="button" data-filter="${year}" aria-pressed="false"><span class="year-swatch" style="background:${yearColor(year)}" aria-hidden="true"></span>${year}</button>`)
+  ];
+  bar.innerHTML = buttons.join('');
+  bar.addEventListener('click', (event) => {
+    const button = event.target.closest('.filter');
+    if (button && bar.contains(button)) setFilter(button.dataset.filter, { fit: true });
+  });
+}
+
+function focusFeature(featureId) {
+  const feature = state.features.find((item) => String(item.id || item.properties?.id) === String(featureId));
+  const coordinates = pointCoordinates(feature);
+  if (!feature || !coordinates || !state.map) return;
+
+  setFilter(String(feature.properties.year), { fit: false });
+  $('#kart').scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start'
+  });
+  refreshMapSize();
+
+  const openSelectedPopup = () => state.markers.get(String(featureId))?.openPopup();
+  state.map.once('moveend', openSelectedPopup);
+  state.map.flyTo(coordinates, 16, { duration: .8 });
+  window.setTimeout(openSelectedPopup, 900);
+}
+
+function bindLatest() {
+  $('#latest-list').addEventListener('click', (event) => {
+    const card = event.target.closest('.find-card');
+    if (card) focusFeature(card.dataset.featureId);
+  });
+}
+
+async function load() {
+  bindLatest();
+  try {
+    const [statusResponse, geoResponse] = await Promise.all([
+      fetch('data/status.json', { cache: 'no-store' }),
+      fetch('data/gear.geojson', { cache: 'no-store' })
+    ]);
+    if (!statusResponse.ok || !geoResponse.ok) throw new Error('Datafilene svarte ikke');
+    state.status = await statusResponse.json();
+    const collection = await geoResponse.json();
+    state.features = uniqueFeatures(collection.features || []);
+    buildYearColors();
+    updateSummary();
+    renderBodycount();
+    renderYearFilters();
+    renderLatest();
+    initMap();
+    const years = availableYears();
+    setStatus('ok', `${formatNumber.format(state.features.length)} funn fordelt på ${formatNumber.format(years.length)} år`);
+  } catch (error) {
+    console.error(error);
+    setStatus('error', 'Data utilgjengelig');
+    $('#map').innerHTML = '<p class="map-message">Funnene kunne ikke lastes akkurat nå.</p>';
+    $('#latest-list').innerHTML = '<p class="sr-error">Dataene kunne ikke lastes. Prøv igjen senere.</p>';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', load);

@@ -1,3 +1,9 @@
+## Rettelse 1. desember 2026
+
+- Nettleseren tvinges til å laste den nye JavaScript-filen i stedet for en eldre mellomlagret versjon.
+- Dette gjenoppretter totalen under **Redskapsfunn**, årvalgene og klikk/zoom fra **Siste funn**.
+- Kart, årsfarger, alle 330 eksisterende funn og årskortet med 213 funn i 2026 er beholdt.
+
 # Kystblikk - release notes
 
 ## Funnår og klikkbar liste

@@ -12,6 +12,8 @@ Denne pakken erstatter den ustabile automatiske Tableau-nedlastingen med en tryg
 
 ## Viktige endringer
 
+- `index.html` laster nå `app-redskapsfunn-v2.js`. Det unike filnavnet hindrer at nettleseren bruker en eldre mellomlagret JavaScript-versjon.
+- **Redskapsfunn**, årvalgene og klikk/zoom fra **Siste funn** virker igjen.
 - Ny side: `oppdater.html`.
 - Ny knapp i Kystblikk: **Oppdater data**.
 - Arbeidsflyten starter når `data/source/Kart Funnet.csv` endres.

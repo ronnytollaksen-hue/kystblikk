@@ -64,3 +64,12 @@ def test_published_data_contains_all_verified_years():
         "2025": 101,
         "2026": 213,
     }
+
+def test_index_uses_a_new_script_url_to_bypass_stale_browser_cache():
+    page = (ROOT / "index.html").read_text(encoding="utf-8")
+    canonical = (ROOT / "app.js").read_text(encoding="utf-8")
+    deployed = (ROOT / "app-redskapsfunn-v2.js").read_text(encoding="utf-8")
+
+    assert 'src="app-redskapsfunn-v2.js"' in page
+    assert 'src="app.js"' not in page
+    assert deployed == canonical
