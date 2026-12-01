@@ -1,3 +1,12 @@
+# Kystblikk – velg lokasjon for planlagt dykk
+
+- «Se forholdene» er erstattet med **Velg lokasjon**.
+- Et detaljert sjøkart åpnes i et eget vindu med Kopervik som standard.
+- Trykk i kartet for å velge GPS-punkt for dykket.
+- Valgt punkt brukes av alle vær- og sjøprognoser sammen med valgt dato og klokkeslett.
+- Dykkestedet kan navngis og lagres direkte i **Mine steder**.
+- Eksisterende GPS-knapp, dato- og tidsvalg, kart, data og øvrige funksjoner er beholdt.
+
 # Kystblikk – lokal bølgeprognose og retningspil
 
 - Bølgekortet har fått en tydelig retningspil. Teksten viser hvor bølgene kommer fra, mens pilen peker i bevegelsesretningen.
@@ -12,7 +21,7 @@
 
 # Kystblikk – planlagt dykk med felles prognosetidspunkt
 
-- Ny knapp for valg av dato og klokkeslett ligger sammen med «Se forholdene» og «Bruk min posisjon».
+- Ny knapp for valg av dato og klokkeslett ligger sammen med «Velg lokasjon» og «Bruk min posisjon».
 - Vær, vind, vindkast, bølger, havstrøm, tidevann og sjøtemperatur bruker samme valgte tidspunkt og sted.
 - Valgt prognosetidspunkt vises tydelig over kortene og i kildestatusen.
 - Kystblikk bruker timeprognoser for valgt tidspunkt og faller ikke tilbake til nåverdier når prognosen mangler.

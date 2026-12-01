@@ -1,5 +1,6 @@
 const DEFAULT_PLACE = { name: 'Kopervik', lat: 59.28354, lon: 5.30671 };
 const VISIBILITY_KEY = 'kystblikk-water-visibility-v1';
+const PLACES_KEY = 'kystblikk-places-v1';
 const KARTVERKET_TIDE_API = 'https://vannstand.kartverket.no/tideapi.php';
 const $ = (selector) => document.querySelector(selector);
 const formatTime = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '2-digit' });
@@ -7,6 +8,9 @@ const formatDateTime = new Intl.DateTimeFormat('nb-NO', { day: '2-digit', month:
 const formatForecastDateTime = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 let selectedPlace = DEFAULT_PLACE;
 let selectedForecastTime = new Date();
+let locationMap;
+let locationMarker;
+let pendingLocation;
 
 function finite(value) { return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)); }
 function number(value, digits = 1) { return Number(value).toLocaleString('nb-NO', { maximumFractionDigits: digits, minimumFractionDigits: digits }); }
@@ -108,6 +112,38 @@ function forecastDaysFor(target, now = new Date()) {
 function forecastLabel(target) {
   const date = target instanceof Date ? target : new Date(target);
   return Number.isFinite(date.getTime()) ? formatForecastDateTime.format(date) : 'ukjent tidspunkt';
+}
+
+function validCoordinates(lat, lon) {
+  return finite(lat) && finite(lon) && Number(lat) >= -90 && Number(lat) <= 90 && Number(lon) >= -180 && Number(lon) <= 180;
+}
+function coordinatesLabel(lat, lon) {
+  return validCoordinates(lat, lon) ? `${Number(lat).toFixed(5)}, ${Number(lon).toFixed(5)}` : 'Ikke valgt';
+}
+function readPlaces() {
+  try {
+    const places = JSON.parse(localStorage.getItem(PLACES_KEY));
+    return Array.isArray(places) ? places : [];
+  } catch (_) { return []; }
+}
+function savePlace(place) {
+  if (!place || !validCoordinates(place.lat, place.lon)) return false;
+  const places = readPlaces();
+  const normalizedName = String(place.name || 'Dykkested').trim() || 'Dykkested';
+  const duplicate = places.some((saved) => String(saved.name || '').trim().toLowerCase() === normalizedName.toLowerCase()
+    && Math.abs(Number(saved.lat) - Number(place.lat)) < 0.00001
+    && Math.abs(Number(saved.lon) - Number(place.lon)) < 0.00001);
+  if (duplicate) return false;
+  places.push({
+    id: globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+    name: normalizedName,
+    lat: Number(place.lat),
+    lon: Number(place.lon),
+    note: 'Lagret fra dykkeplanlegging',
+    savedAt: new Date().toISOString()
+  });
+  localStorage.setItem(PLACES_KEY, JSON.stringify(places));
+  return true;
 }
 function windMs(value, unit) {
   if (!finite(value)) return null;
@@ -462,6 +498,100 @@ function bindVisibility() {
     renderVisibility();
   });
 }
+
+function locationFromPoint(lat, lon, name = '') {
+  if (!validCoordinates(lat, lon)) return null;
+  return {
+    name: String(name || '').trim() || 'valgt dykkested',
+    lat: Number(lat),
+    lon: Number(lon)
+  };
+}
+function setPendingLocation(lat, lon, options = {}) {
+  const point = locationFromPoint(lat, lon, options.name);
+  if (!point) return null;
+  pendingLocation = point;
+  $('#location-coordinates').textContent = coordinatesLabel(point.lat, point.lon);
+  $('#use-selected-location').disabled = false;
+  $('#location-map-status').textContent = options.message || 'Dykkested valgt. Flytt punktet ved å trykke et annet sted i kartet.';
+  if ($('#location-name') && options.name) $('#location-name').value = options.name;
+  if (locationMap && window.L) {
+    if (locationMarker) locationMarker.remove();
+    locationMarker = L.circleMarker([point.lat, point.lon], {
+      radius: 10, color: '#00131f', weight: 3, fillColor: '#ffd76a', fillOpacity: 1
+    }).bindPopup('Valgt dykkested').addTo(locationMap).openPopup();
+    if (options.center !== false) locationMap.flyTo([point.lat, point.lon], options.zoom || Math.max(locationMap.getZoom(), 13));
+  }
+  return point;
+}
+function initializeLocationMap() {
+  if (locationMap) return true;
+  if (!window.L || !window.KystblikkMapLayers) {
+    $('#location-map').innerHTML = '<p class="map-message">Kartet kunne ikke lastes. Prøv å oppdatere siden.</p>';
+    $('#location-map-status').textContent = 'Kartkildene er utilgjengelige.';
+    return false;
+  }
+  locationMap = L.map('location-map', KystblikkMapLayers.mapOptions()).setView(
+    [Number(selectedPlace.lat), Number(selectedPlace.lon)], 13
+  );
+  const layers = KystblikkMapLayers.createDetailedSeaLayers();
+  layers.base.addTo(locationMap);
+  layers.depth.addTo(locationMap);
+  layers.seamarks.addTo(locationMap);
+  L.control.layers(
+    { 'OpenStreetMap grunnkart': layers.base },
+    { 'Dybder (Kartverket)': layers.depth, 'Sjømerker (OpenSeaMap)': layers.seamarks },
+    { collapsed: true }
+  ).addTo(locationMap);
+  locationMap.on('click', (event) => setPendingLocation(event.latlng.lat, event.latlng.lng, { center: false }));
+  return true;
+}
+function bindLocationPicker() {
+  const dialog = $('#location-dialog');
+  const form = $('#location-form');
+  const openButton = $('#choose-location');
+  const cancelButton = $('#cancel-location');
+  const cancelX = $('#cancel-location-x');
+  const resetButton = $('#reset-location');
+  const closeDialog = () => { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); };
+
+  openButton.addEventListener('click', () => {
+    pendingLocation = locationFromPoint(selectedPlace.lat, selectedPlace.lon, selectedPlace.name);
+    $('#location-name').value = selectedPlace === DEFAULT_PLACE || selectedPlace.name === DEFAULT_PLACE.name ? '' : selectedPlace.name;
+    $('#save-location').checked = false;
+    $('#location-coordinates').textContent = coordinatesLabel(pendingLocation.lat, pendingLocation.lon);
+    $('#use-selected-location').disabled = false;
+    if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+    if (initializeLocationMap()) {
+      setPendingLocation(pendingLocation.lat, pendingLocation.lon, {
+        center: false,
+        message: 'Trykk i kartet for å flytte GPS-punktet til planlagt dykkested.'
+      });
+      locationMap.setView([pendingLocation.lat, pendingLocation.lon], Math.max(locationMap.getZoom(), 13));
+      window.setTimeout(() => locationMap.invalidateSize(), 60);
+    }
+  });
+  cancelButton.addEventListener('click', closeDialog);
+  cancelX.addEventListener('click', closeDialog);
+  resetButton.addEventListener('click', () => setPendingLocation(DEFAULT_PLACE.lat, DEFAULT_PLACE.lon, {
+    name: DEFAULT_PLACE.name,
+    zoom: 13,
+    message: 'Kartet er tilbake ved Kopervik. Trykk et annet sted for å velge dykkested.'
+  }));
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) closeDialog(); });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!pendingLocation || !validCoordinates(pendingLocation.lat, pendingLocation.lon)) {
+      window.alert('Trykk i kartet for å velge et GPS-punkt.');
+      return;
+    }
+    const enteredName = $('#location-name').value.trim();
+    const place = locationFromPoint(pendingLocation.lat, pendingLocation.lon, enteredName || 'valgt dykkested');
+    if ($('#save-location').checked) savePlace({ ...place, name: enteredName || `Dykkested ${coordinatesLabel(place.lat, place.lon)}` });
+    closeDialog();
+    loadConditions(place, selectedForecastTime).finally(() => $('#forhold').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  });
+}
 function bindLocation() {
   $('#use-location').addEventListener('click', () => {
     if (!navigator.geolocation) { window.alert('Posisjon er ikke tilgjengelig i denne nettleseren.'); return; }
@@ -524,9 +654,9 @@ function bindForecastTime() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  renderVisibility(); bindVisibility(); bindLocation(); bindForecastTime(); loadConditions(selectedPlace, selectedForecastTime);
+  renderVisibility(); bindVisibility(); bindLocationPicker(); bindLocation(); bindForecastTime(); loadConditions(selectedPlace, selectedForecastTime);
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, localInputValue };
+  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint };
 }

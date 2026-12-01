@@ -13,6 +13,8 @@ Appikonet bruker igjen dykkeren i sideprofil over en turkis bølge. Egne 180-, 1
 
 Dykk-siden bruker kompakte forholdskort. Værkortet viser værsymbol og, ved regn eller yr, forventet nedbør i millimeter for tidsperioden fra værdataene. Bølgekortet viser retningspil, høyde, periode, topp-periode, dønning og vindbølger fra nærmeste sjømodellrute. Tidevann og sjø viser kort om vannstanden er høyere, lavere eller omtrent som beregnet astronomisk tide.
 
+Knappen **Velg lokasjon** åpner det samme detaljerte sjøkartet som resten av appen. Et trykk i kartet velger GPS-punktet for det planlagte dykket. Vær, vind, bølger, havstrøm, sjøtemperatur og tidevann hentes deretter for dette punktet og det valgte prognosetidspunktet. Dykkestedet kan valgfritt lagres direkte i **Mine steder** på enheten. **Bruk min posisjon** er fortsatt tilgjengelig som et raskt alternativ.
+
 Bølgeprognosen kommer fra Open-Meteo Marine, som leverer timeverdier for høyde, retning og periode samt separate felt for dønning og vindbølger. Forespørselen bruker valgt GPS-posisjon, valgt dato og klokkeslett og ber uttrykkelig om nærmeste havrute. Bølgemodellen har om lag 5 km oppløsning og må ikke brukes som eneste grunnlag for kystnær navigasjon eller dykkeledelse.
 
 Kjørbar nettside for Karmøy Sportsdykkerklubbs funn av tapte redskap.

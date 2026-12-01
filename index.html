@@ -9,7 +9,9 @@
   <meta name="theme-color" content="#00131f">
   <meta name="description" content="Kystblikk gir en samlet oversikt for planlegging av fridykking og sportsdykking ved Karmøy.">
   <title>Dykk | Kystblikk</title>
-  <link rel="stylesheet" href="styles.css?v=20261201-11">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgqL5xjMZgYjX8vZ7aTs=" crossorigin="">
+  <link rel="stylesheet" href="leaflet-fallback.css?v=20261201-3">
+  <link rel="stylesheet" href="styles.css?v=20261201-12">
 </head>
 <body>
   <header class="site-header wrap">
@@ -34,7 +36,7 @@
         <h1 id="hero-title">Planlegg et <span>tryggere dykk.</span></h1>
         <p class="lead">Vær, vind og sjøforhold samlet på ett sted.</p>
         <div class="hero-actions">
-          <a class="button primary" href="#forhold">Se forholdene</a>
+          <button class="button primary location-picker-button" id="choose-location" type="button">Velg lokasjon</button>
           <button class="button secondary location-button" id="use-location" type="button">Bruk min posisjon</button>
           <button class="button secondary forecast-button" id="choose-time" type="button">Velg dato og tid</button>
         </div>
@@ -96,7 +98,44 @@
     </form>
   </dialog>
 
+  <dialog class="location-dialog" id="location-dialog" aria-labelledby="location-dialog-title">
+    <form id="location-form">
+      <div class="location-dialog-heading">
+        <div>
+          <p class="eyebrow">PLANLAGT DYKK</p>
+          <h2 id="location-dialog-title">Velg lokasjon i kartet</h2>
+          <p>Trykk i kartet for å plassere GPS-punktet. Alle vær- og sjøprognoser bruker dette stedet sammen med valgt dato og klokkeslett.</p>
+        </div>
+        <button class="dialog-close" id="cancel-location-x" type="button" aria-label="Lukk kartet">×</button>
+      </div>
+      <div class="location-map-frame">
+        <div id="location-map" role="application" aria-label="Kart for valg av dykkested"></div>
+        <p class="location-map-status" id="location-map-status" aria-live="polite">Trykk i kartet for å velge dykkested.</p>
+      </div>
+      <div class="location-selection">
+        <div class="location-coordinate-card">
+          <span>VALGT GPS-PUNKT</span>
+          <strong id="location-coordinates">Ikke valgt</strong>
+        </div>
+        <label class="location-name-field" for="location-name">Navn på dykkested <span>(valgfritt)</span>
+          <input id="location-name" name="location-name" type="text" maxlength="80" placeholder="For eksempel Veavågen">
+        </label>
+      </div>
+      <label class="save-location-option" for="save-location">
+        <input id="save-location" name="save-location" type="checkbox">
+        <span><strong>Lagre i Mine steder</strong><small>Stedet lagres bare i nettleseren på denne enheten.</small></span>
+      </label>
+      <div class="dialog-actions location-dialog-actions">
+        <button class="button primary" id="use-selected-location" type="submit" disabled>Bruk valgt sted</button>
+        <button class="button secondary" id="reset-location" type="button">Vis Kopervik</button>
+        <button class="button secondary" id="cancel-location" type="button">Avbryt</button>
+      </div>
+    </form>
+  </dialog>
+
   <footer class="wrap"><span>Kystblikk</span><span>Planlegging erstatter ikke lokal risikovurdering og dykkeledelse.</span></footer>
-  <script src="dashboard.js?v=20261201-7" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="map-layers.js?v=20261201-6" defer></script>
+  <script src="dashboard.js?v=20261201-8" defer></script>
 </body>
 </html>
