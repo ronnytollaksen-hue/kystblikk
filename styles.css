@@ -234,6 +234,13 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .location-dialog-heading > div > p:not(.eyebrow) { max-width: 720px; margin-top: 7px; color: var(--muted); }
 .dialog-close { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #2b5668; border-radius: 50%; color: var(--ink); background: rgba(0,19,31,.55); font: 500 1.7rem/1 system-ui, sans-serif; cursor: pointer; }
 .dialog-close:hover, .dialog-close:focus-visible { border-color: var(--mint); color: var(--mint); }
+.saved-location-field { display: grid; grid-template-columns: auto minmax(220px, 1fr); gap: 5px 12px; align-items: center; padding: 12px 14px; border: 1px solid rgba(57,199,187,.28); border-radius: 13px; background: rgba(57,199,187,.07); }
+.saved-location-field > span { color: var(--mint); font-size: .78rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+.saved-location-field select { width: 100%; min-height: 42px; padding: 8px 34px 8px 10px; border: 1px solid #2b5668; border-radius: 9px; color: var(--ink); color-scheme: dark; background: #001923; font: inherit; font-weight: 750; }
+.saved-location-field select:focus { border-color: var(--mint); outline: 2px solid rgba(57,199,187,.2); }
+.saved-location-field select:disabled { cursor: not-allowed; opacity: .65; }
+.saved-location-field small { grid-column: 2; color: var(--muted); }
+.saved-location-field a { color: var(--mint); }
 .location-map-frame { border: 1px solid #2b5668; border-radius: 16px; background: #a9d5e5; overflow: hidden; }
 #location-map { width: 100%; height: clamp(310px, 48vh, 470px); background: #a9d5e5; }
 .location-map-status { min-height: 38px; padding: 9px 13px; color: var(--muted); background: #031b28; font-size: .82rem; font-weight: 700; }
@@ -329,6 +336,8 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .location-dialog-heading { gap: 10px; }
   .location-dialog-heading h2 { font-size: 1.55rem; }
   .location-dialog-heading > div > p:not(.eyebrow) { font-size: .82rem; }
+  .saved-location-field { grid-template-columns: 1fr; gap: 7px; padding: 10px 11px; }
+  .saved-location-field small { grid-column: 1; }
   #location-map { height: min(42vh, 360px); }
   .location-selection { grid-template-columns: 1fr; gap: 8px; }
   .location-coordinate-card, .location-name-field { min-height: 0; }

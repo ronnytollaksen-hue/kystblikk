@@ -9,6 +9,7 @@ let selectedForecastTime = new Date();
 let locationMap;
 let locationMarker;
 let pendingLocation;
+let savedLocationChoices = [];
 
 function finite(value) { return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)); }
 function number(value, digits = 1) { return Number(value).toLocaleString('nb-NO', { maximumFractionDigits: digits, minimumFractionDigits: digits }); }
@@ -128,6 +129,45 @@ function readPlaces() {
     const places = JSON.parse(localStorage.getItem(PLACES_KEY));
     return Array.isArray(places) ? places : [];
   } catch (_) { return []; }
+}
+function availableSavedPlaces(places = []) {
+  return (Array.isArray(places) ? places : [])
+    .filter((place) => place && validCoordinates(place.lat, place.lon))
+    .map((place) => ({
+      id: String(place.id ?? ''),
+      name: String(place.name || 'Lagret sted').trim() || 'Lagret sted',
+      lat: Number(place.lat),
+      lon: Number(place.lon)
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'nb'));
+}
+function renderSavedLocationOptions() {
+  const select = $('#saved-location');
+  const help = $('#saved-location-help');
+  if (!select) return [];
+  savedLocationChoices = availableSavedPlaces(readPlaces());
+  select.replaceChildren();
+
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = savedLocationChoices.length
+    ? `Velg blant ${savedLocationChoices.length} ${savedLocationChoices.length === 1 ? 'lagret sted' : 'lagrede steder'}`
+    : 'Ingen lagrede steder på denne enheten';
+  select.append(placeholder);
+
+  savedLocationChoices.forEach((place, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = `${place.name} · ${coordinatesLabel(place.lat, place.lon)}`;
+    select.append(option);
+  });
+  select.disabled = savedLocationChoices.length === 0;
+  if (help) {
+    help.innerHTML = savedLocationChoices.length
+      ? 'Velg et sted for å vise det i kartet. Du kan fortsatt flytte punktet.'
+      : 'Ingen steder er lagret ennå. <a href="mine-steder.html">Legg til et sted i Mine steder</a>.';
+  }
+  return savedLocationChoices;
 }
 function savePlace(place) {
   if (!place || !validCoordinates(place.lat, place.lon)) return false;
@@ -546,12 +586,15 @@ function bindLocationPicker() {
   const cancelButton = $('#cancel-location');
   const cancelX = $('#cancel-location-x');
   const resetButton = $('#reset-location');
+  const savedLocationSelect = $('#saved-location');
   const closeDialog = () => { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); };
 
   openButton.addEventListener('click', () => {
     pendingLocation = locationFromPoint(selectedPlace.lat, selectedPlace.lon, selectedPlace.name);
     $('#location-name').value = selectedPlace === DEFAULT_PLACE || selectedPlace.name === DEFAULT_PLACE.name ? '' : selectedPlace.name;
     $('#save-location').checked = false;
+    renderSavedLocationOptions();
+    if (savedLocationSelect) savedLocationSelect.value = '';
     $('#location-coordinates').textContent = coordinatesLabel(pendingLocation.lat, pendingLocation.lon);
     $('#use-selected-location').disabled = false;
     if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
@@ -563,6 +606,17 @@ function bindLocationPicker() {
       locationMap.setView([pendingLocation.lat, pendingLocation.lon], Math.max(locationMap.getZoom(), 13));
       window.setTimeout(() => locationMap.invalidateSize(), 60);
     }
+  });
+  savedLocationSelect?.addEventListener('change', () => {
+    if (savedLocationSelect.value === '') return;
+    const place = savedLocationChoices[Number(savedLocationSelect.value)];
+    if (!place) return;
+    $('#save-location').checked = false;
+    setPendingLocation(place.lat, place.lon, {
+      name: place.name,
+      zoom: 14,
+      message: `${place.name} er valgt fra Mine steder. Du kan flytte punktet ved å trykke i kartet.`
+    });
   });
   cancelButton.addEventListener('click', closeDialog);
   cancelX.addEventListener('click', closeDialog);
@@ -651,5 +705,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeText, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint };
+  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeText, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint, availableSavedPlaces };
 }
