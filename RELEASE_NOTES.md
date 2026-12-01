@@ -39,3 +39,14 @@ Jobben kan hente en stabil CSV-adresse fra repository variable `KYSTBLIKK_TABLEA
 ## Publisering
 
 Pakken er klar til å legges i roten av `ronnytollaksen-hue/kystblikk`. Repositoryet kunne ikke åpnes eller klones fra arbeidsmiljøet i denne kjøringen, så filene er ikke pushet direkte.
+
+
+## Ny navigasjon og dykkeoversikt – 1. desember 2026
+
+- **Dykk** er ny startside med kompakt topp og samlet oversikt for vær, vind, bølger, tidevann, havstrøm, sjøtemperatur og lokalt registrert sikt.
+- Liveverdier aktiveres bare når vær- og havkilden svarer med forventede verdier. Feil vises tydelig uten å fylle inn gjetninger.
+- **Sjøkart** har eget menypunkt med grunnkart, sjømerker, egen posisjon og lokalt lagrede steder.
+- **Mine steder** lagrer dykkesteder og notater bare på brukerens egen enhet.
+- **Redskapsfunn** har fått egen side. Alle 330 funn, 213 funn i 2026, årsfarger, årvalg, telling, kart og klikk/zoom fra Siste funn er beholdt.
+- Den kompakte toppen brukes videre, også på iPhone.
+- Eksisterende godkjent logo beholdes som `kystblikk-logo.png` og er koblet til Apple-hjemskjermikon og nettappmanifest. Det er ikke laget en ny logovariant.

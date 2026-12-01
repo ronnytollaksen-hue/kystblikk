@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_app_has_update_button_and_guided_update_page():
-    index = (ROOT / "index.html").read_text(encoding="utf-8")
+    index = (ROOT / "redskapsfunn.html").read_text(encoding="utf-8")
     page = (ROOT / "oppdater.html").read_text(encoding="utf-8")
 
     assert 'href="oppdater.html"' in index

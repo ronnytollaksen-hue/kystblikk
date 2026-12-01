@@ -1,5 +1,15 @@
 # Kystblikk
 
+Kystblikk er nå organisert som et generelt planleggingsverktøy for fridykking og sportsdykking:
+
+- `index.html` – **Dykk**, startside med validerte vær- og sjøforhold.
+- `sjokart.html` – **Sjøkart** med sjømerker, posisjon og lagrede steder.
+- `redskapsfunn.html` – **Redskapsfunn** med alle eksisterende KSDK-funksjoner og data.
+- `mine-steder.html` – **Mine steder**, lagret lokalt på brukerens enhet.
+- `oppdater.html` – semiautomatisk oppdatering av KSDK-data.
+
+Det godkjente appikonet beholdes som `kystblikk-logo.png`; pakken lager ikke en ny logovariant.
+
 Kjørbar nettside for Karmøy Sportsdykkerklubbs funn av tapte redskap.
 
 ## Denne versjonen

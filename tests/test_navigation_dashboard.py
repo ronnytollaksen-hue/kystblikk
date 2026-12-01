@@ -1,0 +1,68 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(name: str) -> str:
+    return (ROOT / name).read_text(encoding="utf-8")
+
+
+def test_main_navigation_has_the_four_approved_destinations():
+    for page_name in ["index.html", "sjokart.html", "redskapsfunn.html", "mine-steder.html"]:
+        page = read(page_name)
+        assert 'href="index.html"' in page
+        assert 'href="sjokart.html"' in page
+        assert 'href="redskapsfunn.html"' in page
+        assert 'href="mine-steder.html"' in page
+        assert 'aria-label="Hovedmeny"' in page
+
+
+def test_start_page_is_a_general_diving_overview():
+    page = read("index.html")
+    script = read("dashboard.js")
+    assert "Planlegg et" in page
+    assert "FRIDYKKING · SPORTSDYKKING" in page
+    for label in ["Vær", "Vind", "Bølger", "Tidevann", "Havstrøm", "Sjøtemperatur", "Sikt i sjøen"]:
+        assert label in page
+    assert "redskapsfunn.html" in page
+    assert "fetchJson(weatherUrl(place))" in script
+    assert "fetchJson(marineUrl(place))" in script
+    assert "Værsvaret mangler verdier" in script
+    assert "Havsvaret mangler verdier" in script
+
+
+def test_gear_features_are_kept_on_the_dedicated_page():
+    page = read("redskapsfunn.html")
+    for element_id in ["bodycount-count", "bodycount-years", "year-filters", "map", "latest-list"]:
+        assert f'id="{element_id}"' in page
+    assert 'src="app-redskapsfunn-v2.js"' in page
+    assert "Oppdater data" in page
+
+
+def test_sea_chart_and_local_places_are_available():
+    chart = read("sjokart.html")
+    chart_script = read("sjokart.js")
+    places = read("mine-steder.html")
+    places_script = read("mine-steder.js")
+    assert 'id="sea-map"' in chart
+    assert "tiles.openseamap.org/seamark" in chart_script
+    assert "kystblikk-places-v1" in chart_script
+    assert 'id="place-form"' in places
+    assert "localStorage.setItem" in places_script
+    assert "sjokart.html?lat=" in places_script
+
+
+def test_compact_hero_rules_remain_in_shared_styles():
+    styles = read("styles.css")
+    assert ".hero { min-height: 330px;" in styles
+    assert "grid-template-columns: minmax(0, 1fr) 92px" in styles
+    assert "font-size: clamp(2.15rem, 11.4vw, 2.9rem)" in styles
+
+
+def test_approved_logo_is_reused_for_iphone_and_manifest_without_a_variant():
+    page = read("index.html")
+    manifest = read("manifest.webmanifest")
+    assert 'rel="apple-touch-icon" href="kystblikk-logo.png"' in page
+    assert '<img src="kystblikk-logo.png" alt="">' in page
+    assert '"src": "kystblikk-logo.png"' in manifest
+    assert "kystblikk-logo-alt" not in manifest

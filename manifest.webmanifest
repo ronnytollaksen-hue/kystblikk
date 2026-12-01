@@ -1,0 +1,19 @@
+{
+  "name": "Kystblikk",
+  "short_name": "Kystblikk",
+  "description": "Planlegging av fridykking og sportsdykking ved Karmøy.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#00131f",
+  "theme_color": "#00131f",
+  "lang": "no",
+  "icons": [
+    {
+      "src": "kystblikk-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

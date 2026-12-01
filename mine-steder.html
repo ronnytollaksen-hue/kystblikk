@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="apple-touch-icon" href="kystblikk-logo.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#00131f">
+  <meta name="description" content="Lagre dykkesteder og tidligere besøkte områder lokalt i Kystblikk.">
+  <title>Mine steder | Kystblikk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html" aria-label="Kystblikk forside"><span class="brand-mark" aria-hidden="true"><img src="kystblikk-logo.png" alt=""></span><span><strong>Kystblikk</strong><small>Kysten. Dykket. Funnet.</small></span></a>
+    <nav class="main-nav" aria-label="Hovedmeny">
+      <a href="index.html">Dykk</a><a href="sjokart.html">Sjøkart</a><a href="redskapsfunn.html">Redskapsfunn</a><a class="active" href="mine-steder.html" aria-current="page">Mine steder</a>
+    </nav>
+    <span class="data-status ok"><i></i><span>Lagres lokalt</span></span>
+  </header>
+  <main>
+    <section class="subpage-hero wrap" aria-labelledby="page-title"><div><p class="eyebrow">DYKKESTEDER · BESØKTE OMRÅDER</p><h1 id="page-title">Mine steder</h1><p>Lagre posisjonen til dykkesteder dere vil besøke igjen. Opplysningene ligger bare på denne enheten.</p></div></section>
+    <section class="places-layout wrap" aria-labelledby="save-title">
+      <form class="place-form" id="place-form">
+        <p class="eyebrow">NYTT STED</p><h2 id="save-title">Lagre et dykkested</h2>
+        <label>Navn på stedet<input id="place-name-input" name="name" required maxlength="60" placeholder="For eksempel Veavågen nord"></label>
+        <div class="coordinate-fields"><label>Breddegrad<input id="place-lat" name="lat" inputmode="decimal" required placeholder="59.2670"></label><label>Lengdegrad<input id="place-lon" name="lon" inputmode="decimal" required placeholder="5.3060"></label></div>
+        <label>Notat<textarea id="place-note" name="note" maxlength="240" rows="3" placeholder="Adkomst, strøm, bunnforhold eller annet"></textarea></label>
+        <div class="form-actions"><button class="button secondary" type="button" id="fill-position">Bruk min posisjon</button><button class="button primary" type="submit">Lagre sted</button></div>
+        <p class="form-message" id="place-message" aria-live="polite"></p>
+      </form>
+      <section class="saved-places" aria-labelledby="saved-title"><div class="section-heading"><div><p class="eyebrow">LOKALT LAGRET</p><h2 id="saved-title">Tidligere steder</h2></div><strong id="places-count">0</strong></div><div class="places-list" id="places-list"></div></section>
+    </section>
+  </main>
+  <footer class="wrap"><span>Kystblikk</span><span>Mine steder lagres bare i nettleseren på denne enheten.</span></footer>
+  <script src="mine-steder.js" defer></script>
+</body>
+</html>
