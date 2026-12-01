@@ -3,9 +3,10 @@
 
   const DEPTH_WMS_URL = 'https://wms.geonorge.no/skwms1/wms.dybdedata2';
   const DEPTH_LAYERS = 'Dybdelag,Dybdekontur,Dybdepunkt';
+  const DEPTH_OVERLAY_LAYERS = 'Dybdekontur,Dybdepunkt';
   const DEFAULT_CENTER = Object.freeze([59.28354, 5.30671]);
   const DEFAULT_ZOOM = 12;
-  const MAP_RELEASE = '20261201-5';
+  const MAP_RELEASE = '20261201-7';
 
   function leaflet() {
     if (!global.L) throw new Error('Leaflet er ikke lastet');
@@ -36,6 +37,16 @@
     });
   }
 
+  function createSatelliteLayer() {
+    const L = leaflet();
+    return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      keepBuffer: 4,
+      updateWhenIdle: false,
+      attribution: 'Satellittfoto &copy; Esri, Maxar, Earthstar Geographics og bidragsytere'
+    });
+  }
+
   function createDepthLayer() {
     const L = leaflet();
     return L.tileLayer.wms(DEPTH_WMS_URL, {
@@ -55,6 +66,27 @@
     });
   }
 
+  // Konturer og dybdetall uten det heldekkende Dybdelag-laget. Dette laget
+  // brukes over satellittfoto, slik at selve fly-/satellittbildet forblir synlig.
+  function createTransparentDepthOverlay() {
+    const L = leaflet();
+    return L.tileLayer.wms(DEPTH_WMS_URL, {
+      layers: DEPTH_OVERLAY_LAYERS,
+      styles: '',
+      format: 'image/png',
+      transparent: true,
+      version: '1.1.1',
+      crs: L.CRS.EPSG3857,
+      uppercase: true,
+      maxZoom: 18,
+      keepBuffer: 4,
+      updateWhenIdle: false,
+      opacity: 0.75,
+      zIndex: 350,
+      attribution: 'Dybdekoter og dybdetall &copy; <a href="https://www.kartverket.no/">Kartverket</a>'
+    });
+  }
+
   function createSeamarkLayer() {
     const L = leaflet();
     return L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {
@@ -70,7 +102,9 @@
   function createDetailedSeaLayers() {
     return {
       base: createBaseLayer(),
+      satellite: createSatelliteLayer(),
       depth: createDepthLayer(),
+      depthOverlay: createTransparentDepthOverlay(),
       seamarks: createSeamarkLayer()
     };
   }
@@ -78,12 +112,15 @@
   const api = Object.freeze({
     DEPTH_WMS_URL,
     DEPTH_LAYERS,
+    DEPTH_OVERLAY_LAYERS,
     DEFAULT_CENTER,
     DEFAULT_ZOOM,
     MAP_RELEASE,
     mapOptions,
     createBaseLayer,
+    createSatelliteLayer,
     createDepthLayer,
+    createTransparentDepthOverlay,
     createSeamarkLayer,
     createDetailedSeaLayers
   });

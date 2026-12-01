@@ -3,6 +3,10 @@ const SOURCE_TIMEOUT_MS = 15000;
 const $ = (selector) => document.querySelector(selector);
 let map;
 let userMarker;
+let activeBaseLayer;
+let depthLayer;
+let seamarkLayer;
+let placeLayer;
 
 const sourceState = {
   base: { label: 'Grunnkart', loaded: false, finished: false, errors: 0 },
@@ -85,6 +89,41 @@ function monitorLayer(layer, key) {
   layer.on('load', () => { state.finished = true; updateSourceStatus(); });
   return layer;
 }
+function setLayerVisible(layer, visible) {
+  if (!map || !layer) return;
+  if (visible && !map.hasLayer(layer)) layer.addTo(map);
+  if (!visible && map.hasLayer(layer)) map.removeLayer(layer);
+}
+function bindExternalLayerControls(baseLayers) {
+  const panel = $('#map-layer-panel');
+  if (!panel) return;
+
+  panel.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target.name === 'base-map') {
+      const nextBase = baseLayers[target.value] || baseLayers.street;
+      if (activeBaseLayer !== nextBase) {
+        if (activeBaseLayer && map.hasLayer(activeBaseLayer)) map.removeLayer(activeBaseLayer);
+        Object.assign(sourceState.base, { loaded: false, finished: false, errors: 0 });
+        activeBaseLayer = nextBase.addTo(map);
+        activeBaseLayer.bringToBack();
+        updateSourceStatus();
+      }
+      return;
+    }
+    if (target.id === 'toggle-depth') setLayerVisible(depthLayer, target.checked);
+    if (target.id === 'toggle-seamarks') setLayerVisible(seamarkLayer, target.checked);
+    if (target.id === 'toggle-places') setLayerVisible(placeLayer, target.checked);
+    if (target.id === 'toggle-depth') $('#depth-opacity').disabled = !target.checked;
+  });
+
+  const opacity = $('#depth-opacity');
+  opacity.addEventListener('input', () => {
+    const value = Number(opacity.value) / 100;
+    depthLayer.setOpacity(value);
+    $('#depth-opacity-value').textContent = `${opacity.value} %`;
+  });
+}
 function initializeMap() {
   if (!window.L || !window.KystblikkMapLayers) {
     $('#sea-map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes.</p>';
@@ -97,26 +136,26 @@ function initializeMap() {
   const zoom = selectedLocation ? 14 : KystblikkMapLayers.DEFAULT_ZOOM;
   map = L.map('sea-map', KystblikkMapLayers.mapOptions()).setView(target, zoom);
 
-  // Begge kartvisningene bruker nøyaktig samme lagoppsett. Bildeflisene har
-  // bevisst ikke crossOrigin-attributt; det bevarer fungerende visning i Safari.
+  // Bildeflisene har bevisst ikke crossOrigin-attributt; det bevarer fungerende
+  // visning i Safari. Sjøkartet bruker et eget kontur-/punktlag uten Dybdelag,
+  // slik at satellittfotoet ikke skjules av heldekkende dybdeflater.
   const sharedLayers = KystblikkMapLayers.createDetailedSeaLayers();
-  const base = monitorLayer(sharedLayers.base, 'base').addTo(map);
-  const depth = monitorLayer(sharedLayers.depth, 'depth').addTo(map);
-  const seamarks = monitorLayer(sharedLayers.seamarks, 'seamarks').addTo(map);
+  const baseLayers = {
+    street: monitorLayer(sharedLayers.base, 'base'),
+    satellite: monitorLayer(sharedLayers.satellite, 'base')
+  };
+  activeBaseLayer = baseLayers.street.addTo(map);
+  depthLayer = monitorLayer(sharedLayers.depthOverlay, 'depth').addTo(map);
+  seamarkLayer = monitorLayer(sharedLayers.seamarks, 'seamarks').addTo(map);
 
-  const placeLayer = L.layerGroup().addTo(map);
+  placeLayer = L.layerGroup().addTo(map);
   const places = readPlaces();
   places.forEach((place) => {
     L.circleMarker([place.lat, place.lon], { radius: 8, color: '#002231', weight: 2, fillColor: '#64edc8', fillOpacity: .95 })
       .bindPopup(`<strong>${escapeHtml(place.name || 'Lagret sted')}</strong><br>${Number(place.lat).toFixed(5)}, ${Number(place.lon).toFixed(5)}`)
       .addTo(placeLayer);
   });
-  $('#saved-place-count').textContent = places.length.toLocaleString('nb-NO');
-  L.control.layers(
-    { 'OpenStreetMap grunnkart': base },
-    { 'Dybder (Kartverket)': depth, 'Sjømerker (OpenSeaMap)': seamarks, 'Mine steder': placeLayer },
-    { collapsed: true }
-  ).addTo(map);
+  bindExternalLayerControls(baseLayers);
 
   if (selectedLocation) {
     L.circleMarker(target, { radius: 9, color: '#00131f', weight: 3, fillColor: '#ffd76a', fillOpacity: 1 })

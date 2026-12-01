@@ -12,6 +12,10 @@ Denne pakken erstatter den ustabile automatiske Tableau-nedlastingen med en tryg
 
 ## Nytt i denne pakken
 
+- Større sjøkart uten den tidligere tekstkolonnen ved siden av kartet.
+- Tydelige lagvalg over kartet, med satellittfoto som ekstra grunnkart.
+- Transparente dybdekoter og dybdetall over satellittfoto, med av/på-knapp og justerbar gjennomsiktighet.
+- Sjømerker og lagrede steder kan slås av og på uten å dekke kartet med en meny.
 - Retningspil for bølger.
 - Lokal bølgehøyde, retning, periode, topp-periode, dønning og vindbølger fra Open-Meteo Marine.
 - «Bruk min posisjon» bruker GPS-koordinatene og beholder valgt dato og klokkeslett for det planlagte dykket.

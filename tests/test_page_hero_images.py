@@ -29,7 +29,7 @@ def test_every_page_uses_the_shared_responsive_hero():
         html = (ROOT / filename).read_text(encoding="utf-8")
         assert "page-hero" in html
         assert page_class in html
-        assert "styles.css?v=20261201-12" in html
+        assert "styles.css?v=20261201-13" in html
 
 
 def test_all_hero_images_are_packaged_and_nonempty():

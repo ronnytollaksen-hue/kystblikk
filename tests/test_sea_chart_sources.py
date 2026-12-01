@@ -40,10 +40,37 @@ def test_shared_detailed_layers_are_used_by_both_maps():
         assert "KystblikkMapLayers.createDetailedSeaLayers()" in script
         assert "KystblikkMapLayers.mapOptions(" in script
     for page in (sea_page, finds_page):
-        assert 'map-layers.js?v=20261201-5' in page
+        assert 'map-layers.js?v=20261201-7' in page
     assert "'Dybder (Kartverket)'" in finds
     assert "'Sjømerker (OpenSeaMap)'" in finds
     assert "'KSDK-funn'" in finds
+
+
+def test_satellite_base_and_non_filled_depth_overlay_are_available():
+    shared = read("map-layers.js")
+    sea_chart = read("sjokart.js")
+    page = read("sjokart.html")
+
+    assert "World_Imagery/MapServer/tile/{z}/{y}/{x}" in shared
+    assert "const DEPTH_OVERLAY_LAYERS = 'Dybdekontur,Dybdepunkt'" in shared
+    assert "createTransparentDepthOverlay" in shared
+    assert "sharedLayers.depthOverlay" in sea_chart
+    assert "sharedLayers.depth, 'depth'" not in sea_chart
+    assert 'value="satellite"' in page
+    assert "dypt eller uklart" in page
+
+
+def test_layer_controls_are_visible_outside_the_map_and_depth_opacity_is_adjustable():
+    page = read("sjokart.html")
+    script = read("sjokart.js")
+    styles = read("styles.css")
+
+    for element_id in ["map-layer-panel", "toggle-depth", "toggle-seamarks", "toggle-places", "depth-opacity"]:
+        assert f'id="{element_id}"' in page
+    assert "L.control.layers(" not in script
+    assert "depthLayer.setOpacity(value)" in script
+    assert ".map-layer-panel" in styles
+    assert "height: clamp(650px, 72vh, 820px)" in styles
 
 
 def test_both_maps_start_at_kopervik_without_disabling_navigation():

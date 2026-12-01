@@ -1,3 +1,14 @@
+# Kystblikk – større sjøkart, tydelige kartlag og satellittfoto
+
+- Tekstkolonnen ved siden av sjøkartet er fjernet, slik at kartet bruker hele innholdsbredden på PC og telefon.
+- Lagvalgene ligger i et tydelig panel over kartet og dekker ikke kartflaten.
+- Nytt grunnkart med satellittfoto kan velges ved siden av vanlig sjøkart.
+- Satellittfoto bruker et eget transparent overlegg med dybdekoter og dybdetall, uten det heldekkende `Dybdelag`-laget.
+- Dybdekoter, sjømerker og lagrede steder kan slås av og på hver for seg.
+- Gjennomsiktigheten på dybdekotene kan justeres fra 20 til 100 prosent.
+- En kort merknad forklarer at satellittfoto bare kan gi en pekepinn på bunnforhold i klart og grunt vann.
+- Kartet er gjort høyere på både PC og telefon.
+
 # Kystblikk – velg lokasjon for planlagt dykk
 
 - «Se forholdene» er erstattet med **Velg lokasjon**.
