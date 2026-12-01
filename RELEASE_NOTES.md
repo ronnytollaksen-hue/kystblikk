@@ -1,4 +1,15 @@
-# Kompakt iPhone-topp og dykkerikon
+# Kystblikk – versjonsnotater
+
+## Like toppseksjoner og nye sidebilder – 1. desember 2026
+
+- Alle hovedsidene bruker nå samme topphøyde og samme responsive oppførsel på telefon og datamaskin.
+- **Dykk** beholder det eksisterende undervannsbildet.
+- **Sjøkart** har fått en ny kartillustrasjon i Kystblikk-fargene.
+- **Redskapsfunn** viser en slitt teine som løftes fra bunnen med en rød løfteballong.
+- **Mine steder** har fått en egen illustrasjon med dykkesteder og posisjonsmarkører.
+- **Skjellsanking** har fått et eget undervannsbilde med blåskjell.
+- Bildeplassering, tekstkontrast og knapper er tilpasset både smale og brede skjermer.
+- Kart, værdata, skjellsanking, redskapsdata og oppdateringsflyt er ikke endret.
 
 ## Kopervik som standard kartutsnitt – 1. desember 2026
 
