@@ -1,0 +1,34 @@
+--- ryddeaksjoner.html.før
++++ ryddeaksjoner.html
+@@ -29,11 +29,15 @@
+ 
+   <main>
+     <section class="subpage-hero page-hero page-hero--cleanup wrap" aria-labelledby="page-title">
+-      <div><p class="eyebrow">KLUBBAKSJONER · SIKKER REGISTRERING</p><h1 id="page-title">Ryddeaksjoner</h1><p>Se hvor klubben har ryddet, og registrer dato, sted, tonn og GPS-punkt direkte i kartet.</p></div>
+-    </section>
+-
+-    <section class="cleanup-status wrap" aria-live="polite" hidden>
+-      <div class="cleanup-status-card testing" id="cleanup-system-status" hidden><span class="source-dot testing"></span><div><strong>Kontrollerer sikker lagring</strong><p>Sjekker sentral database og tilgangskontroll.</p></div></div>
++      <div class="hero-copy">
++        <p class="eyebrow">KLUBBAKSJONER · SIKKER REGISTRERING</p>
++        <h1 id="page-title">Ryddeaksjoner</h1>
++        <p class="lead">Se hvor klubben har ryddet, og registrer dato, sted, tonn og GPS-punkt direkte i kartet.</p>
++        <div class="hero-actions">
++          <a class="button primary" href="#ryddekart">Åpne i kart</a>
++          <a class="button secondary" href="#cleanup-form">Registrer ryddeaksjon</a>
++        </div>
++      </div>
+     </section>
+ 
+     <section class="cleanup-summary wrap" aria-labelledby="cleanup-summary-title">
+@@ -108,6 +112,10 @@
+       <h2 id="cleanup-security-title">Sikker lagring</h2>
+       <p>Alle kan se kartpunkter og resultater. Selve registreringen krever klubbens PIN, som bare kontrolleres i serverfunksjonen. Feil forsøk sperres midlertidig, og PIN-koden lagres ikke i GitHub eller nettleseren.</p>
+     </section>
++
++    <section class="cleanup-status wrap" aria-live="polite" hidden>
++      <div class="cleanup-status-card testing" id="cleanup-system-status" hidden><span class="source-dot testing"></span><div><strong>Kontrollerer sikker lagring</strong><p>Sjekker sentral database og tilgangskontroll.</p></div></div>
++    </section>
+   </main>
+ 
+   <footer class="wrap"><span>Kystblikk</span><span>Registrering krever klubbens PIN.</span></footer>

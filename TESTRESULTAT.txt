@@ -1,0 +1,5 @@
+Kystblikk-testene: 103 bestått.
+JavaScript-syntaks: bestått.
+HTML-parsing: bestått.
+Hurtigknapper og mål: kontrollert.
+Statusboksen: kontrollert som siste seksjon og skjult ved normal drift.
