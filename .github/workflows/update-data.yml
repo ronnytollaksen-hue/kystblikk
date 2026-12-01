@@ -42,7 +42,8 @@ jobs:
           python scripts/update_data.py \
             --input "data/source/Kart Funnet.csv" \
             --output "data/gear.geojson" \
-            --status "data/status.json"
+            --status "data/status.json" \
+            --all-years
 
       - name: Bekreft at den manuelle eksporten er godkjent
         shell: bash
