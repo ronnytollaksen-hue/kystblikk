@@ -25,6 +25,13 @@ def test_weather_symbols_cover_main_forecast_families():
     assert run_dashboard_expression("dashboard.weatherKind(73)") == "snow"
 
 
+def test_weather_request_and_precipitation_summary_use_hourly_millimetres():
+    url = run_dashboard_expression("dashboard.weatherUrl({lat: 59.28354, lon: 5.30671})")
+    assert "hourly=precipitation" in url
+    summary = run_dashboard_expression("dashboard.precipitationSummary({hourly:{time:['2026-12-01T13:00:00Z','2026-12-01T14:00:00Z','2026-12-01T15:00:00Z','2026-12-01T16:00:00Z','2026-12-01T17:00:00Z','2026-12-01T18:00:00Z'],precipitation:[0.2,0.4,0.8,0.6,0.7,0.5]},hourly_units:{precipitation:'mm'}}, new Date('2026-12-01T12:30:00Z'))")
+    assert summary == {"amount": 3.2, "periodHours": 6}
+
+
 def test_wind_and_current_have_four_visual_strength_levels():
     assert run_dashboard_expression("dashboard.windStrength(2)") == 1
     assert run_dashboard_expression("dashboard.windStrength(6)") == 2
@@ -36,6 +43,14 @@ def test_wind_and_current_have_four_visual_strength_levels():
     assert run_dashboard_expression("dashboard.currentStrength(2.5)") == 4
 
 
+def test_desktop_direction_arrows_have_reserved_space_away_from_values():
+    styles = (ROOT / "styles.css").read_text(encoding="utf-8")
+    assert "@media (min-width: 601px)" in styles
+    assert ".wind-card > p, .current-card > p { min-height: 52px; padding-right: 62px; }" in styles
+    assert ".wind-card .condition-values, .current-card .condition-values { margin-right: 0; }" in styles
+    assert ".wind-card .graphic-symbol, .current-card .graphic-symbol { width: 48px; height: 48px;" in styles
+
+
 def test_kartverket_tide_request_uses_mean_sea_level_and_position():
     url = run_dashboard_expression("dashboard.tideUrl({lat: 59.28354, lon: 5.30671}, 'all', new Date('2026-12-01T12:00:00Z'))")
     assert url.startswith("https://vannstand.kartverket.no/tideapi.php?")
@@ -45,15 +60,13 @@ def test_kartverket_tide_request_uses_mean_sea_level_and_position():
     assert "refcode=msl" in url
 
 
-def test_tide_labels_keep_reference_levels_separate():
+def test_tide_card_is_compact_and_keeps_the_comparison_clear():
     page = (ROOT / "index.html").read_text(encoding="utf-8")
     script = (ROOT / "dashboard.js").read_text(encoding="utf-8")
-    assert "Avvik fra astronomisk tide" in page
-    assert "ikke høyde over sjøkartnull og ikke vanlig flo/fjære" in page
-    assert "Neste flo" in page and "Neste fjære" in page
-    assert "Verifisert kilde" in page
-    assert "middelvann (MSL)" in script
-    assert "værbidrag" in script.lower()
+    assert "Tidevann og sjø" in page
+    assert "tide-chart" not in page
+    assert "Neste flo" not in page and "Neste fjære" not in page
+    assert "compactTideStatus" in script
 
 
 def test_deviation_copy_is_explicit_about_astronomical_tide():
@@ -62,3 +75,9 @@ def test_deviation_copy_is_explicit_about_astronomical_tide():
     assert high["value"] == "12 cm høyere"
     assert low["value"] == "8 cm lavere"
     assert "astronomisk tide" in high["detail"]
+
+
+def test_compact_tide_status_only_reports_higher_lower_or_normal():
+    assert run_dashboard_expression("dashboard.compactTideStatus(12)")["value"] == "Høyere enn normalt"
+    assert run_dashboard_expression("dashboard.compactTideStatus(-8)")["value"] == "Lavere enn normalt"
+    assert run_dashboard_expression("dashboard.compactTideStatus(0)")["value"] == "Som normalt"

@@ -1,3 +1,13 @@
+# Kystblikk – kompakt tidevann og nedbørsmengde
+
+- Tidevann og sjø vises nå i et vanlig kompakt kort på samme størrelse som værkortet.
+- Kortet viser bare om vannstanden er høyere, lavere eller omtrent som normalt, sammenlignet med astronomisk tide.
+- Den store tidevannsgrafen, flo/fjære-feltene og de detaljerte vannstandstallene er fjernet fra oversikten.
+- Værkortet viser forventet nedbørsmengde i millimeter for de neste seks timene når gjeldende prognose viser regn eller yr.
+- Vind- og havstrømpilene har fått et eget reservert område på PC, mindre størrelse og trygg avstand til alle tekstverdier.
+- Mobilplassering, tydelig retning og de fire styrkenivåene er beholdt.
+- Værsymboler, vind- og strømpiler, GPS-oppdatering og øvrige avtalte funksjoner er beholdt.
+
 # Kystblikk – vær-, strøm- og vannstandssymboler
 
 - Egne værsymboler for sol, skyer, regn, snø, tåke og torden.

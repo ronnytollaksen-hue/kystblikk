@@ -38,6 +38,25 @@ function weatherKind(code) {
   return 'cloud';
 }
 
+function precipitationSummary(data, now = new Date(), maximumHours = 6) {
+  const times = data?.hourly?.time;
+  const values = data?.hourly?.precipitation;
+  const unit = String(data?.hourly_units?.precipitation || '').toLowerCase();
+  if (!Array.isArray(times) || !Array.isArray(values) || !times.length || !unit.includes('mm')) return null;
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  if (!Number.isFinite(nowMs)) return null;
+  const points = times.map((time, index) => ({ time: new Date(time).getTime(), value: Number(values[index]) }))
+    .filter((point) => Number.isFinite(point.time) && Number.isFinite(point.value) && point.time >= nowMs)
+    .sort((a, b) => a.time - b.time);
+  if (!points.length) return null;
+  const allTimes = times.map((time) => new Date(time).getTime()).filter(Number.isFinite).sort((a, b) => a - b);
+  const stepHours = allTimes.length > 1 ? Math.max(1, Math.round((allTimes[1] - allTimes[0]) / 3600000)) : 1;
+  const wantedPoints = Math.max(1, Math.ceil(maximumHours / stepHours));
+  const selected = points.slice(0, wantedPoints);
+  const periodHours = Math.min(maximumHours, selected.length * stepHours);
+  return { amount: selected.reduce((sum, point) => sum + point.value, 0), periodHours };
+}
+
 async function fetchJson(url) {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 10000);
@@ -155,10 +174,14 @@ function renderWeather(data) {
   const gustWind = windMs(current.wind_gusts_10m, data?.current_units?.wind_gusts_10m);
   if (!finite(meanWind) || !finite(gustWind)) throw new Error('Vindsvaret mangler kjent måleenhet');
   const condition = weatherText(current.weather_code);
+  const kind = weatherKind(current.weather_code);
+  const precipitation = ['rain', 'drizzle'].includes(kind) ? precipitationSummary(data) : null;
   const windLevel = windStrength(meanWind);
-  $('#weather-symbol').innerHTML = weatherSymbol(weatherKind(current.weather_code), condition);
+  $('#weather-symbol').innerHTML = weatherSymbol(kind, condition);
   $('#weather-value').textContent = `${number(current.temperature_2m)} °C`;
-  $('#weather-detail').textContent = condition;
+  $('#weather-detail').textContent = precipitation
+    ? `${condition} · ${number(precipitation.amount)} mm neste ${precipitation.periodHours} ${precipitation.periodHours === 1 ? 'time' : 'timer'}`
+    : condition;
   $('#wind-symbol').innerHTML = directionSymbol(current.wind_direction_10m, windLevel, 'wind');
   $('#wind-value').textContent = `${number(meanWind)} m/s`;
   $('#gust-value').textContent = `${number(gustWind)} m/s`;
@@ -252,12 +275,6 @@ function nearestRecord(series, target, maximumMinutes = Infinity) {
   }
   return Math.abs(new Date(best.time).getTime() - targetMs) <= maximumMinutes * 60000 ? best : null;
 }
-function referenceText(code) {
-  if (code === 'MSL') return 'middelvann (MSL)';
-  if (code === 'CD') return 'sjøkartnull (CD)';
-  if (code === 'NN2000') return 'NN2000';
-  return code || 'oppgitt referansenivå';
-}
 function deviationText(value) {
   if (!finite(value)) return { value: 'Ikke tilgjengelig', detail: 'Værbidrag kan ikke beregnes uten både vannstand og astronomisk tide', state: 'missing' };
   const magnitude = Math.abs(Number(value));
@@ -268,48 +285,15 @@ function deviationText(value) {
     state: Number(value) > 0 ? 'positive' : 'negative'
   };
 }
-function nextExtreme(extremes, flag, now = new Date()) {
-  return (extremes || []).find((item) => item.flag === flag && new Date(item.time) > now) || null;
-}
-function chartPath(series, minTime, maxTime, minValue, maxValue) {
-  const width = 600; const height = 126; const left = 24; const top = 12;
-  const points = series.filter((item) => {
-    const t = new Date(item.time).getTime();
-    return t >= minTime && t <= maxTime;
-  }).map((item) => {
-    const t = new Date(item.time).getTime();
-    const x = left + ((t - minTime) / Math.max(1, maxTime - minTime)) * width;
-    const y = top + height - ((item.value - minValue) / Math.max(1, maxValue - minValue)) * height;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  return points.length > 1 ? `M${points.join(' L')}` : '';
-}
-function renderTideChart(data, now = new Date()) {
-  const all = [...data.predictions, ...data.observations, ...data.forecasts];
-  if (all.length < 2) { $('#tide-chart').innerHTML = '<p class="chart-empty">Graf ikke tilgjengelig for valgt posisjon.</p>'; return; }
-  const minTime = now.getTime() - 6 * 3600000;
-  const maxTime = now.getTime() + 30 * 3600000;
-  const visible = all.filter((item) => { const t = new Date(item.time).getTime(); return t >= minTime && t <= maxTime; });
-  if (visible.length < 2) { $('#tide-chart').innerHTML = '<p class="chart-empty">Graf ikke tilgjengelig for valgt tidsrom.</p>'; return; }
-  const values = visible.map((item) => item.value);
-  let minValue = Math.floor((Math.min(...values) - 5) / 10) * 10;
-  let maxValue = Math.ceil((Math.max(...values) + 5) / 10) * 10;
-  if (maxValue - minValue < 20) { minValue -= 10; maxValue += 10; }
-  const tidePath = chartPath(data.predictions, minTime, maxTime, minValue, maxValue);
-  const observedPath = chartPath(data.observations, minTime, maxTime, minValue, maxValue);
-  const forecastPath = chartPath(data.forecasts, minTime, maxTime, minValue, maxValue);
-  const midTime = new Date((minTime + maxTime) / 2);
-  const endTime = new Date(maxTime);
-  $('#tide-chart').innerHTML = `<svg class="tide-svg" viewBox="0 0 648 170" role="img" aria-label="Vannstandsgraf i centimeter over middelvann">
-    <path class="chart-grid" d="M24 12H624M24 75H624M24 138H624"/>
-    ${tidePath ? `<path class="chart-line tide-line" d="${tidePath}"/>` : ''}
-    ${observedPath ? `<path class="chart-line observation-line" d="${observedPath}"/>` : ''}
-    ${forecastPath ? `<path class="chart-line forecast-line" d="${forecastPath}"/>` : ''}
-    <path class="now-line" d="M124 8V143"/>
-    <text x="26" y="23">${signedNumber(maxValue)} cm</text><text x="26" y="136">${signedNumber(minValue)} cm</text>
-    <text x="24" y="162">${formatTime.format(new Date(minTime))}</text><text x="302" y="162">${formatTime.format(midTime)}</text><text x="586" y="162">${formatTime.format(endTime)}</text>
-  </svg>
-  <div class="chart-legend"><span class="legend-tide">Astronomisk tide</span>${observedPath ? '<span class="legend-observation">Observert/estimert</span>' : ''}${forecastPath ? '<span class="legend-forecast">Varslet vannstand</span>' : ''}</div>`;
+function compactTideStatus(value) {
+  if (!finite(value)) return { value: 'Ikke tilgjengelig', detail: 'Kartverket mangler sammenlignbare data', state: 'missing' };
+  const amount = Number(value);
+  if (Math.abs(amount) < 0.5) return { value: 'Som normalt', detail: 'Omtrent som astronomisk tide', state: 'neutral' };
+  return {
+    value: `${amount > 0 ? 'Høyere' : 'Lavere'} enn normalt`,
+    detail: 'Sammenlignet med astronomisk tide',
+    state: amount > 0 ? 'positive' : 'negative'
+  };
 }
 function renderTide(allXml, tabXml, now = new Date()) {
   const data = parseWaterLevels(allXml);
@@ -324,28 +308,18 @@ function renderTide(allXml, tabXml, now = new Date()) {
   const tideAtTime = primary ? nearestRecord(data.predictions, new Date(primary.time), 90) : null;
   const surgeAtTime = primary ? nearestRecord(data.surge, new Date(primary.time), 90) : null;
   const deviation = surgeAtTime?.value ?? (primary && tideAtTime && (observation || forecast) ? primary.value - tideAtTime.value : null);
-  const status = observation ? 'Observert/estimert vannstand' : forecast ? 'Varslet vannstand' : 'Astronomisk tideprognose';
-  const reference = referenceText(data.reference);
-  $('#tide-value').textContent = primary ? `${signedNumber(primary.value, 0)} cm` : 'Ikke tilgjengelig';
-  $('#tide-detail').textContent = primary ? `${status} kl. ${formatTime.format(new Date(primary.time))} · over ${reference}` : 'Vannstand ikke tilgjengelig';
-  const dev = deviationText(deviation);
-  $('#tide-normal').textContent = dev.value;
-  $('#tide-normal').className = `tide-deviation ${dev.state}`;
-  $('#tide-normal-detail').textContent = dev.detail;
-  const high = nextExtreme(data.extremes, 'high', now);
-  const low = nextExtreme(data.extremes, 'low', now);
-  $('#next-high').textContent = high ? `${formatTime.format(new Date(high.time))} · ${signedNumber(high.value, 0)} cm` : 'Ikke tilgjengelig';
-  $('#next-low').textContent = low ? `${formatTime.format(new Date(low.time))} · ${signedNumber(low.value, 0)} cm` : 'Ikke tilgjengelig';
-  const sourcePlace = data.location.observationName || data.location.name;
-  $('#tide-reference').textContent = `Referanse: ${reference}. «Høyere/lavere» sammenlignes med astronomisk tide ved samme tidspunkt – ikke med sjøkartnull eller vanlig flo/fjære.${sourcePlace ? ` Grunnlag: ${sourcePlace}.` : ''}`;
-  renderTideChart(data, now);
+  const compact = compactTideStatus(deviation);
+  $('#tide-normal').textContent = compact.value;
+  $('#tide-normal').className = `tide-deviation ${compact.state}`;
+  $('#tide-normal-detail').textContent = compact.detail;
   setSource('tide', true, observation ? 'Kartverket: observasjon og tideprognose' : forecast ? 'Kartverket: vannstandsvarsel' : 'Kartverket: astronomisk tideprognose');
 }
 
 function weatherUrl(place) {
   const params = new URLSearchParams({
     latitude: place.lat, longitude: place.lon, timezone: 'Europe/Oslo', forecast_days: '2', wind_speed_unit: 'ms',
-    current: 'temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m'
+    current: 'temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+    hourly: 'precipitation'
   });
   return `https://api.open-meteo.com/v1/forecast?${params}`;
 }
@@ -417,5 +391,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, weatherKind, deviationText, nearestRecord };
+  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord };
 }

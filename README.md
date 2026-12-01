@@ -11,6 +11,8 @@ Kystblikk er nå organisert som et generelt planleggingsverktøy for fridykking 
 
 Appikonet bruker igjen dykkeren i sideprofil over en turkis bølge. Egne 180-, 192- og 512-pikselbilder med nye filnavn sørger for at iPhone og nettappmanifestet ikke gjenbruker fyrtårnikonet fra mellomlageret.
 
+Dykk-siden bruker kompakte forholdskort. Værkortet viser værsymbol og, ved regn eller yr, forventet nedbør i millimeter for tidsperioden fra værdataene. Tidevann og sjø viser kort om vannstanden er høyere, lavere eller omtrent som beregnet astronomisk tide.
+
 Kjørbar nettside for Karmøy Sportsdykkerklubbs funn av tapte redskap.
 
 ## Denne versjonen
