@@ -1,3 +1,10 @@
+# Kompakt iPhone-topp og dykkerikon
+
+- Toppseksjonen på startsiden er omtrent halvert i høyde på iPhone, med mindre overskrift, tettere luft og knapper ved siden av hverandre.
+- Appikonet bruker igjen en dykker i sideprofil over en turkis bølge.
+- Nye ikonfilnavn reduserer risikoen for at iPhone viser det gamle fyrtårnikonet fra mellomlageret.
+- Sjøkart, værdata, skjellsanking, redskapsfunn, datafiler og oppdateringsflyt er ikke endret.
+
 ## Skjellsanking, klorofyllkilde og nytt appikon – 1. desember 2026
 
 - Nytt menypunkt **Skjellsanking** med 27 målesteder fra Mattilsynets sist kontrollerte oversikt.

@@ -9,7 +9,7 @@ Kystblikk er nå organisert som et generelt planleggingsverktøy for fridykking 
 - `mine-steder.html` – **Mine steder**, lagret lokalt på brukerens enhet.
 - `oppdater.html` – semiautomatisk oppdatering av KSDK-data.
 
-Appikonet bruker et nytt fyrtårn- og bølgemotiv. Egne 180-, 192- og 512-pikselbilder med nye filnavn sørger for at iPhone og nettappmanifestet ikke gjenbruker det tidligere ikonet fra mellomlageret.
+Appikonet bruker igjen dykkeren i sideprofil over en turkis bølge. Egne 180-, 192- og 512-pikselbilder med nye filnavn sørger for at iPhone og nettappmanifestet ikke gjenbruker fyrtårnikonet fra mellomlageret.
 
 Kjørbar nettside for Karmøy Sportsdykkerklubbs funn av tapte redskap.
 

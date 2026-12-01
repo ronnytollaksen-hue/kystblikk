@@ -60,13 +60,16 @@ def test_compact_hero_rules_remain_in_shared_styles():
     assert ".hero { min-height: 330px;" in styles
     assert "grid-template-columns: minmax(0, 1fr) 92px" in styles
     assert "font-size: clamp(2.15rem, 11.4vw, 2.9rem)" in styles
+    assert "padding: 13px 14px 14px" in styles
+    assert "font-size: clamp(1.65rem, 8vw, 2rem)" in styles
+    assert "grid-template-columns: repeat(2, minmax(0, 1fr))" in styles
 
 
-def test_new_lighthouse_logo_is_reused_for_header_iphone_and_manifest():
+def test_diver_wave_icon_is_reused_for_header_iphone_and_manifest():
     page = read("index.html")
     manifest = read("manifest.webmanifest")
-    assert 'rel="apple-touch-icon" sizes="180x180" href="kystblikk-icon-lighthouse-180.png"' in page
-    assert '<img src="kystblikk-icon-lighthouse-512.png" alt="">' in page
-    assert '"src": "kystblikk-icon-lighthouse-192.png"' in manifest
-    assert '"src": "kystblikk-icon-lighthouse-512.png"' in manifest
+    assert 'rel="apple-touch-icon" sizes="180x180" href="kystblikk-icon-diver-wave-180.png"' in page
+    assert '<img src="kystblikk-icon-diver-wave-512.png" alt="">' in page
+    assert '"src": "kystblikk-icon-diver-wave-192.png"' in manifest
+    assert '"src": "kystblikk-icon-diver-wave-512.png"' in manifest
     assert '"purpose": "maskable"' in manifest

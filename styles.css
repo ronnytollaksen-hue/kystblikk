@@ -339,3 +339,45 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 }
 .source-status-list a { color: var(--muted); text-decoration: none; }
 .source-status-list a:hover, .source-status-list a:focus-visible { color: var(--mint); }
+
+
+@media (max-width: 600px) {
+  /* Keep the iPhone start view focused on conditions instead of a tall promotional hero. */
+  .dashboard-hero {
+    display: block;
+    margin-bottom: 16px;
+    padding: 13px 14px 14px;
+    border-radius: 18px;
+    background-position: center 43%;
+  }
+  .dashboard-hero .eyebrow {
+    max-width: none;
+    margin-bottom: 4px;
+    font-size: .56rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .dashboard-hero h1 {
+    max-width: 12ch;
+    font-size: clamp(1.65rem, 8vw, 2rem);
+    line-height: .96;
+    letter-spacing: -.045em;
+  }
+  .dashboard-hero .lead {
+    max-width: 34ch;
+    margin: 7px 0 9px;
+    font-size: .78rem;
+    line-height: 1.3;
+  }
+  .dashboard-hero .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .dashboard-hero .button {
+    min-height: 34px;
+    padding-inline: 9px;
+    font-size: .74rem;
+    white-space: nowrap;
+  }
+}
