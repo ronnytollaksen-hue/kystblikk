@@ -6,7 +6,9 @@
   const DEPTH_OVERLAY_LAYERS = 'Dybdekontur,Dybdepunkt';
   const DEFAULT_CENTER = Object.freeze([59.28354, 5.30671]);
   const DEFAULT_ZOOM = 12;
-  const MAP_RELEASE = '20261201-7';
+  const AERIAL_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  const AERIAL_ATTRIBUTION = 'Flyfoto &copy; <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics og GIS User Community';
+  const MAP_RELEASE = '20261201-8';
 
   function leaflet() {
     if (!global.L) throw new Error('Leaflet er ikke lastet');
@@ -39,11 +41,14 @@
 
   function createSatelliteLayer() {
     const L = leaflet();
-    return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19,
+    return L.tileLayer(AERIAL_TILE_URL, {
+      // World Imagery tilbyr høyoppløselige fly- og satellittbilder der kilden
+      // har dekning. Et høyere kartzoom-tak enn før gjør at detaljene kan
+      // brukes fullt ut, uten å endre startutsnitt eller markørzoom.
+      maxZoom: 22,
       keepBuffer: 4,
       updateWhenIdle: false,
-      attribution: 'Satellittfoto &copy; Esri, Maxar, Earthstar Geographics og bidragsytere'
+      attribution: AERIAL_ATTRIBUTION
     });
   }
 
@@ -115,6 +120,8 @@
     DEPTH_OVERLAY_LAYERS,
     DEFAULT_CENTER,
     DEFAULT_ZOOM,
+    AERIAL_TILE_URL,
+    AERIAL_ATTRIBUTION,
     MAP_RELEASE,
     mapOptions,
     createBaseLayer,

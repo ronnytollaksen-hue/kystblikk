@@ -40,10 +40,14 @@ def test_shared_detailed_layers_are_used_by_both_maps():
         assert "KystblikkMapLayers.createDetailedSeaLayers()" in script
         assert "KystblikkMapLayers.mapOptions(" in script
     for page in (sea_page, finds_page):
-        assert 'map-layers.js?v=20261201-7' in page
-    assert "'Dybder (Kartverket)'" in finds
-    assert "'Sjømerker (OpenSeaMap)'" in finds
-    assert "'KSDK-funn'" in finds
+        assert 'map-layers.js?v=20261201-8' in page
+        assert 'id="map-layer-panel"' in page
+        assert 'value="satellite"' in page
+        assert 'id="toggle-depth"' in page
+        assert 'id="toggle-seamarks"' in page
+    assert 'id="toggle-gear"' in finds_page
+    assert "state.mapLayers.depthOverlay.addTo(state.map)" in finds
+    assert "L.control.layers(" not in finds
 
 
 def test_satellite_base_and_non_filled_depth_overlay_are_available():
@@ -52,6 +56,8 @@ def test_satellite_base_and_non_filled_depth_overlay_are_available():
     page = read("sjokart.html")
 
     assert "World_Imagery/MapServer/tile/{z}/{y}/{x}" in shared
+    assert "maxZoom: 22" in shared
+    assert "AERIAL_ATTRIBUTION" in shared
     assert "const DEPTH_OVERLAY_LAYERS = 'Dybdekontur,Dybdepunkt'" in shared
     assert "createTransparentDepthOverlay" in shared
     assert "sharedLayers.depthOverlay" in sea_chart
@@ -60,17 +66,29 @@ def test_satellite_base_and_non_filled_depth_overlay_are_available():
     assert "dypt eller uklart" in page
 
 
-def test_layer_controls_are_visible_outside_the_map_and_depth_opacity_is_adjustable():
-    page = read("sjokart.html")
-    script = read("sjokart.js")
+def test_layer_controls_are_visible_outside_both_maps_and_depth_opacity_is_adjustable():
+    pages_and_scripts = [
+        (read("sjokart.html"), read("sjokart.js"), "toggle-places"),
+        (read("redskapsfunn.html"), read("app-redskapsfunn-v2.js"), "toggle-gear"),
+    ]
     styles = read("styles.css")
 
-    for element_id in ["map-layer-panel", "toggle-depth", "toggle-seamarks", "toggle-places", "depth-opacity"]:
-        assert f'id="{element_id}"' in page
-    assert "L.control.layers(" not in script
-    assert "depthLayer.setOpacity(value)" in script
+    for page, script, content_toggle in pages_and_scripts:
+        for element_id in ["map-layer-panel", "toggle-depth", "toggle-seamarks", content_toggle, "depth-opacity"]:
+            assert f'id="{element_id}"' in page
+        assert "L.control.layers(" not in script
+        assert ".setOpacity(Number(opacity.value) / 100)" in script or "depthLayer.setOpacity(value)" in script
     assert ".map-layer-panel" in styles
+    assert "#sea-map, .gear-chart-layout #map" in styles
     assert "height: clamp(650px, 72vh, 820px)" in styles
+
+
+def test_aerial_service_rights_and_alternatives_are_documented():
+    note = read("KARTTJENESTE-OG-BRUKSRETTIGHETER.md")
+    assert "Esri World Imagery" in note
+    assert "Gule Sider" in note
+    assert "Norge i bilder" in note
+    assert "kildehenvisning" in note
 
 
 def test_both_maps_start_at_kopervik_without_disabling_navigation():

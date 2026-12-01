@@ -4,7 +4,9 @@ const state = {
   map: null,
   layer: null,
   mapLayers: null,
-  layerControl: null,
+  activeBaseLayer: null,
+  depthLayer: null,
+  seamarkLayer: null,
   markers: new Map(),
   filter: 'Alle',
   yearColors: new Map(),
@@ -181,6 +183,47 @@ function refreshMapSize() {
   state.map.invalidateSize({ pan: false });
 }
 
+function setLayerVisible(layer, visible) {
+  if (!state.map || !layer) return;
+  if (visible && !state.map.hasLayer(layer)) layer.addTo(state.map);
+  if (!visible && state.map.hasLayer(layer)) state.map.removeLayer(layer);
+}
+
+function bindExternalLayerControls(baseLayers) {
+  const panel = $('#map-layer-panel');
+  if (!panel) return;
+
+  panel.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target.name === 'base-map') {
+      const nextBase = baseLayers[target.value] || baseLayers.street;
+      if (state.activeBaseLayer !== nextBase) {
+        if (state.activeBaseLayer && state.map.hasLayer(state.activeBaseLayer)) {
+          state.map.removeLayer(state.activeBaseLayer);
+        }
+        state.activeBaseLayer = nextBase.addTo(state.map);
+        state.activeBaseLayer.bringToBack();
+        $('#gear-map-status').textContent = target.value === 'satellite'
+          ? 'Flyfoto, gjennomsiktige dybdekoter og KSDK-funn vises'
+          : 'Sjøkart, dybdekoter og KSDK-funn vises';
+      }
+      return;
+    }
+    if (target.id === 'toggle-depth') {
+      setLayerVisible(state.depthLayer, target.checked);
+      $('#depth-opacity').disabled = !target.checked;
+    }
+    if (target.id === 'toggle-seamarks') setLayerVisible(state.seamarkLayer, target.checked);
+    if (target.id === 'toggle-gear') setLayerVisible(state.layer, target.checked);
+  });
+
+  const opacity = $('#depth-opacity');
+  opacity.addEventListener('input', () => {
+    state.depthLayer.setOpacity(Number(opacity.value) / 100);
+    $('#depth-opacity-value').textContent = `${opacity.value} %`;
+  });
+}
+
 function initMap() {
   if (!window.L || !window.KystblikkMapLayers) {
     $('#map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes. Prøv å oppdatere siden.</p>';
@@ -189,22 +232,21 @@ function initMap() {
   state.map = L.map('map', KystblikkMapLayers.mapOptions({ preferCanvas: true }))
     .setView(KystblikkMapLayers.DEFAULT_CENTER, KystblikkMapLayers.DEFAULT_ZOOM);
   state.mapLayers = KystblikkMapLayers.createDetailedSeaLayers();
-  state.mapLayers.base.addTo(state.map);
-  state.mapLayers.depth.addTo(state.map);
-  state.mapLayers.seamarks.addTo(state.map);
+  const baseLayers = {
+    street: state.mapLayers.base,
+    satellite: state.mapLayers.satellite
+  };
+  state.activeBaseLayer = baseLayers.street.addTo(state.map);
+  // Samme gjennomsiktige dybdelag som på Sjøkart. Det heldekkende dybdelaget
+  // brukes ikke her, slik at flyfotoet og mulige bunnfarger forblir synlige.
+  state.depthLayer = state.mapLayers.depthOverlay.addTo(state.map);
+  state.seamarkLayer = state.mapLayers.seamarks.addTo(state.map);
   state.layer = L.layerGroup().addTo(state.map);
-  state.layerControl = L.control.layers(
-    { 'OpenStreetMap grunnkart': state.mapLayers.base },
-    {
-      'Dybder (Kartverket)': state.mapLayers.depth,
-      'Sjømerker (OpenSeaMap)': state.mapLayers.seamarks,
-      'KSDK-funn': state.layer
-    },
-    { collapsed: true }
-  ).addTo(state.map);
+  bindExternalLayerControls(baseLayers);
   // Behold Kopervik som første kartutsnitt. Årsfilter og «Siste funn» kan
   // fortsatt flytte/zoome kartet når brukeren ber om det.
   drawMap({ fit: false });
+  $('#gear-map-status').textContent = 'Sjøkart, dybdekoter, sjømerker og KSDK-funn lastet';
 
   // Leaflet measures the container when the map is created. Re-measure after
   // layout and on later responsive changes so tiles and points fill the card.
@@ -272,6 +314,11 @@ function focusFeature(featureId) {
   const coordinates = pointCoordinates(feature);
   if (!feature || !coordinates || !state.map) return;
 
+  // Et valg fra «Siste funn» skal alltid kunne vises, også dersom brukeren
+  // nettopp har slått av KSDK-laget i lagpanelet.
+  const gearToggle = $('#toggle-gear');
+  if (gearToggle) gearToggle.checked = true;
+  setLayerVisible(state.layer, true);
   setFilter(String(feature.properties.year), { fit: false });
   $('#kart').scrollIntoView({
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',

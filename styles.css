@@ -274,8 +274,15 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .depth-opacity input:disabled { opacity: .4; }
 .map-caution { flex: 1 1 330px; margin: 0; color: var(--muted); font-size: .72rem; line-height: 1.4; }
 .chart-card { min-height: 0; }
-#sea-map { width: 100%; height: clamp(650px, 72vh, 820px); background: #a9d5e5; }
+#sea-map, .gear-chart-layout #map { width: 100%; height: clamp(650px, 72vh, 820px); background: #a9d5e5; }
 .chart-status { margin: 0; padding: 9px 14px; color: var(--muted); font-size: .78rem; }
+.map-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: 7px 2px 3px; }
+.map-section-heading h2 { font-size: clamp(1.8rem, 3.5vw, 2.7rem); }
+.map-section-heading > p { margin: 0 0 2px; color: var(--muted); font-size: .82rem; text-align: right; }
+.map-section-heading > p strong { color: var(--mint); font-size: 1rem; }
+.filter-panel { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.filter-panel > span { flex: 0 0 auto; color: var(--mint); font-size: .72rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+.filter-panel .filter-bar { min-width: 0; padding: 0; }
 .places-layout { display: grid; grid-template-columns: minmax(300px, .8fr) minmax(0, 1.2fr); gap: 24px; align-items: start; padding-block: 8px 70px; }
 .place-form, .saved-places { padding: 26px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
 .place-form h2, .saved-places h2 { font-size: 1.8rem; }
@@ -338,7 +345,10 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .depth-opacity { width: 100%; }
   .map-caution { font-size: .68rem; }
   .chart-card { min-height: 0; border-radius: 16px; }
-  #sea-map { height: min(68vh, 620px); min-height: 500px; }
+  #sea-map, .gear-chart-layout #map { height: min(68vh, 620px); min-height: 500px; }
+  .map-section-heading { display: grid; gap: 6px; }
+  .map-section-heading > p { text-align: left; }
+  .filter-panel { display: grid; gap: 5px; padding: 10px; }
   .place-form, .saved-places { padding: 20px 17px; }
   .coordinate-fields { grid-template-columns: 1fr; }
   .place-card { display: grid; }

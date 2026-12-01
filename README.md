@@ -68,17 +68,20 @@ Fiskeridirektoratet: <https://www.fiskeridir.no/statistikk-tall-og-analyse/data-
 
 ## Sjøkart og dybdedata
 
-Sjøkart og Redskapsfunn bruker den samme konfigurasjonen i `map-layers.js` med tre uavhengige bildelag:
+Sjøkart og Redskapsfunn bruker den samme konfigurasjonen i `map-layers.js`, samme kartstørrelse og synlige lagknapper utenfor kartflaten:
 
 - **OpenStreetMap** som grunnkart.
+- **Esri World Imagery** som valgbart høyoppløselig flyfoto.
 - **Kartverket Sjøkart – Dybdedata WMS** for `Dybdelag`, `Dybdekontur` og `Dybdepunkt`.
 - **OpenSeaMap** for sjømerker.
 
-Kartverkets WMS kalles med WMS 1.1.1 og Web Mercator (`EPSG:3857`), som samsvarer med Leaflets standardprojeksjon. Kartbildene lastes som vanlige bildeelementer uten tvungen CORS-modus. Statusen blir ikke satt til klar før grunnkartet og dybdelaget faktisk har meldt minst én lastet kartflis. Dette er et planleggingskart, ikke et navigasjonsprodukt.
+Kartverkets WMS kalles med WMS 1.1.1 og Web Mercator (`EPSG:3857`), som samsvarer med Leaflets standardprojeksjon. Over flyfoto brukes bare gjennomsiktige dybdekoter og dybdetall, slik at mulige bunnfarger forblir synlige. Kartbildene lastes som vanlige bildeelementer uten tvungen CORS-modus. Dette er et planleggingskart, ikke et navigasjonsprodukt.
 
 Begge kartene har musehjulzoom aktivert. Leaflets standardoppførsel beholder punktet under musepekeren mens det zoomes. Berøringszoom på iPhone er fortsatt aktivert.
 
 Begge kartene starter i Kopervik med samme lokale kartutsnitt. Sjøkartet kan fortsatt åpnes på et lagret sted via URL, bruke GPS-posisjon og navigeres fritt. Redskapsfunn-kartet kan fortsatt tilpasses med årfilter og zoome til et valgt funn fra **Siste funn**.
+
+Se `KARTTJENESTE-OG-BRUKSRETTIGHETER.md` for tilgjengelighet og vilkår for flyfoto, inkludert hvorfor Gule Sider og Norge i bilder ikke er bygget direkte inn.
 
 ## Skjellsanking og klorofyll
 

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgqL5xjMZgYjX8vZ7aTs=" crossorigin="">
   <link rel="stylesheet" href="leaflet-fallback.css?v=20261201-3">
-  <link rel="stylesheet" href="styles.css?v=20261201-13">
+  <link rel="stylesheet" href="styles.css?v=20261201-14">
 </head>
 <body>
   <header class="site-header wrap">
@@ -69,23 +69,39 @@
       <p class="summary-note">Årskortet viser fortsatt bare inneværende år. Totalen teller unike redskaper for årene du velger. Kartet nedenfor viser dedupliserte funn fra alle tilgjengelige år.</p>
     </section>
 
-    <section class="map-section wrap" id="kart" aria-labelledby="map-title">
-      <div class="section-copy">
-        <p class="eyebrow">SJØKART</p>
-        <h2 id="map-title">KSDK-funn i kartet</h2>
-        <p>Kartet bruker de samme dybdekotene, dybdepunktene og sjømerkene som Sjøkart. Fargene viser funnår. Velg et år, eller trykk på et punkt for detaljer.</p>
-        <dl class="map-facts">
-          <div><dt>Viste funn</dt><dd id="visible-count">–</dd></div>
-          <div><dt>Siste funndato</dt><dd id="latest-date">–</dd></div>
-          <div><dt>Datakilde</dt><dd>Fritidsfiskeappen</dd></div>
-          <div><dt>Kartlag</dt><dd>OpenStreetMap, Kartverket og OpenSeaMap</dd></div>
-        </dl>
+    <section class="chart-layout gear-chart-layout wrap" id="kart" aria-labelledby="map-title">
+      <div class="map-section-heading">
+        <div><p class="eyebrow">SJØKART</p><h2 id="map-title">KSDK-funn i kartet</h2></div>
+        <p><strong id="visible-count">–</strong> funn vises · siste funn <span id="latest-date">–</span></p>
       </div>
-      <div class="map-card">
+      <form class="map-layer-panel" id="map-layer-panel">
+        <fieldset class="map-layer-group">
+          <legend>Grunnkart</legend>
+          <div class="map-layer-options">
+            <label class="map-layer-choice"><input type="radio" name="base-map" value="street" checked><span><strong>Sjøkart</strong><small>Gater og land</small></span></label>
+            <label class="map-layer-choice"><input type="radio" name="base-map" value="satellite"><span><strong>Flyfoto HD</strong><small>Høy oppløsning</small></span></label>
+          </div>
+        </fieldset>
+        <fieldset class="map-layer-group map-overlay-group">
+          <legend>Vis i kartet</legend>
+          <div class="map-layer-options">
+            <label class="map-layer-choice compact"><input type="checkbox" id="toggle-depth" checked><span><strong>Dybdekoter</strong><small>Konturer og dybdetall</small></span></label>
+            <label class="map-layer-choice compact"><input type="checkbox" id="toggle-seamarks" checked><span><strong>Sjømerker</strong><small>OpenSeaMap</small></span></label>
+            <label class="map-layer-choice compact"><input type="checkbox" id="toggle-gear" checked><span><strong>KSDK-funn</strong><small>Unike kartpunkt</small></span></label>
+          </div>
+        </fieldset>
+        <label class="depth-opacity" for="depth-opacity"><span>Dybdekoter: <strong id="depth-opacity-value">75 %</strong></span><input id="depth-opacity" type="range" min="20" max="100" step="5" value="75"></label>
+        <p class="map-caution">Flyfoto kan gi en pekepinn på sand, stein og tare i klart, grunt vann. Dybdekotene er gjennomsiktige og kan justeres.</p>
+      </form>
+      <div class="filter-panel" aria-label="Funnår">
+        <span>Funnår</span>
         <div class="filter-bar" id="year-filters" role="group" aria-label="Filtrer på funnår">
           <button class="filter active" type="button" data-filter="Alle" aria-pressed="true">Alle år</button>
         </div>
+      </div>
+      <div class="map-card chart-card">
         <div id="map" aria-label="Kart over funn ved Karmøy"></div>
+        <p class="chart-status" id="gear-map-status" aria-live="polite">Laster kart og KSDK-funn …</p>
         <noscript><p class="map-message">JavaScript må være slått på for å vise kartet.</p></noscript>
       </div>
     </section>
@@ -110,7 +126,7 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="map-layers.js?v=20261201-7" defer></script>
-  <script src="app-redskapsfunn-v2.js?v=20261201-5" defer></script>
+  <script src="map-layers.js?v=20261201-8" defer></script>
+  <script src="app-redskapsfunn-v2.js?v=20261201-6" defer></script>
 </body>
 </html>

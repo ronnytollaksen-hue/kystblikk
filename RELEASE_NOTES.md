@@ -1,3 +1,13 @@
+# Kystblikk – like store kart og høyoppløselig flyfoto
+
+- Redskapsfunn har nå samme store kartstørrelse og samme lagvalg som Sjøkart på PC og telefon.
+- Grunnkart, **Flyfoto HD**, dybdekoter, sjømerker og KSDK-funn styres med tydelige knapper utenfor kartflaten.
+- Dybdekotene er et gjennomsiktig overlegg og kan justeres fra 20 til 100 prosent, slik at flyfotoet ikke skjules.
+- Årfilteret er beholdt og ligger utenfor kartflaten.
+- Alle 330 KSDK-funn, årtelling, startutsnitt i Kopervik, vanlig kartzoom og zoom til valgt funn er beholdt.
+- Flyfotoet bruker Esri World Imagery og tillater høyere detaljzoom enn forrige versjon.
+- Vurderingen av Gule Sider, Norge i bilder, Esri og bruksrettigheter ligger i `KARTTJENESTE-OG-BRUKSRETTIGHETER.md`.
+
 # Kystblikk – større sjøkart, tydelige kartlag og satellittfoto
 
 - Tekstkolonnen ved siden av sjøkartet er fjernet, slik at kartet bruker hele innholdsbredden på PC og telefon.
