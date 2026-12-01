@@ -1,3 +1,13 @@
+## Skjellsanking, klorofyllkilde og nytt appikon – 1. desember 2026
+
+- Nytt menypunkt **Skjellsanking** med 27 målesteder fra Mattilsynets sist kontrollerte oversikt.
+- Hvert målested viser varselstatus, prøvedato og lenke til originalkilden. Manglende gyldig prøve vises som **Ikke målt**; eldre prøver blir **Utløpt**.
+- Direkte datatilgang er testet før integrasjon. Test fra byggemiljøet fikk HTTP 403, og ingen stabil, dokumentert nettlesertilgang ble bekreftet. Automatisk henting er derfor ikke aktivert.
+- Havforskningsinstituttets satellittklorofyll er holdt tydelig adskilt fra lokal dykkerrapportert sikt. Ingen sikt i meter beregnes fra klorofyll.
+- Et automatisk klorofyllkart er ikke aktivert fordi et stabilt og testbart kartlag eller API ikke ble bekreftet.
+- Nytt appikon med fyrtårn, lysstråle og bølger erstatter motivet som kunne se ut som en ugle. Nye filnavn brukes for å unngå gammelt iPhone-mellomlager.
+- Eksisterende sjøkart, dybdedata, værpaneler, 330 KSDK-funn og semiautomatisk oppdatering er beholdt.
+
 ## Chrome, musehjul og felles dybdekart – 1. desember 2026
 
 - Sjøkart og Redskapsfunn bruker nå én felles kartkonfigurasjon for grunnkart, Kartverkets dybdelag og sjømerker.

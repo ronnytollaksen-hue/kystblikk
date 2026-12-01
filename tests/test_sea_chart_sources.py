@@ -112,9 +112,9 @@ def test_status_logic_reports_partial_and_failed_sources_honestly():
 
 def test_approved_image_assets_are_present_with_expected_sizes():
     expected = {
-        "apple-touch-icon.png": (180, 180),
-        "kystblikk-icon-192.png": (192, 192),
-        "kystblikk-icon-512.png": (512, 512),
+        "kystblikk-icon-lighthouse-180.png": (180, 180),
+        "kystblikk-icon-lighthouse-192.png": (192, 192),
+        "kystblikk-icon-lighthouse-512.png": (512, 512),
     }
     for name, size in expected.items():
         with Image.open(ROOT / name) as image:

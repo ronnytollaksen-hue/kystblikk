@@ -4,11 +4,12 @@ Kystblikk er nå organisert som et generelt planleggingsverktøy for fridykking 
 
 - `index.html` – **Dykk**, startside med validerte vær- og sjøforhold.
 - `sjokart.html` – **Sjøkart** med sjømerker, posisjon og lagrede steder.
+- `skjellsanking.html` – **Skjellsanking** med Mattilsynets målesteder, tydelig prøvestatus og kontrollert kildeinformasjon.
 - `redskapsfunn.html` – **Redskapsfunn** med samme detaljerte dybdekart som Sjøkart og alle eksisterende KSDK-funksjoner og data.
 - `mine-steder.html` – **Mine steder**, lagret lokalt på brukerens enhet.
 - `oppdater.html` – semiautomatisk oppdatering av KSDK-data.
 
-Det godkjente appikonet beholdes som `kystblikk-logo.png`; pakken lager ikke en ny logovariant.
+Appikonet bruker et nytt fyrtårn- og bølgemotiv. Egne 180-, 192- og 512-pikselbilder med nye filnavn sørger for at iPhone og nettappmanifestet ikke gjenbruker det tidligere ikonet fra mellomlageret.
 
 Kjørbar nettside for Karmøy Sportsdykkerklubbs funn av tapte redskap.
 
@@ -70,3 +71,12 @@ Sjøkart og Redskapsfunn bruker den samme konfigurasjonen i `map-layers.js` med 
 Kartverkets WMS kalles med WMS 1.1.1 og Web Mercator (`EPSG:3857`), som samsvarer med Leaflets standardprojeksjon. Kartbildene lastes som vanlige bildeelementer uten tvungen CORS-modus. Statusen blir ikke satt til klar før grunnkartet og dybdelaget faktisk har meldt minst én lastet kartflis. Dette er et planleggingskart, ikke et navigasjonsprodukt.
 
 Begge kartene har musehjulzoom aktivert. Leaflets standardoppførsel beholder punktet under musepekeren mens det zoomes. Berøringszoom på iPhone er fortsatt aktivert.
+
+## Skjellsanking og klorofyll
+
+- `data/shellfish-status.json` inneholder en datert reserveoversikt over Mattilsynets 27 målesteder slik de ble kontrollert 1. desember 2026.
+- Alle stedene er tydelig merket **Ikke målt** når en gyldig prøve og prøvedato mangler.
+- JavaScript-logikken viser **Utløpt** dersom en senere oppdatering inneholder en prøvedato som ikke lenger er gyldig.
+- Test fra byggemiljøet fikk HTTP 403 ved direkte maskinell henting. Automatisk oppdatering er derfor ikke aktivert før en stabil, dokumentert datatilgang er verifisert.
+- Havforskningsinstituttets satellittbaserte klorofyllinformasjon er forklart som en indirekte indikator. Den omregnes ikke til sikt i meter og blandes ikke med lokal dykkerrapportert sikt.
+- Et automatisk klorofyllkart er ikke aktivert fordi et stabilt, testet kartlag eller API ikke ble bekreftet. Brukeren får i stedet lenke til originalkilden.

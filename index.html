@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <link rel="icon" href="kystblikk-icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" sizes="180x180" href="kystblikk-icon-lighthouse-180.png">
+  <link rel="icon" href="kystblikk-icon-lighthouse-192.png" type="image/png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#00131f">
   <meta name="description" content="Kystblikk gir en samlet oversikt for planlegging av fridykking og sportsdykking ved Karmøy.">
   <title>Dykk | Kystblikk</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261201-4">
 </head>
 <body>
   <header class="site-header wrap">
     <a class="brand" href="index.html" aria-label="Kystblikk forside">
-      <span class="brand-mark" aria-hidden="true"><img src="kystblikk-icon-512.png" alt=""></span>
+      <span class="brand-mark" aria-hidden="true"><img src="kystblikk-icon-lighthouse-512.png" alt=""></span>
       <span><strong>Kystblikk</strong><small>Kysten. Dykket. Funnet.</small></span>
     </a>
     <nav class="main-nav" aria-label="Hovedmeny">
       <a class="active" href="index.html" aria-current="page">Dykk</a>
       <a href="sjokart.html">Sjøkart</a>
+      <a href="skjellsanking.html">Skjellsanking</a>
       <a href="redskapsfunn.html">Redskapsfunn</a>
       <a href="mine-steder.html">Mine steder</a>
     </nav>
@@ -51,7 +52,7 @@
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">↕</span><p>Tidevann</p><strong id="tide-value">–</strong><small id="tide-detail">Tester havkilden</small></article>
         <article class="condition-card current-card" data-source="marine"><span class="condition-icon" aria-hidden="true">➜</span><p>Havstrøm</p><div class="condition-values"><div><span>Strømstyrke</span><strong id="current-value">–</strong></div><div><span>Strømretning</span><b id="current-direction">–</b></div></div><small id="current-detail">Tester havkilden</small></article>
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">°</span><p>Sjøtemperatur</p><strong id="sea-temp-value">–</strong><small id="sea-temp-detail">Tester havkilden</small></article>
-        <article class="condition-card visibility-card" data-source="local"><span class="condition-icon" aria-hidden="true">◉</span><p>Sikt i sjøen</p><strong id="visibility-value">Ikke målt</strong><small id="visibility-detail">Lokal observasjon på denne enheten</small><button type="button" class="mini-button" id="record-visibility">Registrer sikt</button></article>
+        <article class="condition-card visibility-card" data-source="local"><span class="condition-icon" aria-hidden="true">◉</span><p>Sikt i sjøen</p><strong id="visibility-value">Ikke målt</strong><small id="visibility-detail">Lokal dykkerrapport på denne enheten – ikke beregnet fra satellitt</small><button type="button" class="mini-button" id="record-visibility">Registrer sikt</button><a class="mini-button" href="skjellsanking.html#klorofyll">Om klorofyllindikator</a></article>
       </div>
       <p class="source-note">Vær- og sjødata blir aktivert bare når svarene fra kildene har forventet format. Havstrøm og tidevann er tydelig merket som modellerte prognoser; kystnær nøyaktighet er begrenset. Prognoser må alltid vurderes sammen med lokale forhold.</p>
     </section>
@@ -61,7 +62,8 @@
       <div class="planning-grid">
         <a class="planning-card" href="sjokart.html"><span>01</span><h3>Sjøkart</h3><p>Åpne kart med sjømerker, egen posisjon og lagrede dykkesteder.</p><b>Åpne sjøkart →</b></a>
         <a class="planning-card" href="mine-steder.html"><span>02</span><h3>Mine steder</h3><p>Lagre dykkesteder og områder dere har besøkt på denne enheten.</p><b>Se mine steder →</b></a>
-        <a class="planning-card" href="redskapsfunn.html"><span>03</span><h3>Redskapsfunn</h3><p>Se KSDK-funn, årsteller, årsfarger og siste funn i kartet.</p><b>Se redskapsfunn →</b></a>
+        <a class="planning-card" href="skjellsanking.html"><span>03</span><h3>Skjellsanking</h3><p>Se Mattilsynets målesteder, tydelig prøvestatus og kildeinformasjon om alger.</p><b>Se blåskjellvarsel →</b></a>
+        <a class="planning-card" href="redskapsfunn.html"><span>04</span><h3>Redskapsfunn</h3><p>Se KSDK-funn, årsteller, årsfarger og siste funn i kartet.</p><b>Se redskapsfunn →</b></a>
       </div>
     </section>
 
@@ -70,7 +72,7 @@
       <div class="source-status-list">
         <div><span class="source-dot testing" id="weather-dot"></span><strong>Vær og vind</strong><small id="weather-source-status">Kontrolleres ved åpning</small></div>
         <div><span class="source-dot testing" id="marine-dot"></span><strong>Havdata</strong><small id="marine-source-status">Kontrolleres ved åpning</small></div>
-        <div><span class="source-dot waiting"></span><strong>Alge- og skjellsankingdata</strong><small>Ikke aktivert før stabil kilde er bekreftet</small></div>
+        <div><span class="source-dot waiting"></span><strong>Skjellsanking og klorofyll</strong><small><a href="skjellsanking.html">Kontrollert reserveoversikt – livekobling ikke bekreftet</a></small></div>
       </div>
     </section>
   </main>

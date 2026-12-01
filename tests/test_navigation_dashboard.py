@@ -7,11 +7,12 @@ def read(name: str) -> str:
     return (ROOT / name).read_text(encoding="utf-8")
 
 
-def test_main_navigation_has_the_four_approved_destinations():
-    for page_name in ["index.html", "sjokart.html", "redskapsfunn.html", "mine-steder.html"]:
+def test_main_navigation_has_the_five_approved_destinations():
+    for page_name in ["index.html", "sjokart.html", "skjellsanking.html", "redskapsfunn.html", "mine-steder.html"]:
         page = read(page_name)
         assert 'href="index.html"' in page
         assert 'href="sjokart.html"' in page
+        assert 'href="skjellsanking.html"' in page
         assert 'href="redskapsfunn.html"' in page
         assert 'href="mine-steder.html"' in page
         assert 'aria-label="Hovedmeny"' in page
@@ -61,11 +62,11 @@ def test_compact_hero_rules_remain_in_shared_styles():
     assert "font-size: clamp(2.15rem, 11.4vw, 2.9rem)" in styles
 
 
-def test_approved_logo_is_reused_for_header_iphone_and_manifest():
+def test_new_lighthouse_logo_is_reused_for_header_iphone_and_manifest():
     page = read("index.html")
     manifest = read("manifest.webmanifest")
-    assert 'rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"' in page
-    assert '<img src="kystblikk-icon-512.png" alt="">' in page
-    assert '"src": "kystblikk-icon-192.png"' in manifest
-    assert '"src": "kystblikk-icon-512.png"' in manifest
-    assert "kystblikk-logo-alt" not in manifest
+    assert 'rel="apple-touch-icon" sizes="180x180" href="kystblikk-icon-lighthouse-180.png"' in page
+    assert '<img src="kystblikk-icon-lighthouse-512.png" alt="">' in page
+    assert '"src": "kystblikk-icon-lighthouse-192.png"' in manifest
+    assert '"src": "kystblikk-icon-lighthouse-512.png"' in manifest
+    assert '"purpose": "maskable"' in manifest

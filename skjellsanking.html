@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="apple-touch-icon" sizes="180x180" href="kystblikk-icon-lighthouse-180.png">
+  <link rel="icon" href="kystblikk-icon-lighthouse-192.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#00131f">
+  <meta name="description" content="Mattilsynets blåskjellvarsel og trygg kildeinformasjon for skjellsanking i Kystblikk.">
+  <title>Skjellsanking | Kystblikk</title>
+  <link rel="stylesheet" href="styles.css?v=20261201-4">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html" aria-label="Kystblikk forside"><span class="brand-mark" aria-hidden="true"><img src="kystblikk-icon-lighthouse-512.png" alt=""></span><span><strong>Kystblikk</strong><small>Kysten. Dykket. Funnet.</small></span></a>
+    <nav class="main-nav" aria-label="Hovedmeny">
+      <a href="index.html">Dykk</a><a href="sjokart.html">Sjøkart</a><a class="active" href="skjellsanking.html" aria-current="page">Skjellsanking</a><a href="redskapsfunn.html">Redskapsfunn</a><a href="mine-steder.html">Mine steder</a>
+    </nav>
+    <span class="data-status" id="shellfish-data-status"><i></i><span>Laster status</span></span>
+  </header>
+
+  <main>
+    <section class="subpage-hero wrap shellfish-hero" aria-labelledby="page-title">
+      <div><p class="eyebrow">SKJELLSANKING · OFFISIELLE RÅD</p><h1 id="page-title">Blåskjellvarsel</h1><p>Se målesteder, varselstatus og prøvedato fra den sist kontrollerte oversikten. Kontroller alltid det levende varselet hos Mattilsynet før du sanker.</p></div>
+      <a class="button primary" href="https://www.mattilsynet.no/mat-og-drikke/forbrukere/blaskjellvarsel" target="_blank" rel="noopener noreferrer">Åpne Mattilsynets livevarsel ↗</a>
+    </section>
+
+    <section class="shellfish-overview wrap" aria-labelledby="overview-title">
+      <article class="notice-card warning-notice">
+        <p class="eyebrow">STATUS NÅ</p>
+        <h2 id="overview-title">Ingen gyldige prøver i oversikten</h2>
+        <p id="season-message">Mattilsynet opplyser at sesongen er avsluttet og at det ikke tas prøver i vinterhalvåret.</p>
+        <div class="notice-meta"><span id="station-count">– målesteder</span><span id="snapshot-date">Kontrollert: –</span></div>
+      </article>
+      <article class="notice-card access-notice">
+        <p class="eyebrow">DATATILGANG TESTET</p>
+        <h2>Automatisk henting er ikke aktivert</h2>
+        <p>Test fra byggemiljøet fikk HTTP 403, og en stabil, dokumentert nettlesertilgang ble ikke bekreftet. Derfor viser siden en datert, kontrollert reserveoversikt og lenker til originalkilden.</p>
+      </article>
+    </section>
+
+    <section class="stations-section wrap" aria-labelledby="stations-title">
+      <div class="section-heading dashboard-heading"><div><p class="eyebrow">MÅLESTEDER</p><h2 id="stations-title">Varselstatus og prøvedato</h2></div><p>«Ikke målt» betyr at det ikke finnes en gyldig prøve. «Utløpt» brukes når en publisert prøvedato ikke lenger er gyldig.</p></div>
+      <div class="station-controls">
+        <label for="region-filter">Område<select id="region-filter"><option value="all">Alle områder</option></select></label>
+        <label for="station-search">Søk målested<input id="station-search" type="search" placeholder="For eksempel Talgje eller Bømlo"></label>
+      </div>
+      <div class="station-table-wrap">
+        <table class="station-table">
+          <thead><tr><th>Målested</th><th>Område</th><th>Status</th><th>Prøvedato</th><th>Kilde</th></tr></thead>
+          <tbody id="station-rows"><tr><td colspan="5">Laster målesteder …</td></tr></tbody>
+        </table>
+      </div>
+      <p class="source-note">Giftstoffer i skjell kan variere lokalt. Sank nær et målested, og bruk alltid Mattilsynets levende varsel som siste kontroll.</p>
+    </section>
+
+    <section class="chlorophyll-section wrap" id="klorofyll" aria-labelledby="chlorophyll-title">
+      <div class="chlorophyll-card">
+        <div><p class="eyebrow">ALGER · INDIREKTE SATELLITTINFORMASJON</p><h2 id="chlorophyll-title">Klorofyll er ikke sikt i meter</h2><p>Havforskningsinstituttets satellittside viser klorofyllkonsentrasjoner som kan si noe om mengden planteplankton i overflatevannet. Det er en indirekte indikator og kan ikke omregnes til dykkersikt i meter.</p></div>
+        <div class="indicator-separation">
+          <article><span class="source-dot ok"></span><h3>Lokal sikt</h3><p>Dykkerrapportert observasjon som lagres på denne enheten.</p><a href="index.html#forhold">Registrer lokal sikt →</a></article>
+          <article><span class="source-dot waiting"></span><h3>Satellittklorofyll</h3><p>Teknisk karttilgang kunne ikke bekreftes: testen fra byggemiljøet fikk HTTP 403, og et stabilt klorofyll-lag ble ikke funnet i den åpne kartkatalogen.</p><a href="https://algestatus.hi.no/new/prosjekter/algestatus/satellittinformasjon/satellittinformasjon-klorofyllkonsentrasjoner" target="_blank" rel="noopener noreferrer">Se originalkilden ↗</a></article>
+        </div>
+        <p class="source-note">Kystblikk viser derfor ikke et automatisk klorofyllkart eller en beregnet siktverdi nå. Et kartlag kan aktiveres senere når en stabil WMS-, bilde- eller API-adresse er kontrollert i nettleser.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap"><span>Kystblikk</span><span>Kontroller alltid offisielle varsler og lokale forhold før sanking og dykk.</span></footer>
+  <script src="skjellsanking.js?v=20261201-4" defer></script>
+</body>
+</html>
