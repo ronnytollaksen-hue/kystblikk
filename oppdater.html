@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Semiautomatisk oppdatering av Kystblikk-data.">
+  <title>Oppdater data – Kystblikk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html" aria-label="Tilbake til Kystblikk">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <span><strong>Kystblikk</strong><small>Kysten. Dykket. Funnet.</small></span>
+    </a>
+    <a class="update-button secondary-link" href="index.html">Tilbake til kartet</a>
+  </header>
+
+  <main class="update-page wrap">
+    <section class="update-hero" aria-labelledby="update-title">
+      <p class="eyebrow">SEMIAUTOMATISK OPPDATERING</p>
+      <h1 id="update-title">Oppdater KSDK-data</h1>
+      <p class="lead">Du laster ned kartfilen manuelt. Når du legger den i GitHub, kontrollerer og publiserer Kystblikk resten automatisk.</p>
+    </section>
+
+    <section class="update-steps" aria-label="Slik oppdaterer du dataene">
+      <article class="update-step">
+        <span class="step-number" aria-hidden="true">1</span>
+        <div>
+          <h2>Last ned kartdata</h2>
+          <p>Åpne Fiskeridirektoratets side. Velg <strong>Reiskap i kart</strong>, inneværende år og <strong>Karmøy Sportsdykker klubb</strong>. Velg deretter <strong>Download → Crosstab → CSV</strong>.</p>
+          <a class="button secondary" href="https://www.fiskeridir.no/statistikk-tall-og-analyse/data-og-statistikk-om-turist--og-fritidsfiske/tapte-og-funne-reiskap" target="_blank" rel="noopener noreferrer">Åpne Fiskeridirektoratet <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="update-step featured-step">
+        <span class="step-number" aria-hidden="true">2</span>
+        <div>
+          <h2>Last opp CSV-filen</h2>
+          <p>Bruk knappen under, velg den nye filen og erstatt <code>data/source/Kart Funnet.csv</code>. Filen må hete nøyaktig <strong>Kart Funnet.csv</strong>; fjern for eksempel «(1)» fra filnavnet. Avslutt med <strong>Commit changes</strong>.</p>
+          <a class="button primary" href="https://github.com/ronnytollaksen-hue/kystblikk/upload/main/data/source" target="_blank" rel="noopener noreferrer">Oppdater data i GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="update-step">
+        <span class="step-number" aria-hidden="true">3</span>
+        <div>
+          <h2>Kontrollen går automatisk</h2>
+          <p>GitHub leser filen, fjerner duplikater, kontrollerer klubb, år, ID og koordinater og oppdaterer kartet. Følg resultatet under <strong>Actions → Oppdater Kystblikk-data</strong>.</p>
+          <a class="button secondary" href="https://github.com/ronnytollaksen-hue/kystblikk/actions/workflows/update-data.yml" target="_blank" rel="noopener noreferrer">Se oppdateringsstatus <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    </section>
+
+    <aside class="safety-note" aria-labelledby="safety-title">
+      <h2 id="safety-title">Sikkerhetskontroll</h2>
+      <ul>
+        <li>Den publiserte kartfilen beholdes hvis CSV-filen er ugyldig.</li>
+        <li>I samme kalenderår avvises en fil som inneholder færre funn enn kartet allerede viser.</li>
+        <li>Ved årsskiftet kan det nye året starte med et lavere antall.</li>
+      </ul>
+    </aside>
+  </main>
+
+  <footer class="wrap">
+    <span>Kystblikk</span><span>Semiautomatisk dataoppdatering</span>
+  </footer>
+</body>
+</html>

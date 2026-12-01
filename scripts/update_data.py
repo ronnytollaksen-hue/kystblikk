@@ -69,6 +69,8 @@ class Find:
     seabed_landscape: str = ""
     growth: str = ""
     rope: float | None = None
+    rope_connected_to_buoy: bool | None = None
+    location_name: str = ""
     created: str = ""
     updated: str = ""
     source_row: dict[str, Any] = field(default_factory=dict, repr=False)
@@ -78,6 +80,7 @@ class Find:
         return datetime.fromisoformat(self.found_date.replace("Z", "+00:00")).year
 
     def to_feature(self) -> dict[str, Any]:
+        gear_group = "Teine" if self.gear_type in {"Stor teine", "Liten teine", "Teine"} else self.gear_type
         props = {
             "id": self.id,
             "club": self.club,
@@ -89,17 +92,26 @@ class Find:
             "gear_type": self.gear_type,
             "type": self.gear_type,
             "category": self.gear_type,
+            # Compatibility names used by the published Kystblikk app.
+            "gearGroup": gear_group,
+            "gearDetail": self.gear_type,
             "tool_type": self.tool_type,
             "trap_size": self.trap_size,
             "depth_m": self.depth_m,
             "depth": self.depth_m,
+            "depthMeters": self.depth_m,
             "seabed_condition": self.seabed_condition,
             "seabed": self.seabed_condition,
+            "seabedCondition": self.seabed_condition,
             "seabed_landscape": self.seabed_landscape,
+            "seabedLandscape": self.seabed_landscape,
             "growth": self.growth,
             "rope": self.rope,
+            "ropeConnectedToBuoy": self.rope_connected_to_buoy,
+            "locationName": self.location_name,
             "created": self.created,
             "updated": self.updated,
+            "lastUpdated": self.updated,
             "source": SOURCE_NAME,
         }
         return {
@@ -137,6 +149,15 @@ def parse_number(value: Any) -> float | None:
         return float(text)
     except ValueError:
         return None
+
+
+def parse_bool(value: Any) -> bool | None:
+    text = norm(value)
+    if text in {"true", "1", "yes", "ja"}:
+        return True
+    if text in {"false", "0", "no", "nei"}:
+        return False
+    return None
 
 
 def parse_date(value: Any) -> str:
@@ -684,6 +705,8 @@ def build_find(item: dict[str, Any], measures: dict[str, Any] | None = None,
         seabed_landscape=str(getv(item, "SeaBedLandscapeType", "Sea Bed Landscape Type", "Bunnlandskap")).strip(),
         growth=str(getv(item, "GrowthType", "Growth Type", "Begroing")).strip(),
         rope=rope,
+        rope_connected_to_buoy=parse_bool(getv(item, "RopeConnectedToBuoy", "Rope Connected To Buoy")),
+        location_name=str(getv(item, "LocationName", "Location Name", "Stedsnavn")).strip(),
         created=parse_date(getv(item, "Created", "Opprettet")),
         updated=parse_date(getv(item, "LastUpdated", "Last Updated", "Oppdatert")),
         source_row=item,
@@ -938,11 +961,22 @@ def public_source_url(value: Any) -> str:
 
 
 def make_status(existing: dict[str, Any], *, now: str, year: int, club: str,
-                count: int, source: dict[str, Any], categories: Counter[str]) -> dict[str, Any]:
+                count: int, source: dict[str, Any], categories: Counter[str],
+                latest_found_date: str = "") -> dict[str, Any]:
     status = dict(existing)
     status["generated_at"] = now
     status["feature_count"] = count
     status["year"] = year
+    status["club"] = club
+    status["current_year"] = year
+    status["current_year_count"] = count
+    status["latest_found_date"] = latest_found_date
+    status["year_counts"] = {str(year): count}
+    status["gear_detail_counts_current_year"] = dict(categories)
+    grouped_categories: Counter[str] = Counter()
+    for label, value in categories.items():
+        grouped_categories["Teine" if label in {"Stor teine", "Liten teine", "Teine"} else label] += value
+    status["gear_counts_current_year"] = dict(grouped_categories)
     sources = dict(status.get("sources") or {})
     sources["club_reports"] = {
         "status": "ok",
@@ -1002,6 +1036,7 @@ def run(args: argparse.Namespace) -> int:
         count=len(finds),
         source=source,
         categories=categories,
+        latest_found_date=max((find.found_date for find in finds), default=""),
     )
     atomic_json(geo_path, geojson)
     atomic_json(status_path, status)

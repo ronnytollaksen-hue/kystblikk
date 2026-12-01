@@ -154,6 +154,10 @@ def test_all_features_remain_usable_map_points(update, tmp_path):
         assert properties["year"] == YEAR
         assert properties["found_date"]
         assert properties["gear_type"]
+        assert properties["gearDetail"] == properties["gear_type"]
+        assert "gearGroup" in properties
+        assert "depthMeters" in properties
+        assert "seabedCondition" in properties
 
 
 def test_status_update_preserves_other_sources(update, tmp_path):
@@ -174,6 +178,15 @@ def test_status_update_preserves_other_sources(update, tmp_path):
         "fiskeridirektoratet"
     ]
     assert status_doc["sources"]["club_reports"]["count"] == 213
+    assert status_doc["current_year"] == YEAR
+    assert status_doc["current_year_count"] == 213
+    assert status_doc["gear_detail_counts_current_year"] == {
+        "Stor teine": 84,
+        "Liten teine": 73,
+        "Ruse": 31,
+        "Garn": 22,
+        "Annet": 3,
+    }
 
 
 def test_incomplete_same_year_import_keeps_published_files(update, tmp_path, monkeypatch):

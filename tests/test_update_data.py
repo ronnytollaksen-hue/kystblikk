@@ -127,8 +127,16 @@ def test_atomic_outputs_from_local_input(tmp_path: Path):
     geojson = json.loads(geo.read_text(encoding="utf-8"))
     report = json.loads(status.read_text(encoding="utf-8"))
     assert len(geojson["features"]) == 1
+    properties = geojson["features"][0]["properties"]
+    assert properties["gearDetail"] == "Stor teine"
+    assert properties["gearGroup"] == "Teine"
+    assert properties["depthMeters"] == 17
+    assert properties["seabedCondition"] == "Rocky"
+    assert properties["ropeConnectedToBuoy"] is False
     assert report["sources"]["club_reports"]["status"] == "ok"
     assert report["sources"]["club_reports"]["count"] == 1
+    assert report["current_year"] == 2026
+    assert report["current_year_count"] == 1
 
 
 def test_csv_candidates_keep_tableau_colon_parameter_literal():
