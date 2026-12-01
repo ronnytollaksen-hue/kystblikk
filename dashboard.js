@@ -4,7 +4,7 @@ const $ = (selector) => document.querySelector(selector);
 const formatTime = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '2-digit' });
 const formatDateTime = new Intl.DateTimeFormat('nb-NO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-function finite(value) { return Number.isFinite(Number(value)); }
+function finite(value) { return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)); }
 function number(value, digits = 1) { return Number(value).toLocaleString('nb-NO', { maximumFractionDigits: digits, minimumFractionDigits: digits }); }
 function direction(degrees) {
   if (!finite(degrees)) return 'ukjent retning';
@@ -53,6 +53,27 @@ function valueFrom(data, key) {
   return finite(current) ? Number(current) : nearestHourly(data, key);
 }
 
+function unitFrom(data, key) {
+  return data?.current_units?.[key] || data?.hourly_units?.[key] || '';
+}
+
+function windMs(value, unit) {
+  if (!finite(value)) return null;
+  const normalized = String(unit).toLowerCase().replaceAll(' ', '');
+  if (['m/s', 'ms-1', 'm·s⁻¹'].includes(normalized)) return Number(value);
+  if (['km/h', 'kmh', 'kmh-1'].includes(normalized)) return Number(value) / 3.6;
+  return null;
+}
+
+function currentKnots(value, unit) {
+  if (!finite(value)) return null;
+  const normalized = String(unit).toLowerCase().replaceAll(' ', '');
+  if (['kn', 'kt', 'kts', 'knot', 'knots'].includes(normalized)) return Number(value);
+  if (['km/h', 'kmh', 'kmh-1'].includes(normalized)) return Number(value) / 1.852;
+  if (['m/s', 'ms-1', 'm·s⁻¹'].includes(normalized)) return Number(value) * 1.943844;
+  return null;
+}
+
 function setSource(source, ok, text) {
   document.querySelectorAll(`[data-source="${source}"]`).forEach((card) => card.classList.toggle('source-error', !ok));
   const dot = $(`#${source}-dot`);
@@ -64,7 +85,9 @@ function setSource(source, ok, text) {
 function setUnavailable(source, message) {
   document.querySelectorAll(`[data-source="${source}"]`).forEach((card) => {
     card.classList.add('source-error');
-    card.querySelector('strong').textContent = 'Utilgjengelig';
+    const values = card.querySelector('.condition-values');
+    if (values) values.querySelectorAll('strong, b').forEach((element) => { element.textContent = '–'; });
+    else card.querySelector('strong').textContent = 'Utilgjengelig';
     card.querySelector('small').textContent = message;
   });
   setSource(source, false, message);
@@ -73,10 +96,14 @@ function setUnavailable(source, message) {
 function renderWeather(data) {
   const current = data?.current;
   if (!current || !finite(current.temperature_2m) || !finite(current.wind_speed_10m)) throw new Error('Værsvaret mangler verdier');
+  const meanWind = windMs(current.wind_speed_10m, data?.current_units?.wind_speed_10m);
+  const gustWind = windMs(current.wind_gusts_10m, data?.current_units?.wind_gusts_10m);
+  if (!finite(meanWind) || !finite(gustWind)) throw new Error('Vindsvaret mangler kjent måleenhet');
   $('#weather-value').textContent = `${number(current.temperature_2m)} °C`;
   $('#weather-detail').textContent = weatherText(current.weather_code);
-  $('#wind-value').textContent = `${number(current.wind_speed_10m)} km/t`;
-  $('#wind-detail').textContent = `${direction(current.wind_direction_10m)} · kast ${finite(current.wind_gusts_10m) ? `${number(current.wind_gusts_10m)} km/t` : 'ikke oppgitt'}`;
+  $('#wind-value').textContent = `${number(meanWind)} m/s`;
+  $('#gust-value').textContent = `${number(gustWind)} m/s`;
+  $('#wind-detail').textContent = `Fra ${direction(current.wind_direction_10m)}`;
   setSource('weather', true, 'Live værdata kontrollert');
 }
 
@@ -100,16 +127,24 @@ function renderMarine(data) {
   const seaTemp = valueFrom(data, 'sea_surface_temperature');
   const currentVelocity = valueFrom(data, 'ocean_current_velocity');
   const currentDirection = valueFrom(data, 'ocean_current_direction');
+  const currentVelocityKnots = currentKnots(currentVelocity, unitFrom(data, 'ocean_current_velocity'));
   const seaLevel = valueFrom(data, 'sea_level_height_msl');
-  const available = [waveHeight, seaTemp, currentVelocity, seaLevel].filter(finite).length;
+  const available = [waveHeight, seaTemp, currentVelocityKnots, seaLevel].filter(finite).length;
   if (available < 2) throw new Error('Havsvaret mangler verdier');
 
   $('#wave-value').textContent = finite(waveHeight) ? `${number(waveHeight)} m` : 'Ikke beregnet';
   $('#wave-detail').textContent = finite(wavePeriod) ? `${number(wavePeriod)} s · fra ${direction(waveDirection)}` : 'Periode ikke tilgjengelig';
   $('#tide-value').textContent = finite(seaLevel) ? `${number(seaLevel, 2)} m` : 'Ikke beregnet';
   $('#tide-detail').textContent = tideTrend(data, seaLevel);
-  $('#current-value').textContent = finite(currentVelocity) ? `${number(currentVelocity)} km/t` : 'Ikke beregnet';
-  $('#current-detail').textContent = finite(currentDirection) ? `Mot ${direction(currentDirection)}` : 'Retning ikke tilgjengelig';
+  if (finite(currentVelocityKnots) && finite(currentDirection)) {
+    $('#current-value').textContent = `${number(currentVelocityKnots, 2)} kn`;
+    $('#current-direction').textContent = `Mot ${direction(currentDirection)} (${Math.round(Number(currentDirection))}°)`;
+    $('#current-detail').textContent = 'Modellert strømprognose · ca. 8 km oppløsning';
+  } else {
+    $('#current-value').textContent = '–';
+    $('#current-direction').textContent = '–';
+    $('#current-detail').textContent = 'Ingen tilgjengelige strømdata med kjent enhet og retning';
+  }
   $('#sea-temp-value').textContent = finite(seaTemp) ? `${number(seaTemp)} °C` : 'Ikke beregnet';
   $('#sea-temp-detail').textContent = 'Modellert overflatetemperatur';
   setSource('marine', true, 'Live havdata kontrollert');
@@ -118,6 +153,7 @@ function renderMarine(data) {
 function weatherUrl(place) {
   const params = new URLSearchParams({
     latitude: place.lat, longitude: place.lon, timezone: 'Europe/Oslo', forecast_days: '2',
+    wind_speed_unit: 'ms',
     current: 'temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m'
   });
   return `https://api.open-meteo.com/v1/forecast?${params}`;
@@ -191,3 +227,8 @@ document.addEventListener('DOMContentLoaded', () => {
   bindLocation();
   loadConditions();
 });
+
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { windMs, currentKnots, weatherUrl };
+}

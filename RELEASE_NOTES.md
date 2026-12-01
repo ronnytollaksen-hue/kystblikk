@@ -50,3 +50,13 @@ Pakken er klar til å legges i roten av `ronnytollaksen-hue/kystblikk`. Reposito
 - **Redskapsfunn** har fått egen side. Alle 330 funn, 213 funn i 2026, årsfarger, årvalg, telling, kart og klikk/zoom fra Siste funn er beholdt.
 - Den kompakte toppen brukes videre, også på iPhone.
 - Eksisterende godkjent logo beholdes som `kystblikk-logo.png` og er koblet til Apple-hjemskjermikon og nettappmanifest. Det er ikke laget en ny logovariant.
+
+
+## Vind og havstrøm – 1. desember 2026
+
+- Vind vises alltid i **meter per sekund (m/s)**.
+- **Middelvind** og **vindkast** vises som to egne verdier, med vindretning separat.
+- Havstrøm vises i **knop (kn)** med egen strømstyrke og strømretning.
+- Strømverdier konverteres bare når datakilden oppgir en kjent måleenhet. Manglende eller ukjent enhet/retning vises som utilgjengelig, ikke som et anslag.
+- Havstrøm er tydelig merket som en **modellert strømprognose** med cirka 8 km oppløsning og begrenset kystnær nøyaktighet.
+- Øvrige Kystblikk-funksjoner og KSDK-data er uendret.

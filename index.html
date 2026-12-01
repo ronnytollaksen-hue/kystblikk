@@ -53,14 +53,14 @@
       </div>
       <div class="conditions-grid" aria-live="polite">
         <article class="condition-card" data-source="weather"><span class="condition-icon" aria-hidden="true">☀</span><p>Vær</p><strong id="weather-value">–</strong><small id="weather-detail">Tester værkilden</small></article>
-        <article class="condition-card" data-source="weather"><span class="condition-icon" aria-hidden="true">↗</span><p>Vind</p><strong id="wind-value">–</strong><small id="wind-detail">Tester værkilden</small></article>
+        <article class="condition-card wind-card" data-source="weather"><span class="condition-icon" aria-hidden="true">↗</span><p>Vind</p><div class="condition-values"><div><span>Middelvind</span><strong id="wind-value">–</strong></div><div><span>Vindkast</span><b id="gust-value">–</b></div></div><small id="wind-detail">Tester værkilden</small></article>
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">≈</span><p>Bølger</p><strong id="wave-value">–</strong><small id="wave-detail">Tester havkilden</small></article>
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">↕</span><p>Tidevann</p><strong id="tide-value">–</strong><small id="tide-detail">Tester havkilden</small></article>
-        <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">➜</span><p>Havstrøm</p><strong id="current-value">–</strong><small id="current-detail">Tester havkilden</small></article>
+        <article class="condition-card current-card" data-source="marine"><span class="condition-icon" aria-hidden="true">➜</span><p>Havstrøm</p><div class="condition-values"><div><span>Strømstyrke</span><strong id="current-value">–</strong></div><div><span>Strømretning</span><b id="current-direction">–</b></div></div><small id="current-detail">Tester havkilden</small></article>
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">°</span><p>Sjøtemperatur</p><strong id="sea-temp-value">–</strong><small id="sea-temp-detail">Tester havkilden</small></article>
         <article class="condition-card visibility-card" data-source="local"><span class="condition-icon" aria-hidden="true">◉</span><p>Sikt i sjøen</p><strong id="visibility-value">Ikke målt</strong><small id="visibility-detail">Lokal observasjon på denne enheten</small><button type="button" class="mini-button" id="record-visibility">Registrer sikt</button></article>
       </div>
-      <p class="source-note">Vær- og sjødata blir aktivert bare når svarene fra kildene har forventet format. Prognoser må alltid vurderes sammen med lokale forhold.</p>
+      <p class="source-note">Vær- og sjødata blir aktivert bare når svarene fra kildene har forventet format. Havstrøm og tidevann er tydelig merket som modellerte prognoser; kystnær nøyaktighet er begrenset. Prognoser må alltid vurderes sammen med lokale forhold.</p>
     </section>
 
     <section class="planning-links wrap" aria-labelledby="planning-title">
@@ -83,6 +83,6 @@
   </main>
 
   <footer class="wrap"><span>Kystblikk</span><span>Planlegging erstatter ikke lokal risikovurdering og dykkeledelse.</span></footer>
-  <script src="dashboard.js" defer></script>
+  <script src="dashboard.js?v=20261201-2" defer></script>
 </body>
 </html>
