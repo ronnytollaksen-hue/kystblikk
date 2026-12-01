@@ -11,7 +11,7 @@
   <title>Dykk | Kystblikk</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgqL5xjMZgYjX8vZ7aTs=" crossorigin="">
   <link rel="stylesheet" href="leaflet-fallback.css?v=20261201-3">
-  <link rel="stylesheet" href="styles.css?v=20261201-15">
+  <link rel="stylesheet" href="styles.css?v=20261201-17">
 </head>
 <body>
   <header class="site-header wrap">
@@ -21,9 +21,9 @@
     </a>
     <nav class="main-nav" aria-label="Hovedmeny">
       <a class="active" href="index.html" aria-current="page">Dykk</a>
-      <a href="sikt.html">Sikt i sjøen</a>
       <a href="sjokart.html">Sjøkart</a>
       <a href="skjellsanking.html">Skjellsanking</a>
+      <a href="ryddeaksjoner.html">Ryddeaksjoner</a>
       <a href="redskapsfunn.html">Redskapsfunn</a>
       <a href="mine-steder.html">Mine steder</a>
     </nav>
@@ -57,7 +57,6 @@
         <article class="condition-card current-card" data-source="marine"><div class="graphic-symbol direction-symbol" id="current-symbol" aria-label="Strømretning lastes"></div><p>Havstrøm</p><div class="condition-values"><div><span>Strømstyrke</span><strong id="current-value">–</strong></div><div><span>Strømretning</span><b id="current-direction">–</b></div></div><small id="current-detail">Tester havkilden</small></article>
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">°</span><p>Sjøtemperatur</p><strong id="sea-temp-value">–</strong><small id="sea-temp-detail">Tester havkilden</small></article>
         <article class="condition-card tide-card" data-source="tide"><span class="condition-icon tide-icon" aria-hidden="true">↕</span><p>Tidevann og sjø</p><strong id="tide-value">–</strong><small class="tide-trend" id="tide-trend">Tester Kartverket</small><small class="tide-next-extreme" id="tide-next-extreme">Neste høy- eller lavvann lastes</small><small class="tide-normal-note missing" id="tide-normal">–</small></article>
-        <article class="condition-card visibility-card" data-source="local"><span class="condition-icon" aria-hidden="true">◉</span><p>Sikt i sjøen</p><strong id="visibility-value">Ikke målt</strong><small id="visibility-detail">Lokal dykkerrapport på denne enheten – ikke beregnet fra satellitt</small><div class="visibility-actions"><button type="button" class="mini-button" id="record-visibility">Registrer lokal sikt</button><a class="mini-button" id="visibility-link" href="sikt.html">Satellittindikatorer</a></div></article>
       </div>
       <p class="source-note">Vær, bølger og havstrøm er prognoser. Bølgekortet bruker nærmeste sjømodellrute og viser høyde, retning, periode, dønning og vindbølger når data finnes. Nedbør viser forventet mengde og tidsperiode når regn er varslet. Tidevannskortet viser vannstand i meter, om sjøen er på vei mot flo eller fjære, og en kort sammenligning med beregnet astronomisk tide. Prognoser må alltid vurderes sammen med lokale forhold.</p>
     </section>
@@ -68,7 +67,8 @@
         <a class="planning-card" href="sjokart.html"><span>01</span><h3>Sjøkart</h3><p>Åpne kart med sjømerker, egen posisjon og lagrede dykkesteder.</p><b>Åpne sjøkart →</b></a>
         <a class="planning-card" href="mine-steder.html"><span>02</span><h3>Mine steder</h3><p>Lagre dykkesteder og områder dere har besøkt på denne enheten.</p><b>Se mine steder →</b></a>
         <a class="planning-card" href="skjellsanking.html"><span>03</span><h3>Skjellsanking</h3><p>Se Mattilsynets målesteder, tydelig prøvestatus og kildeinformasjon om alger.</p><b>Se blåskjellvarsel →</b></a>
-        <a class="planning-card" href="redskapsfunn.html"><span>04</span><h3>Redskapsfunn</h3><p>Se KSDK-funn, årsteller, årsfarger og siste funn i kartet.</p><b>Se redskapsfunn →</b></a>
+        <a class="planning-card" href="ryddeaksjoner.html"><span>04</span><h3>Ryddeaksjoner</h3><p>Se innsamlede tonn og registrer en ny klubbaksjon med sikker PIN.</p><b>Se ryddeaksjoner →</b></a>
+        <a class="planning-card" href="redskapsfunn.html"><span>05</span><h3>Redskapsfunn</h3><p>Se KSDK-funn, årsteller, årsfarger og siste funn i kartet.</p><b>Se redskapsfunn →</b></a>
       </div>
     </section>
 
@@ -137,6 +137,6 @@
   <footer class="wrap"><span>Kystblikk</span><span>Planlegging erstatter ikke lokal risikovurdering og dykkeledelse.</span></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="map-layers.js?v=20261201-8" defer></script>
-  <script src="dashboard.js?v=20261201-9" defer></script>
+  <script src="dashboard.js?v=20261201-10" defer></script>
 </body>
 </html>

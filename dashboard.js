@@ -1,11 +1,8 @@
 const DEFAULT_PLACE = { name: 'Kopervik', lat: 59.28354, lon: 5.30671 };
-const VISIBILITY_KEY = 'kystblikk-water-visibility-v1';
-const VISIBILITY_REPORTS_KEY = 'kystblikk-visibility-reports-v2';
 const PLACES_KEY = 'kystblikk-places-v1';
 const KARTVERKET_TIDE_API = 'https://vannstand.kartverket.no/tideapi.php';
 const $ = (selector) => document.querySelector(selector);
 const formatTime = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '2-digit' });
-const formatDateTime = new Intl.DateTimeFormat('nb-NO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const formatForecastDateTime = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 let selectedPlace = DEFAULT_PLACE;
 let selectedForecastTime = new Date();
@@ -476,8 +473,6 @@ async function loadConditions(place = selectedPlace, target = selectedForecastTi
   $('#conditions-mode').textContent = Math.abs(selectedForecastTime.getTime() - Date.now()) < 90 * 60000 ? 'AKKURAT NÅ' : 'PLANLAGT DYKK';
   $('#forecast-time-label').textContent = `Alle prognoser gjelder ${forecastLabel(selectedForecastTime)} ved ${place.name}`;
   $('#conditions-updated').textContent = 'Henter og kontrollerer datakilder …';
-  renderVisibility(place);
-  updateVisibilityLink(place);
   const results = await Promise.allSettled([
     fetchJson(weatherUrl(place, selectedForecastTime)), fetchJson(marineUrl(place, selectedForecastTime)), fetchText(tideUrl(place, 'all', selectedForecastTime)), fetchText(tideUrl(place, 'tab', selectedForecastTime))
   ]);
@@ -495,57 +490,6 @@ async function loadConditions(place = selectedPlace, target = selectedForecastTi
   const badge = $('#marine-status');
   badge.className = `data-status ${sourcesOk ? 'ok' : 'error'}`;
   badge.querySelector('span').textContent = sourcesOk === 3 ? 'Valgt prognose' : sourcesOk ? 'Delvis prognose' : 'Kilder utilgjengelige';
-}
-
-function readVisibilityReports() {
-  try {
-    const reports = JSON.parse(localStorage.getItem(VISIBILITY_REPORTS_KEY));
-    return Array.isArray(reports) ? reports : [];
-  } catch (_) { return []; }
-}
-function distanceKm(a, b) {
-  if (!a || !b || !validCoordinates(a.lat, a.lon) || !validCoordinates(b.lat, b.lon)) return Infinity;
-  const rad = (value) => Number(value) * Math.PI / 180;
-  const dLat = rad(Number(b.lat) - Number(a.lat));
-  const dLon = rad(Number(b.lon) - Number(a.lon));
-  const value = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
-}
-function renderVisibility(place = selectedPlace) {
-  const nearby = readVisibilityReports()
-    .filter((report) => finite(report.meters) && distanceKm(place, report) <= 2)
-    .sort((a, b) => new Date(b.observedAt || b.savedAt) - new Date(a.observedAt || a.savedAt))[0];
-  if (nearby) {
-    $('#visibility-value').textContent = `${number(nearby.meters)} m`;
-    $('#visibility-detail').textContent = `Lokal dykkerrapport · ${formatDateTime.format(new Date(nearby.observedAt || nearby.savedAt))} · innen 2 km`;
-    return;
-  }
-  try {
-    const saved = JSON.parse(localStorage.getItem(VISIBILITY_KEY));
-    if (!saved || !finite(saved.meters)) return;
-    $('#visibility-value').textContent = `${number(saved.meters)} m`;
-    $('#visibility-detail').textContent = `Registrert ${formatDateTime.format(new Date(saved.savedAt))}`;
-  } catch (_) { /* Ignore invalid local values. */ }
-}
-function bindVisibility() {
-  $('#record-visibility').addEventListener('click', () => {
-    const input = window.prompt('Hvor mange meter sikt i sjøen ble observert?', '5');
-    if (input === null) return;
-    const meters = Number(String(input).replace(',', '.'));
-    if (!Number.isFinite(meters) || meters <= 0 || meters > 100) { window.alert('Skriv inn et tall mellom 0 og 100 meter.'); return; }
-    const savedAt = new Date().toISOString();
-    localStorage.setItem(VISIBILITY_KEY, JSON.stringify({ meters, savedAt }));
-    const reports = readVisibilityReports();
-    reports.push({ meters, observedAt: savedAt, savedAt, name: selectedPlace.name, lat: Number(selectedPlace.lat), lon: Number(selectedPlace.lon) });
-    localStorage.setItem(VISIBILITY_REPORTS_KEY, JSON.stringify(reports.slice(-100)));
-    renderVisibility(selectedPlace);
-  });
-}
-function updateVisibilityLink(place = selectedPlace) {
-  const link = $('#visibility-link');
-  if (!link || !validCoordinates(place.lat, place.lon)) return;
-  const params = new URLSearchParams({ lat: place.lat, lon: place.lon, name: place.name || 'Valgt dykkested' });
-  link.href = `sikt.html?${params}`;
 }
 
 function locationFromPoint(lat, lon, name = '') {
@@ -703,9 +647,9 @@ function bindForecastTime() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  renderVisibility(); bindVisibility(); bindLocationPicker(); bindLocation(); bindForecastTime(); loadConditions(selectedPlace, selectedForecastTime);
+  bindLocationPicker(); bindLocation(); bindForecastTime(); loadConditions(selectedPlace, selectedForecastTime);
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeText, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint, distanceKm };
+  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeText, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint };
 }

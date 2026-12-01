@@ -45,15 +45,15 @@ def test_status_logic_marks_missing_and_old_samples_clearly():
     assert statuses[2]["label"] == "Kan spises"
 
 
-def test_page_separates_local_visibility_from_satellite_chlorophyll():
+def test_page_explains_satellite_chlorophyll_without_a_local_visibility_feature():
     shellfish = read("skjellsanking.html")
     start = read("index.html")
     assert "Klorofyll er ikke sikt i meter" in shellfish
     assert "indirekte indikator" in shellfish
-    assert "Lokal sikt" in shellfish
+    assert "Lokal sikt" not in shellfish
     assert "Satellittklorofyll" in shellfish
     assert "Kystblikk viser derfor ikke et automatisk klorofyllkart" in shellfish
-    assert "ikke beregnet fra satellitt" in start
+    assert "visibility-card" not in start
     assert "algestatus.hi.no" in shellfish
 
 

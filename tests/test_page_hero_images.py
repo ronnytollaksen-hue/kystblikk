@@ -7,9 +7,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 PAGE_HEROES = {
     "index.html": "page-hero--dykk",
-    "sikt.html": "page-hero--sikt",
     "sjokart.html": "page-hero--sjokart",
     "skjellsanking.html": "page-hero--skjellsanking",
+    "ryddeaksjoner.html": "page-hero--cleanup",
     "redskapsfunn.html": "page-hero--redskapsfunn",
     "mine-steder.html": "page-hero--mine-steder",
     "oppdater.html": "page-hero--update",
@@ -22,6 +22,7 @@ HERO_IMAGES = {
     "kystblikk-hero-skjellsanking.jpg",
     "kystblikk-hero-redskapsfunn.jpg",
     "kystblikk-hero-mine-steder.jpg",
+    "kystblikk-hero-ryddeaksjoner.jpg",
 }
 
 
@@ -30,7 +31,7 @@ def test_every_page_uses_the_shared_responsive_hero():
         html = (ROOT / filename).read_text(encoding="utf-8")
         assert "page-hero" in html
         assert page_class in html
-        assert "styles.css?v=20261201-15" in html
+        assert "styles.css?v=20261201-17" in html
 
 
 def test_all_hero_images_are_packaged_and_nonempty():
@@ -55,7 +56,7 @@ def test_desktop_heroes_keep_the_same_centered_width_as_main_content():
     assert "width: 100%" not in hero_rule.group("body")
     assert ".wrap { width: min(1160px, calc(100% - 32px)); margin-inline: auto; }" in css
 
-    for filename in ("index.html", "sikt.html", "sjokart.html", "skjellsanking.html", "redskapsfunn.html", "mine-steder.html"):
+    for filename in ("index.html", "sjokart.html", "skjellsanking.html", "ryddeaksjoner.html", "redskapsfunn.html", "mine-steder.html"):
         html = (ROOT / filename).read_text(encoding="utf-8")
         hero_tag = re.search(r"<section[^>]*page-hero[^>]*>", html)
         assert hero_tag and "wrap" in hero_tag.group(0)

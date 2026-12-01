@@ -40,9 +40,10 @@ Se `SEMIAUTOMATISK-OPPDATERING.md` for full veiledning.
 
 ## Denne oppdateringen
 
-- Ny side `sikt.html` for **Sikt i sjøen**.
-- Copernicus Marine-lag aktiveres bare etter faktisk nettlesertest av tilgang og pikseldekning ved valgt sted.
-- Havforskningsinstituttets Algestatus vises separat fra lokale dykkerrapporter.
+- Siktsiden og siktflisen på dykkeoversikten er fjernet.
+- Tilhørende navigasjon, JavaScript, stiler, datakildefil og tester er ryddet bort.
+- Ny side **Ryddeaksjoner** med offentlig sum av tonn og et enkelt skjema for PIN, dato, sted og tonn.
+- PIN-kontroll, forsøkssperre og lagring ligger på serveren. Funksjonen er avslått til den ekte Supabase-testen i `RYDDEAKSJONER-OPPSETT.md` er bestått.
 - Værkortet viser tekstlig værbeskrivelse.
 - Tidevannskortet viser klokkeslett for neste høyvann eller lavvann.
 - Last opp hele innholdet i denne mappen til roten av GitHub-prosjektet og behold `.github`-mappen.

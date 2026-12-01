@@ -1,3 +1,22 @@
+# Kystblikk – Ryddeaksjoner med sikker PIN
+
+- Ny mobilvennlig side **Ryddeaksjoner** med offentlig sum av innsamlede tonn for inneværende år og alle år.
+- Registreringsskjemaet er forenklet til firesifret klubb-PIN, dato, sted og tonn per aksjon.
+- PIN kontrolleres bare i en Supabase Edge Function og lagres ikke i JavaScript, GitHub eller nettleserlagring.
+- Fem feil forsøk gir 15 minutters serverside-sperre. Rå aksjoner er ikke offentlig lesbare.
+- Nytt mørkt marineblått og turkist banner med grønn container og sjødekk, med tekstplass til venstre.
+- Integrasjonen leveres avslått til prosjektadresse, serverhemmeligheter, RLS, Origin-kontroll og forsøkssperre er testet i det faktiske Supabase-prosjektet.
+- Alle eksisterende Kystblikk-funksjoner og KSDK-data er beholdt.
+
+
+# Kystblikk – siktside og siktflis fjernet
+
+- Menypunktet og siden **Sikt i sjøen** er fjernet.
+- Siktflisen og registrering av lokal sikt er fjernet fra dykkeoversikten.
+- Tilhørende JavaScript, stiler, datakildefil og tester er ryddet bort.
+- Vær, vind, bølger, havstrøm, sjøtemperatur, tidevann, kart og KSDK-data er beholdt.
+
+
 # Kystblikk – like store kart og høyoppløselig flyfoto
 
 - Redskapsfunn har nå samme store kartstørrelse og samme lagvalg som Sjøkart på PC og telefon.

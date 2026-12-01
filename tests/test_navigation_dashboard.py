@@ -8,12 +8,12 @@ def read(name: str) -> str:
 
 
 def test_main_navigation_has_the_six_approved_destinations():
-    for page_name in ["index.html", "sikt.html", "sjokart.html", "skjellsanking.html", "redskapsfunn.html", "mine-steder.html"]:
+    for page_name in ["index.html", "sjokart.html", "skjellsanking.html", "ryddeaksjoner.html", "redskapsfunn.html", "mine-steder.html"]:
         page = read(page_name)
         assert 'href="index.html"' in page
-        assert 'href="sikt.html"' in page
         assert 'href="sjokart.html"' in page
         assert 'href="skjellsanking.html"' in page
+        assert 'href="ryddeaksjoner.html"' in page
         assert 'href="redskapsfunn.html"' in page
         assert 'href="mine-steder.html"' in page
         assert 'aria-label="Hovedmeny"' in page
@@ -24,13 +24,24 @@ def test_start_page_is_a_general_diving_overview():
     script = read("dashboard.js")
     assert "Planlegg et" in page
     assert "FRIDYKKING · SPORTSDYKKING" in page
-    for label in ["Vær", "Vind", "Bølger", "Tidevann", "Havstrøm", "Sjøtemperatur", "Sikt i sjøen"]:
+    for label in ["Vær", "Vind", "Bølger", "Tidevann", "Havstrøm", "Sjøtemperatur"]:
         assert label in page
+    assert "visibility-card" not in page
+    assert "sikt.html" not in page
     assert "redskapsfunn.html" in page
     assert "fetchJson(weatherUrl(place, selectedForecastTime))" in script
     assert "fetchJson(marineUrl(place, selectedForecastTime))" in script
     assert "Ingen værprognose for valgt tidspunkt" in script
     assert "Ingen sjøprognose for valgt tidspunkt" in script
+
+
+def test_removed_visibility_feature_is_not_packaged_or_linked():
+    assert not (ROOT / "sikt.html").exists()
+    assert not (ROOT / "sikt.js").exists()
+    assert not (ROOT / "data" / "sikt-sources.json").exists()
+    assert "VISIBILITY_" not in read("dashboard.js")
+    for page_name in ["index.html", "sjokart.html", "skjellsanking.html", "ryddeaksjoner.html", "redskapsfunn.html", "mine-steder.html", "oppdater.html"]:
+        assert 'href="sikt.html"' not in read(page_name)
 
 
 def test_gear_features_are_kept_on_the_dedicated_page():

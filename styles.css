@@ -197,12 +197,11 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .condition-card.source-error { border-color: rgba(255,111,139,.38); }
 .condition-card.source-error strong { color: #ffc0cd; font-size: 1.08rem; letter-spacing: 0; }
 .condition-icon { position: absolute; top: 16px; right: 17px; color: var(--mint); font-size: 1.25rem; font-weight: 900; }
-.visibility-card { grid-column: span 2; }
 .mini-button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; margin-top: 13px; padding: 7px 10px; border: 1px solid #2b5668; border-radius: 999px; color: var(--ink); background: rgba(5,35,51,.75); text-decoration: none; font-size: .76rem; font-weight: 800; cursor: pointer; }
 .mini-button:hover, .mini-button:focus-visible { border-color: var(--mint); color: var(--mint); }
 .source-note { max-width: 850px; margin: 18px 0 0; color: var(--muted); font-size: .86rem; }
 .planning-links { padding-block: 18px 70px; }
-.planning-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.planning-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
 .planning-card { min-height: 225px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: linear-gradient(145deg, #082b3d, #031b28); text-decoration: none; transition: transform .18s ease, border-color .18s ease; }
 .planning-card:hover, .planning-card:focus-visible { border-color: var(--mint); transform: translateY(-2px); }
 .planning-card > span { color: var(--mint); font-size: .75rem; font-weight: 850; letter-spacing: .12em; }
@@ -321,7 +320,6 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .conditions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .condition-card { min-height: 148px; padding: 15px; }
   .condition-card strong { font-size: 1.55rem; }
-  .visibility-card { grid-column: 1 / -1; }
   .planning-links { padding-bottom: 46px; }
   .planning-grid, .source-status-list { grid-template-columns: 1fr; }
   .planning-card { min-height: 0; }
@@ -682,68 +680,53 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .weather-card .weather-description { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 18px; display: block; color: var(--ink); font-size: 1.08rem; line-height: 1.15; }
 .tide-card .tide-next-extreme { margin-top: 4px; color: var(--ink); font-size: .78rem; font-weight: 750; }
 .tide-card .tide-normal-note { margin-top: 4px; }
-.visibility-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
-.visibility-actions .mini-button { margin-top: 0; }
-
-/* Sikt i sjøen: satellite indicators and local reports remain visibly separate */
-.page-hero--sikt { background-image: linear-gradient(90deg, rgba(0,19,31,.94), rgba(0,19,31,.44)), url('kystblikk-hero-underwater.jpg'); background-position: center 58%; }
-.visibility-explainer { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-block: 22px 10px; }
-.visibility-explainer article { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, var(--panel), #031b28); }
-.visibility-explainer h2 { margin: 5px 0 8px; font-size: 1.35rem; }
-.visibility-explainer p:last-child { margin: 0; color: var(--muted); }
-.visibility-map-section, .local-visibility-section, .algae-monitoring { padding-block: 28px 54px; }
-.visibility-source-note { margin: -6px 0 14px; }
-.visibility-layer-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
-.visibility-layer-button { display: grid; gap: 4px; min-height: 74px; padding: 13px 15px; border: 1px solid #2b5668; border-radius: 13px; color: var(--ink); background: #062838; text-align: left; cursor: pointer; }
-.visibility-layer-button small { color: var(--muted); }
-.visibility-layer-button:not(:disabled):hover, .visibility-layer-button:not(:disabled):focus-visible, .visibility-layer-button.active { border-color: var(--mint); background: rgba(57,199,187,.12); }
-.visibility-layer-button:disabled { cursor: not-allowed; opacity: .48; }
-.visibility-map-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, .85fr); gap: 12px; align-items: stretch; }
-.visibility-map-card { min-height: 565px; }
-#visibility-map { width: 100%; height: 520px; background: #a9d5e5; }
-.visibility-source-cards { display: grid; gap: 9px; }
-.visibility-source-card { display: grid; grid-template-columns: 12px 1fr; gap: 10px; padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, var(--panel), #031b28); }
-.visibility-source-card h3, .visibility-source-card p { margin: 0; }
-.visibility-source-card h3 { font-size: 1rem; }
-.visibility-source-card p { margin-top: 6px; color: var(--muted); font-size: .83rem; }
-.visibility-source-card small { display: block; margin-top: 5px; color: #9fc1ce; font-size: .72rem; }
-.visibility-legend { min-height: 112px; padding: 15px; border: 1px solid rgba(57,199,187,.3); border-radius: 14px; background: rgba(57,199,187,.06); overflow: hidden; }
-.visibility-legend img { display: block; max-width: 100%; max-height: 70px; margin: 9px 0; object-fit: contain; object-position: left center; }
-.visibility-legend p { margin: 5px 0 0; color: var(--muted); font-size: .78rem; }
-.local-visibility-grid { display: grid; grid-template-columns: minmax(280px, .75fr) minmax(0, 1.25fr); gap: 12px; }
-.visibility-report-form { display: grid; gap: 11px; padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, var(--panel), #031b28); }
-.visibility-report-form h3, .visibility-report-form p { margin: 0; }
-.visibility-report-form p, .visibility-report-form small { color: var(--muted); }
-.visibility-report-form label { display: grid; gap: 6px; font-weight: 800; }
-.visibility-report-form label span { color: var(--muted); font-size: .76rem; font-weight: 600; }
-.visibility-report-form input, .visibility-report-form textarea { width: 100%; padding: 10px; border: 1px solid #2b5668; border-radius: 10px; color: var(--ink); color-scheme: dark; background: #001923; font: inherit; }
-.visibility-report-form textarea { resize: vertical; }
-.visibility-report-form input:focus, .visibility-report-form textarea:focus { border-color: var(--mint); outline: 2px solid rgba(57,199,187,.2); }
-.visibility-report-list { display: grid; gap: 9px; align-content: start; }
-.visibility-report-list > p { margin: 0; padding: 22px; border: 1px solid var(--line); border-radius: 16px; color: var(--muted); }
-.visibility-report-list article { padding: 17px 18px; border: 1px solid var(--line); border-radius: 15px; background: #031b28; }
-.visibility-report-list article span { color: var(--mint); font-size: .68rem; font-weight: 850; letter-spacing: .1em; }
-.visibility-report-list article h3 { margin: 4px 0 9px; }
-.visibility-report-list article p, .visibility-report-list article small { margin: 0; color: var(--muted); }
-.algae-monitoring-card { display: grid; gap: 18px; padding: 26px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(145deg, var(--panel), #031b28); }
-.algae-monitoring-card h2 { margin: 5px 0 9px; }
-.algae-monitoring-card p { color: var(--muted); }
-.algae-source-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.algae-monitoring-card .source-note { margin: 0; }
-
-@media (max-width: 980px) {
-  .visibility-map-grid { grid-template-columns: 1fr; }
-  .visibility-source-cards { grid-template-columns: repeat(3, 1fr); }
-  .visibility-legend { grid-column: 1 / -1; }
-}
 @media (max-width: 600px) {
   .weather-card { min-height: 162px; }
   .weather-card .weather-description { left: 15px; right: 15px; bottom: 13px; font-size: .95rem; }
   .tide-card { min-height: 162px; }
   .tide-card .tide-next-extreme { font-size: .7rem; }
-  .visibility-explainer, .visibility-layer-panel, .visibility-source-cards, .local-visibility-grid { grid-template-columns: 1fr; }
-  .visibility-explainer article, .visibility-report-form, .algae-monitoring-card { padding: 17px; }
-  .visibility-map-card { min-height: 455px; }
-  #visibility-map { height: 410px; }
-  .visibility-legend { grid-column: auto; }
+}
+
+
+/* Ryddeaksjoner: public totals and server-protected PIN registration */
+.page-hero--cleanup {
+  background-image: linear-gradient(90deg, rgba(0,19,31,.96) 0%, rgba(0,19,31,.82) 42%, rgba(0,19,31,.18) 100%), url('kystblikk-hero-ryddeaksjoner.jpg');
+  background-position: center 53%;
+}
+.cleanup-status { padding-block: 22px 10px; }
+.cleanup-status-card { display: grid; grid-template-columns: 12px 1fr; gap: 11px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(145deg, var(--panel), #031b28); }
+.cleanup-status-card strong, .cleanup-status-card p { margin: 0; }
+.cleanup-status-card p { margin-top: 5px; color: var(--muted); }
+.cleanup-status-card.error { border-color: rgba(255,111,139,.45); }
+.cleanup-status-card.ok { border-color: rgba(57,199,187,.45); }
+.cleanup-summary { padding-block: 20px 24px; }
+.cleanup-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cleanup-summary-grid article { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, #082b3d, #031b28); }
+.cleanup-summary-grid span, .cleanup-summary-grid small { display: block; color: var(--muted); }
+.cleanup-summary-grid span { font-size: .78rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.cleanup-summary-grid strong { display: inline-block; margin: 12px 5px 0 0; color: var(--mint); font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1; }
+.cleanup-layout { width: min(760px, calc(100% - 32px)); padding-block: 18px 66px; }
+.cleanup-form { display: grid; gap: 18px; padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(145deg, var(--panel), #031b28); }
+.cleanup-form h2, .cleanup-form p { margin: 0; }
+.cleanup-form > div > p:not(.eyebrow) { margin-top: 7px; color: var(--muted); }
+.cleanup-form fieldset { display: grid; gap: 15px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.cleanup-form fieldset:disabled { opacity: .55; }
+.cleanup-form label { display: grid; gap: 7px; color: var(--ink); font-size: .86rem; font-weight: 800; }
+.cleanup-form label span { color: var(--muted); font-size: .75rem; font-weight: 650; }
+.cleanup-form input { width: 100%; min-height: 46px; padding: 11px 12px; border: 1px solid #2b5668; border-radius: 11px; color: var(--ink); color-scheme: dark; background: #001923; font: inherit; }
+.cleanup-form input:focus { border-color: var(--mint); outline: 2px solid rgba(57,199,187,.22); }
+.cleanup-form input[type='password'] { max-width: 180px; font-size: 1.25rem; font-weight: 850; letter-spacing: .32em; }
+.cleanup-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-message.error { color: #ffc0cd; }
+.form-message.success { color: var(--mint); }
+.cleanup-security-note { margin-bottom: 48px; }
+.cleanup-security-note p { max-width: 850px; color: var(--muted); }
+@media (max-width: 600px) {
+  .page-hero--cleanup { background-position: 62% center; }
+  .cleanup-summary-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cleanup-summary-grid article { padding: 16px; }
+  .cleanup-summary-grid strong { font-size: 2rem; }
+  .cleanup-layout { width: min(100% - 20px, 760px); padding-block: 10px 46px; }
+  .cleanup-form { padding: 18px; border-radius: 18px; }
+  .cleanup-field-grid { grid-template-columns: 1fr; }
 }

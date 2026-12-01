@@ -5,6 +5,7 @@ Kystblikk er nå organisert som et generelt planleggingsverktøy for fridykking 
 - `index.html` – **Dykk**, startside med validerte vær- og sjøforhold.
 - `sjokart.html` – **Sjøkart** med sjømerker, posisjon og lagrede steder.
 - `skjellsanking.html` – **Skjellsanking** med Mattilsynets målesteder, tydelig prøvestatus og kontrollert kildeinformasjon.
+- `ryddeaksjoner.html` – **Ryddeaksjoner** med offentlig tonnstatistikk og enkelt PIN-beskyttet skjema for dato, sted og tonn.
 - `redskapsfunn.html` – **Redskapsfunn** med samme detaljerte dybdekart som Sjøkart og alle eksisterende KSDK-funksjoner og data.
 - `mine-steder.html` – **Mine steder**, lagret lokalt på brukerens enhet.
 - `oppdater.html` – semiautomatisk oppdatering av KSDK-data.
@@ -22,6 +23,8 @@ Kjørbar nettside for Karmøy Sportsdykkerklubbs funn av tapte redskap.
 ## Denne versjonen
 
 - viser **bare inneværende års antall** på hovedsiden
+- har fjernet den tidligere siktsiden og siktflisen fra dykkeoversikten
+- har ny Ryddeaksjoner-side med serverkontrollert PIN og sentral lagring, levert avslått til en ekte Supabase-test er bestått
 - viser ett kartpunkt per unik redskaps-ID
 - viser funndato, redskapstype, dybde og bunnforhold i kartet
 - viser kartdata fra alle tilgjengelige år og fargekoder punktene etter funnår
@@ -89,24 +92,20 @@ Se `KARTTJENESTE-OG-BRUKSRETTIGHETER.md` for tilgjengelighet og vilkår for flyf
 - Alle stedene er tydelig merket **Ikke målt** når en gyldig prøve og prøvedato mangler.
 - JavaScript-logikken viser **Utløpt** dersom en senere oppdatering inneholder en prøvedato som ikke lenger er gyldig.
 - Test fra byggemiljøet fikk HTTP 403 ved direkte maskinell henting. Automatisk oppdatering er derfor ikke aktivert før en stabil, dokumentert datatilgang er verifisert.
-- Havforskningsinstituttets satellittbaserte klorofyllinformasjon er forklart som en indirekte indikator. Den omregnes ikke til sikt i meter og blandes ikke med lokal dykkerrapportert sikt.
+- Havforskningsinstituttets satellittbaserte klorofyllinformasjon er forklart som en indirekte indikator. Den omregnes ikke til sikt i meter.
 - Et automatisk klorofyllkart er ikke aktivert fordi et stabilt, testet kartlag eller API ikke ble bekreftet. Brukeren får i stedet lenke til originalkilden.
-
-
-## Sikt i sjøen
-
-- `sikt.html` holder satellittbaserte indikatorer og lokale dykkerrapporter tydelig adskilt.
-- Copernicus Marine-produktet `OCEANCOLOUR_ATL_BGC_L3_NRT_009_111` brukes for Secchi-dybde (`ZSD`), klorofyll-a (`CHL`) og suspendert materiale (`SPM`) der variabelen og en lesbar piksel finnes.
-- Kystblikk bruker den offentlige WMTS-tjenesten. For hvert valgt punkt hentes og dekodes en kartflis, og et lag aktiveres først når det finnes ikke-transparente datapiksler i nærheten.
-- Produktets katalogdekning er 20–66°N og 46°V–13°Ø, så Karmøy ligger innenfor. Daglige 1 km-lag prøves først; et globalt 4 km gap-fylt produkt er reserve.
-- Secchi-dybde vises bare som beregnet vertikal gjennomsiktighet. Den presenteres aldri som nøyaktig horisontal dykkersikt.
-- Lokale dykkerrapporter lagres på enheten med posisjon og tidspunkt. Den tidligere lagringsnøkkelen beholdes for bakoverkompatibilitet.
-- Havforskningsinstituttets Algestatus er integrert som en separat originalkilde. Ingen automatisk lokal algekonklusjon vises fordi en stabil maskinlesbar Karmøy-strøm ikke ble bekreftet.
-- Teknisk kontroll og aktiveringsregel er dokumentert i `data/sikt-sources.json`.
-
-Kildekreditering: E.U. Copernicus Marine Service Information; DOI 10.48670/moi-00284 og, ved bruk av global reserve, DOI 10.48670/moi-00279.
 
 ## Kompakte vær- og tidevannskort
 
 - Værkortet viser nå en egen tekstlig beskrivelse fra WMO-værkoden, blant annet **Overskyet**, **Regn** og **Kraftig regn**, i tillegg til temperatur, symbol og nedbørsmengde.
 - Tidevannskortet beholder vannstand, retning og avvik fra astronomisk tide, og viser i tillegg klokkeslettet for neste høyvann eller lavvann.
+
+## Ryddeaksjoner
+
+- Registreringsskjemaet inneholder bare klubb-PIN, dato, sted og samlet vekt i tonn.
+- Årets og alle års tonn kan leses offentlig gjennom `cleanup_public_summary()`; rå aksjoner er ikke offentlige.
+- PIN kontrolleres i Supabase Edge Function og finnes ikke i JavaScript, GitHub eller nettleserlagring.
+- Fem feil PIN-forsøk gir 15 minutters serverside-sperre. Klientadressen lagres bare som en hash med hemmelig pepper.
+- Banneret bruker `kystblikk-hero-ryddeaksjoner.jpg`, med dekkene til høyre og tekstplass til venstre.
+- Oppsett og obligatorisk slutt-test er dokumentert i `RYDDEAKSJONER-OPPSETT.md`.
+- `cleanup-config.js` har `enabled: false`. Registrering må ikke aktiveres før database, Edge Function, hemmelig PIN, Origin-kontroll og forsøkssperre er testet i det faktiske prosjektet.
