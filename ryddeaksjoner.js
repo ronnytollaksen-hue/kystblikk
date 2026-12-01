@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+
   const number = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
   const dateFormat = new Intl.DateTimeFormat('nb-NO', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const mapState = {
@@ -13,6 +14,7 @@
     actions: []
   };
 
+
   function parseDecimal(value) {
     if (typeof value === 'number') return value;
     const text = String(value ?? '').trim();
@@ -20,17 +22,20 @@
     return Number(text.replace(',', '.'));
   }
 
+
   function validDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return false;
     const date = new Date(`${value}T12:00:00Z`);
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
   }
 
+
   function validCoordinates(latitude, longitude) {
     const lat = parseDecimal(latitude);
     const lon = parseDecimal(longitude);
     return Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
   }
+
 
   function validateAction(input) {
     const action = {
@@ -50,6 +55,7 @@
     return { valid: errors.length === 0, errors, pin, value: action };
   }
 
+
   function normalizeSummary(rows, year = new Date().getFullYear()) {
     if (rows && !Array.isArray(rows) && typeof rows === 'object') {
       return {
@@ -68,6 +74,7 @@
     };
   }
 
+
   function normalizeActions(rows) {
     return (Array.isArray(rows) ? rows : []).map((row) => ({
       id: String(row.id || ''),
@@ -81,6 +88,7 @@
       && validCoordinates(row.latitude, row.longitude));
   }
 
+
   function configurationValid(config) {
     return Boolean(
       config?.enabled === true
@@ -89,15 +97,18 @@
     );
   }
 
+
   function endpoint(config) {
     return `${config.supabaseUrl}/functions/v1/${config.functionName}`;
   }
+
 
   async function readJson(response) {
     const text = await response.text();
     if (!text) return {};
     try { return JSON.parse(text); } catch (_) { return { message: text }; }
   }
+
 
   async function fetchState(config, fetcher = fetch) {
     const response = await fetcher(endpoint(config), {
@@ -111,13 +122,16 @@
     };
   }
 
+
   async function fetchSummary(config, fetcher = fetch) {
     return (await fetchState(config, fetcher)).summary;
   }
 
+
   async function fetchActions(config, fetcher = fetch) {
     return (await fetchState(config, fetcher)).actions;
   }
+
 
   async function registerAction(config, payload, fetcher = fetch) {
     const body = {
@@ -141,35 +155,47 @@
     return data;
   }
 
+
   function escapeHtml(value) {
     return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
       .replaceAll('"', '&quot;').replaceAll("'", '&#039;');
   }
+
 
   function setText(selector, value) {
     const element = document.querySelector(selector);
     if (element) element.textContent = value;
   }
 
+
   function setStatus(kind, message) {
     const banner = document.querySelector('#cleanup-system-status');
     const header = document.querySelector('#cleanup-header-status');
+    const isError = kind === 'error';
     if (banner) {
-      banner.className = `cleanup-status-card ${kind}`;
-      banner.querySelector('strong').textContent = kind === 'ok' ? 'Sikker registrering er aktiv' : kind === 'error' ? 'Registrering er ikke aktiv' : 'Kontrollerer sikker lagring';
-      banner.querySelector('p').textContent = message;
+      banner.hidden = !isError;
+      if (isError) {
+        banner.className = 'cleanup-status-card error';
+        banner.querySelector('strong').textContent = 'Registrering er ikke aktiv';
+        banner.querySelector('p').textContent = message;
+      }
     }
     if (header) {
-      header.className = `data-status ${kind === 'ok' ? 'ok' : kind === 'error' ? 'error' : ''}`;
-      header.querySelector('span').textContent = kind === 'ok' ? 'Sikker lagring' : kind === 'error' ? 'Ikke aktivert' : 'Kontrollerer lagring';
+      header.hidden = !isError;
+      if (isError) {
+        header.className = 'data-status error';
+        header.querySelector('span').textContent = 'Ikke aktivert';
+      }
     }
   }
+
 
   function renderSummary(summary) {
     setText('#summary-year-label', `${summary.year}`);
     setText('#summary-year-tonnes', number.format(summary.yearWeightTonnes));
     setText('#summary-all-tonnes', number.format(summary.allWeightTonnes));
   }
+
 
   function actionPopup(action) {
     return `<div class="popup"><h3>${escapeHtml(action.place_name)}</h3><dl>
@@ -178,11 +204,13 @@
     </dl></div>`;
   }
 
+
   function setLayerVisible(layer, visible) {
     if (!mapState.map || !layer) return;
     if (visible && !mapState.map.hasLayer(layer)) layer.addTo(mapState.map);
     if (!visible && mapState.map.hasLayer(layer)) mapState.map.removeLayer(layer);
   }
+
 
   function renderActions(actions, options = {}) {
     mapState.actions = normalizeActions(actions);
@@ -205,6 +233,7 @@
       window.setTimeout(() => match?.openPopup(), 750);
     }
   }
+
 
   function updateSelectedLocation(lat, lon, options = {}) {
     if (!validCoordinates(lat, lon)) return;
@@ -230,6 +259,7 @@
     mapState.selectedMarker.bindPopup('Valgt posisjon for ny ryddeaksjon');
     if (options.openPopup) mapState.selectedMarker.openPopup();
   }
+
 
   function bindLayerControls(baseLayers) {
     const panel = document.querySelector('#cleanup-map-layer-panel');
@@ -258,6 +288,7 @@
     });
   }
 
+
   function initMap() {
     const target = document.querySelector('#cleanup-map');
     if (!window.L || !window.KystblikkMapLayers) {
@@ -281,6 +312,7 @@
     if ('ResizeObserver' in window) new ResizeObserver(() => mapState.map.invalidateSize({ pan: false })).observe(target);
   }
 
+
   function locate() {
     if (!navigator.geolocation || !mapState.map) {
       setText('#cleanup-location-hint', 'Posisjon er ikke tilgjengelig. Trykk i kartet i stedet.');
@@ -302,9 +334,11 @@
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
   }
 
+
   function formData(form) {
     return Object.fromEntries(new FormData(form).entries());
   }
+
 
   function clearSelectedLocation() {
     const lat = document.querySelector('#cleanup-latitude');
@@ -319,6 +353,7 @@
     }
   }
 
+
   async function init() {
     const form = document.querySelector('#cleanup-form');
     const fieldset = document.querySelector('#cleanup-fieldset');
@@ -332,11 +367,13 @@
       window.setTimeout(() => mapState.map?.invalidateSize({ pan: false }), 350);
     });
 
+
     if (!configurationValid(config)) {
       fieldset.disabled = true;
       setStatus('error', 'Kartet er klart, men serverfunksjonen og sentral lagring er ikke slutt-testet. Registrering og lagrede aksjoner er derfor ikke aktivert.');
       return;
     }
+
 
     setStatus('testing', 'Tester offentlig kartdata, statistikk og sikker servertilkobling …');
     try {
@@ -352,6 +389,7 @@
       setText('#cleanup-map-status', 'Lagrede ryddeaksjoner kunne ikke lastes. Kartlagene kan fortsatt brukes.');
       return;
     }
+
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -391,6 +429,7 @@
       }
     });
   }
+
 
   if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', init);
   if (typeof module !== 'undefined' && module.exports) {

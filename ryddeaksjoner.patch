@@ -1,0 +1,29 @@
+--- a/ryddeaksjoner.js
++++ b/ryddeaksjoner.js
+@@ -171,14 +171,21 @@
+   function setStatus(kind, message) {
+     const banner = document.querySelector('#cleanup-system-status');
+     const header = document.querySelector('#cleanup-header-status');
++    const isError = kind === 'error';
+     if (banner) {
+-      banner.className = `cleanup-status-card ${kind}`;
+-      banner.querySelector('strong').textContent = kind === 'ok' ? 'Sikker registrering er aktiv' : kind === 'error' ? 'Registrering er ikke aktiv' : 'Kontrollerer sikker lagring';
+-      banner.querySelector('p').textContent = message;
++      banner.hidden = !isError;
++      if (isError) {
++        banner.className = 'cleanup-status-card error';
++        banner.querySelector('strong').textContent = 'Registrering er ikke aktiv';
++        banner.querySelector('p').textContent = message;
++      }
+     }
+     if (header) {
+-      header.className = `data-status ${kind === 'ok' ? 'ok' : kind === 'error' ? 'error' : ''}`;
+-      header.querySelector('span').textContent = kind === 'ok' ? 'Sikker lagring' : kind === 'error' ? 'Ikke aktivert' : 'Kontrollerer lagring';
++      header.hidden = !isError;
++      if (isError) {
++        header.className = 'data-status error';
++        header.querySelector('span').textContent = 'Ikke aktivert';
++      }
+     }
+   }
+ 
