@@ -44,7 +44,11 @@ Se `SEMIAUTOMATISK-OPPDATERING.md` for full veiledning.
 - Tilhørende navigasjon, JavaScript, stiler, datakildefil og tester er ryddet bort.
 - Ny side **Ryddeaksjoner** med offentlig sum av tonn, kart over lagrede aksjoner og et enkelt skjema for PIN, dato, sted, tonn og GPS-punkt.
 - GPS-punktet velges ved å trykke i kartet, flytte markøren eller bruke enhetens posisjon. Kartlag og zoom er de samme som på Redskapsfunn.
-- PIN-kontroll, forsøkssperre og lagring ligger på serveren. Funksjonen er avslått til den ekte Supabase-testen i `RYDDEAKSJONER-OPPSETT.md` er bestått.
+- PIN-kontroll, forsøkssperre, offentlig kartdata og lagring ligger på serveren. Klienten er koblet til den testede funksjonen `registrer-ryddeaksjon` i Kystblikk-prosjektet.
 - Værkortet viser tekstlig værbeskrivelse.
 - Tidevannskortet viser klokkeslett for neste høyvann eller lavvann.
 - Last opp hele innholdet i denne mappen til roten av GitHub-prosjektet og behold `.github`-mappen.
+
+## Menyrekkefølge
+
+**Dykk – Sjøkart – Redskapsfunn – Ryddeaksjoner – Skjellsanking – Mine steder**.

@@ -51,6 +51,13 @@
   }
 
   function normalizeSummary(rows, year = new Date().getFullYear()) {
+    if (rows && !Array.isArray(rows) && typeof rows === 'object') {
+      return {
+        year: Number(rows.year || year),
+        yearWeightTonnes: Number(rows.yearWeightTonnes || 0),
+        allWeightTonnes: Number(rows.allWeightTonnes || 0)
+      };
+    }
     const list = Array.isArray(rows) ? rows : [];
     const current = list.find((row) => row.scope === 'current_year') || {};
     const all = list.find((row) => row.scope === 'all_years') || {};
@@ -64,9 +71,9 @@
   function normalizeActions(rows) {
     return (Array.isArray(rows) ? rows : []).map((row) => ({
       id: String(row.id || ''),
-      action_date: String(row.action_date || ''),
-      place_name: String(row.place_name || '').trim(),
-      weight_tonnes: Number(row.weight_tonnes),
+      action_date: String(row.action_date || row.dato || ''),
+      place_name: String(row.place_name || row.sted || '').trim(),
+      weight_tonnes: Number(row.weight_tonnes ?? row.tonn),
       latitude: Number(row.latitude),
       longitude: Number(row.longitude)
     })).filter((row) => row.id && validDate(row.action_date) && row.place_name
@@ -78,17 +85,12 @@
     return Boolean(
       config?.enabled === true
       && /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(String(config.supabaseUrl || ''))
-      && String(config.supabaseAnonKey || '').trim()
       && /^[a-z0-9-]+$/i.test(String(config.functionName || ''))
     );
   }
 
-  function headers(config) {
-    return {
-      apikey: config.supabaseAnonKey,
-      Authorization: `Bearer ${config.supabaseAnonKey}`,
-      'Content-Type': 'application/json'
-    };
+  function endpoint(config) {
+    return `${config.supabaseUrl}/functions/v1/${config.functionName}`;
   }
 
   async function readJson(response) {
@@ -97,26 +99,37 @@
     try { return JSON.parse(text); } catch (_) { return { message: text }; }
   }
 
-  async function callPublicRpc(config, functionName, fetcher = fetch) {
-    const response = await fetcher(`${config.supabaseUrl}/rest/v1/rpc/${functionName}`, {
-      method: 'POST', headers: headers(config), body: '{}', cache: 'no-store', credentials: 'omit'
+  async function fetchState(config, fetcher = fetch) {
+    const response = await fetcher(endpoint(config), {
+      method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'omit'
     });
     const data = await readJson(response);
     if (!response.ok) throw new Error(data.message || `HTTP ${response.status}`);
-    return data;
+    return {
+      summary: normalizeSummary(data.summary),
+      actions: normalizeActions(data.actions)
+    };
   }
 
   async function fetchSummary(config, fetcher = fetch) {
-    return normalizeSummary(await callPublicRpc(config, 'cleanup_public_summary', fetcher));
+    return (await fetchState(config, fetcher)).summary;
   }
 
   async function fetchActions(config, fetcher = fetch) {
-    return normalizeActions(await callPublicRpc(config, 'cleanup_public_actions', fetcher));
+    return (await fetchState(config, fetcher)).actions;
   }
 
   async function registerAction(config, payload, fetcher = fetch) {
-    const response = await fetcher(`${config.supabaseUrl}/functions/v1/${config.functionName}`, {
-      method: 'POST', headers: headers(config), body: JSON.stringify(payload), cache: 'no-store', credentials: 'omit'
+    const body = {
+      pin: payload.pin,
+      dato: payload.action_date,
+      sted: payload.place_name,
+      latitude: payload.latitude,
+      longitude: payload.longitude,
+      tonn: payload.weight_tonnes
+    };
+    const response = await fetcher(endpoint(config), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit'
     });
     const data = await readJson(response);
     if (!response.ok) {
@@ -327,12 +340,12 @@
 
     setStatus('testing', 'Tester offentlig kartdata, statistikk og sikker servertilkobling …');
     try {
-      const [summary, actions] = await Promise.all([fetchSummary(config), fetchActions(config)]);
-      renderSummary(summary);
-      renderActions(actions);
+      const state = await fetchState(config);
+      renderSummary(state.summary);
+      renderActions(state.actions);
       fieldset.disabled = false;
       setStatus('ok', 'Kartpunkter og statistikk lastes sentralt. PIN kontrolleres bare på serveren.');
-      setText('#cleanup-map-status', `${actions.length} lagrede ryddeaksjoner vises. Trykk i kartet for å velge en ny GPS-posisjon.`);
+      setText('#cleanup-map-status', `${state.actions.length} lagrede ryddeaksjoner vises. Trykk i kartet for å velge en ny GPS-posisjon.`);
     } catch (error) {
       fieldset.disabled = true;
       setStatus('error', `Sikker lagring kunne ikke bekreftes: ${error.message}`);
@@ -354,9 +367,9 @@
       message.textContent = 'Kontrollerer PIN og lagrer GPS-posisjon …';
       try {
         await registerAction(config, { pin: result.pin, ...result.value });
-        const [summary, actions] = await Promise.all([fetchSummary(config), fetchActions(config)]);
-        renderSummary(summary);
-        renderActions(actions, { focus: result.value });
+        const state = await fetchState(config);
+        renderSummary(state.summary);
+        renderActions(state.actions, { focus: result.value });
         message.className = 'form-message success';
         message.textContent = 'Ryddeaksjonen er lagret og vises nå i kartet.';
         form.reset();
@@ -381,6 +394,6 @@
 
   if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', init);
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { parseDecimal, validDate, validCoordinates, validateAction, normalizeSummary, normalizeActions, configurationValid, fetchSummary, fetchActions, registerAction };
+    module.exports = { parseDecimal, validDate, validCoordinates, validateAction, normalizeSummary, normalizeActions, configurationValid, fetchState, fetchSummary, fetchActions, registerAction };
   }
 })();

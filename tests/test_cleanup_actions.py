@@ -74,42 +74,59 @@ def test_client_contains_no_pin_secret_or_browser_storage():
     combined = script + config
     assert "localStorage" not in combined
     assert "sessionStorage" not in combined
-    assert "enabled: false" in config
+    assert "enabled: true" in config
+    assert "https://bbpogcxacxchpxeqywga.supabase.co" in config
+    assert "functionName: 'registrer-ryddeaksjon'" in config
     assert "CLEANUP_PIN" not in config
+    assert "KYSTBLIKK_PIN" not in config
+    assert "supabaseAnonKey" not in config
     assert "service_role" not in config.lower().replace("service_role key", "")
     assert "credentials: 'omit'" in script
 
 
-def test_database_hides_raw_rows_and_exposes_only_tonnage_summary():
-    sql = read("supabase/cleanup_actions.sql")
-    assert "alter table public.cleanup_actions enable row level security" in sql
-    assert "revoke all on public.cleanup_actions from anon, authenticated" in sql
-    assert "grant execute on function public.cleanup_public_summary() to anon, authenticated" in sql
-    assert "total_weight_tonnes" in sql
-    assert "weight_kg" not in sql
-    assert "waste_type" not in sql
-    assert "cleanup_pin_attempts" in sql
+def test_database_matches_live_norwegian_schema_and_pin_lock():
+    sql = read("supabase/ryddeaksjoner.sql")
+    assert "create table if not exists public.ryddeaksjoner" in sql
+    assert "alter table public.ryddeaksjoner enable row level security" in sql
+    assert "grant select on public.ryddeaksjoner to anon" in sql
+    assert "grant select, insert on table public.ryddeaksjoner to service_role" in sql
+    assert "ryddeaksjon_pin_forsok" in sql
     assert "latitude double precision" in sql
     assert "longitude double precision" in sql
-    assert "cleanup_public_actions()" in sql
-    assert "grant execute on function public.cleanup_public_actions() to anon, authenticated" in sql
+    assert "tonn numeric" in sql
+    assert "sjekk_pin_grense" in sql
     assert ">= 5" in sql
     assert "interval '15 minutes'" in sql
 
 
 def test_edge_function_keeps_pin_server_side_and_enforces_lock_and_origin():
-    edge = read("supabase/functions/register-cleanup-action/index.ts")
-    assert "Deno.env.get('CLEANUP_PIN')" in edge
-    assert "Deno.env.get('PIN_PEPPER')" in edge
-    assert "Deno.env.get('ALLOWED_ORIGIN')" in edge
+    edge = read("supabase/functions/registrer-ryddeaksjon/index.ts")
+    assert 'Deno.env.get("KYSTBLIKK_PIN")' in edge
+    assert 'Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")' in edge
+    assert 'https://ronnytollaksen-hue.github.io' in edge
     assert "constantTimeEqual" in edge
-    assert "cleanup_record_pin_failure" in edge
-    assert "cleanup_pin_status" in edge
+    assert "sjekk_pin_grense" in edge
     assert "Retry-After" in edge
-    assert "weight_tonnes" in edge
+    assert '.from("ryddeaksjoner")' in edge
+    assert "readAllActions" in edge
+    assert 'request.method === "GET"' in edge
+    assert "yearWeightTonnes" in edge
+    assert "allWeightTonnes" in edge
+    assert "tonn" in edge
     assert "latitude" in edge
     assert "longitude" in edge
     assert "localStorage" not in edge
+
+
+def test_browser_client_uses_live_edge_function_for_reads_and_writes():
+    script = read("ryddeaksjoner.js")
+    assert "/functions/v1/" in script
+    assert "method: 'GET'" in script
+    assert "method: 'POST'" in script
+    assert "dato: payload.action_date" in script
+    assert "sted: payload.place_name" in script
+    assert "tonn: payload.weight_tonnes" in script
+    assert "/rest/v1/" not in script
 
 
 def test_cleanup_banner_is_packaged_and_used_with_shared_hero_size():

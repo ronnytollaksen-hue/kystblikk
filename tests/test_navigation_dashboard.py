@@ -19,6 +19,21 @@ def test_main_navigation_has_the_six_approved_destinations():
         assert 'aria-label="Hovedmeny"' in page
 
 
+def test_main_navigation_uses_requested_order_on_every_page():
+    order = [
+        'href="index.html"',
+        'href="sjokart.html"',
+        'href="redskapsfunn.html"',
+        'href="ryddeaksjoner.html"',
+        'href="skjellsanking.html"',
+        'href="mine-steder.html"',
+    ]
+    for page_name in ["index.html", "sjokart.html", "skjellsanking.html", "ryddeaksjoner.html", "redskapsfunn.html", "mine-steder.html", "oppdater.html"]:
+        page = read(page_name)
+        positions = [page.index(item) for item in order]
+        assert positions == sorted(positions), page_name
+
+
 def test_start_page_is_a_general_diving_overview():
     page = read("index.html")
     script = read("dashboard.js")

@@ -4,9 +4,9 @@ Kystblikk er nå organisert som et generelt planleggingsverktøy for fridykking 
 
 - `index.html` – **Dykk**, startside med validerte vær- og sjøforhold.
 - `sjokart.html` – **Sjøkart** med sjømerker, posisjon og lagrede steder.
-- `skjellsanking.html` – **Skjellsanking** med Mattilsynets målesteder, tydelig prøvestatus og kontrollert kildeinformasjon.
-- `ryddeaksjoner.html` – **Ryddeaksjoner** med offentlig tonnstatistikk, kart over aksjonene og PIN-beskyttet skjema for dato, sted, tonn og GPS-punkt.
 - `redskapsfunn.html` – **Redskapsfunn** med samme detaljerte dybdekart som Sjøkart og alle eksisterende KSDK-funksjoner og data.
+- `ryddeaksjoner.html` – **Ryddeaksjoner** med offentlig tonnstatistikk, kart over aksjonene og PIN-beskyttet skjema for dato, sted, tonn og GPS-punkt.
+- `skjellsanking.html` – **Skjellsanking** med Mattilsynets målesteder, tydelig prøvestatus og kontrollert kildeinformasjon.
 - `mine-steder.html` – **Mine steder**, lagret lokalt på brukerens enhet.
 - `oppdater.html` – semiautomatisk oppdatering av KSDK-data.
 
@@ -24,7 +24,7 @@ Kjørbar nettside for Karmøy Sportsdykkerklubbs funn av tapte redskap.
 
 - viser **bare inneværende års antall** på hovedsiden
 - har fjernet den tidligere siktsiden og siktflisen fra dykkeoversikten
-- har ny Ryddeaksjoner-side med kartvalg, serverkontrollert PIN og sentral lagring, levert avslått til en ekte Supabase-test er bestått
+- har aktiv Ryddeaksjoner-side med kartvalg, serverkontrollert PIN og sentral lagring i Kystblikk-prosjektet i Supabase
 - viser ett kartpunkt per unik redskaps-ID
 - viser funndato, redskapstype, dybde og bunnforhold i kartet
 - viser kartdata fra alle tilgjengelige år og fargekoder punktene etter funnår
@@ -105,9 +105,9 @@ Se `KARTTJENESTE-OG-BRUKSRETTIGHETER.md` for tilgjengelighet og vilkår for flyf
 - Registreringsskjemaet inneholder klubb-PIN, dato, sted, samlet vekt i tonn og GPS-posisjon valgt direkte i kartet.
 - Kartet viser lagrede aksjoner og bruker samme sjøkart, flyfoto, dybdekoter, sjømerker, musezoom og berøringszoom som Redskapsfunn.
 - Brukeren kan trykke i kartet, dra markøren eller bruke telefonens/PC-ens posisjon. Breddegrad og lengdegrad lagres sammen med aksjonen.
-- Årets og alle års tonn kan leses offentlig gjennom `cleanup_public_summary()`; rå aksjoner er ikke offentlige.
+- Edge Function `registrer-ryddeaksjon` leverer kartpunkter og beregner årets og alle års tonn direkte fra tabellen `ryddeaksjoner`.
 - PIN kontrolleres i Supabase Edge Function og finnes ikke i JavaScript, GitHub eller nettleserlagring.
-- Fem feil PIN-forsøk gir 15 minutters serverside-sperre. Klientadressen lagres bare som en hash med hemmelig pepper.
+- Fem feil PIN-forsøk gir 15 minutters serverside-sperre. Klientnøkkelen lagres bare som en SHA-256-hash.
 - Banneret bruker `kystblikk-hero-ryddeaksjoner.jpg`, med dekkene til høyre og tekstplass til venstre.
 - Oppsett og obligatorisk slutt-test er dokumentert i `RYDDEAKSJONER-OPPSETT.md`.
-- `cleanup-config.js` har `enabled: false`. Registrering må ikke aktiveres før database, Edge Function, hemmelig PIN, Origin-kontroll og forsøkssperre er testet i det faktiske prosjektet.
+- `cleanup-config.js` peker på det aktive Kystblikk-prosjektet og funksjonen `registrer-ryddeaksjon`. Ingen PIN eller hemmelig database-nøkkel ligger i nettleserkoden.

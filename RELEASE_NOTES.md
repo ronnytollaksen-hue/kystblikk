@@ -1,3 +1,18 @@
+# Kystblikk – aktiv Supabase-registrering
+
+- Ryddeaksjoner er koblet til det aktive Kystblikk-prosjektet i Supabase.
+- Skjemaet sender PIN, dato, sted, GPS-posisjon og tonn til `registrer-ryddeaksjon`.
+- Edge Function støtter nå både offentlig lesing av kartdata/summer og PIN-beskyttet registrering.
+- Den lagrede aksjonen lastes inn i kartet straks, og årets og samlet antall tonn beregnes på nytt automatisk.
+- Den bekreftede aksjonen ved Vedavågen 6. juni 2026 på 22,5 tonn hentes fra databasen; den er ikke hardkodet i nettsiden.
+- Eksisterende menyer, kart, værfunksjoner og alle 330 KSDK-funn er beholdt.
+
+# Kystblikk – menyrekkefølge og klargjort sikker registrering
+
+- Hovedmenyen er endret til **Dykk – Sjøkart – Redskapsfunn – Ryddeaksjoner – Skjellsanking – Mine steder** på alle sider.
+- Database, SQL, Row Level Security, offentlig lesing, Edge Function, serverside PIN-kontroll og forsøkssperre er ferdig implementert i pakken.
+- Denne eldre pakken manglet fortsatt kobling til det faktiske Supabase-prosjektet. Det er rettet i avsnittet **aktiv Supabase-registrering** øverst.
+
 # Kystblikk – Ryddeaksjoner med kartvalg og lagrede kartpunkt
 
 - Ryddeaksjoner har fått samme grunnkart, flyfoto, dybdekoter, sjømerker, lagkontroller, musezoom og berøringszoom som Redskapsfunn.
