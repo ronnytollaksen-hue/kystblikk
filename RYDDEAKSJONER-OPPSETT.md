@@ -2,7 +2,7 @@
 
 Kystblikk publiseres på GitHub Pages. En statisk nettside kan ikke skjule en PIN-kode. Derfor er **Ryddeaksjoner** laget med:
 
-- offentlig statistikk som bare viser summerte tonn;
+- offentlig statistikk og et offentlig kart med dato, sted, tonn og GPS-punkt;
 - sentral PostgreSQL-database i Supabase;
 - Supabase Edge Function som kontrollerer PIN på serveren;
 - maksimalt fem feil forsøk per klient i et 15-minutters vindu;
@@ -20,6 +20,7 @@ Siden leveres med `enabled: false`. Registrering er låst til oppsettet og alle 
 3. Kontroller at Row Level Security er aktiv på `cleanup_actions` og `cleanup_pin_attempts`.
 4. Kontroller at `anon` og `authenticated` ikke kan lese eller skrive råtabellene.
 5. Kontroller at `cleanup_public_summary()` kan kalles med publishable/anon key og bare returnerer årets og alle års tonn.
+6. Kontroller at `cleanup_public_actions()` bare returnerer ID, dato, sted, tonn, breddegrad og lengdegrad for kartet. Direkte tabelltilgang skal fortsatt avvises.
 
 ## 2. Velg og lagre PIN sikkert
 
@@ -48,7 +49,7 @@ Funksjonen:
 3. sammenligner PIN med konstant tidsbruk;
 4. registrerer feil forsøk atomisk i databasen;
 5. sletter feiltelleren etter riktig PIN;
-6. validerer dato, sted og tonn på serveren;
+6. validerer dato, sted, tonn og GPS-koordinater på serveren;
 7. lagrer aksjonen med `service_role`, som aldri sendes til nettleseren.
 
 ## 4. Konfigurer den offentlige klienten
@@ -72,7 +73,8 @@ Kjør testene på en testgren eller testadresse:
 
 1. Åpne `ryddeaksjoner.html`.
    - Årets og alle års tonn skal lastes uten PIN.
-   - Rå aksjoner skal ikke være offentlig lesbare.
+   - Kartet skal vise dato, sted, tonn og GPS-punkt uten PIN.
+   - Direkte tabelltilgang og interne metadata skal ikke være offentlig lesbare.
 2. Forsøk direkte REST-lesing og -skriving mot `cleanup_actions` med anon key.
    - Begge skal avvises.
 3. Registrer med feil PIN fire ganger.
@@ -81,10 +83,10 @@ Kjør testene på en testgren eller testadresse:
    - Serveren skal svare HTTP 429 og `Retry-After`.
 5. Forsøk riktig PIN mens sperren er aktiv.
    - Registrering skal fortsatt avvises til sperretiden er utløpt.
-6. Etter sperretiden: registrer én testaksjon med riktig PIN, dato, sted og tonn.
+6. Etter sperretiden: registrer én testaksjon med riktig PIN, dato, sted, tonn og et valgt GPS-punkt.
    - Raden skal lagres sentralt.
    - PIN skal ikke finnes i raden, nettleserlagring, nettverkslogger på klienten etter forespørselen eller kildekoden.
-7. Kontroller at årets og alle års tonn oppdateres riktig.
+7. Kontroller at årets og alle års tonn oppdateres riktig, og at den lagrede aksjonen straks vises i kartet.
 8. Send forespørsel fra en annen Origin.
    - Serverfunksjonen skal avvise den.
 9. Kjør `python -m pytest -q` i Kystblikk-pakken.
@@ -93,7 +95,8 @@ Først når alle punktene består, endres `enabled` til `true` og testdata slett
 
 ## Status i denne pakken
 
-- Mobilskjema for PIN, dato, sted og tonn er implementert.
+- Mobilskjema for PIN, dato, sted, tonn og GPS-punkt er implementert.
+- Kartet bruker samme sjøkart, flyfoto, dybdekoter, sjømerker, musezoom og berøringszoom som Redskapsfunn.
 - Offentlig sumfunksjon, sentral tabell, serverside PIN-kontroll og forsøkssperre er implementert.
 - Supabase sin offisielle dokumentasjon for Edge Function-hemmeligheter, sikkerhet og CORS er kontrollert.
 - Ingen Supabase-prosjektadresse, ekte PIN eller hemmeligheter var tilgjengelige i arbeidsmiljøet. Derfor er en ekte database-/PIN-test ikke gjennomført, og funksjonen er med vilje **ikke aktivert**.

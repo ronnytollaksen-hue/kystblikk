@@ -2,10 +2,22 @@
   'use strict';
 
   const number = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  const dateFormat = new Intl.DateTimeFormat('nb-NO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const mapState = {
+    map: null,
+    activeBaseLayer: null,
+    depthLayer: null,
+    seamarkLayer: null,
+    actionLayer: null,
+    selectedMarker: null,
+    actions: []
+  };
 
   function parseDecimal(value) {
     if (typeof value === 'number') return value;
-    return Number(String(value ?? '').trim().replace(',', '.'));
+    const text = String(value ?? '').trim();
+    if (!text) return Number.NaN;
+    return Number(text.replace(',', '.'));
   }
 
   function validDate(value) {
@@ -14,11 +26,19 @@
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
   }
 
+  function validCoordinates(latitude, longitude) {
+    const lat = parseDecimal(latitude);
+    const lon = parseDecimal(longitude);
+    return Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+  }
+
   function validateAction(input) {
     const action = {
       action_date: String(input.action_date || '').trim(),
       place_name: String(input.place_name || '').trim(),
-      weight_tonnes: parseDecimal(input.weight_tonnes)
+      weight_tonnes: parseDecimal(input.weight_tonnes),
+      latitude: parseDecimal(input.latitude),
+      longitude: parseDecimal(input.longitude)
     };
     const pin = String(input.pin || '').trim();
     const errors = [];
@@ -26,6 +46,7 @@
     if (!validDate(action.action_date)) errors.push('Velg en gyldig dato.');
     if (!action.place_name || action.place_name.length > 120) errors.push('Skriv inn et sted på maksimalt 120 tegn.');
     if (!Number.isFinite(action.weight_tonnes) || action.weight_tonnes <= 0 || action.weight_tonnes > 10000) errors.push('Vekt må være mellom 0 og 10 000 tonn.');
+    if (!validCoordinates(action.latitude, action.longitude)) errors.push('Velg GPS-posisjon ved å trykke i kartet.');
     return { valid: errors.length === 0, errors, pin, value: action };
   }
 
@@ -38,6 +59,19 @@
       yearWeightTonnes: Number(current.total_weight_tonnes || 0),
       allWeightTonnes: Number(all.total_weight_tonnes || 0)
     };
+  }
+
+  function normalizeActions(rows) {
+    return (Array.isArray(rows) ? rows : []).map((row) => ({
+      id: String(row.id || ''),
+      action_date: String(row.action_date || ''),
+      place_name: String(row.place_name || '').trim(),
+      weight_tonnes: Number(row.weight_tonnes),
+      latitude: Number(row.latitude),
+      longitude: Number(row.longitude)
+    })).filter((row) => row.id && validDate(row.action_date) && row.place_name
+      && Number.isFinite(row.weight_tonnes) && row.weight_tonnes > 0
+      && validCoordinates(row.latitude, row.longitude));
   }
 
   function configurationValid(config) {
@@ -63,25 +97,26 @@
     try { return JSON.parse(text); } catch (_) { return { message: text }; }
   }
 
-  async function fetchSummary(config, fetcher = fetch) {
-    const response = await fetcher(`${config.supabaseUrl}/rest/v1/rpc/cleanup_public_summary`, {
-      method: 'POST',
-      headers: headers(config),
-      body: '{}',
-      cache: 'no-store'
+  async function callPublicRpc(config, functionName, fetcher = fetch) {
+    const response = await fetcher(`${config.supabaseUrl}/rest/v1/rpc/${functionName}`, {
+      method: 'POST', headers: headers(config), body: '{}', cache: 'no-store', credentials: 'omit'
     });
     const data = await readJson(response);
     if (!response.ok) throw new Error(data.message || `HTTP ${response.status}`);
-    return normalizeSummary(data);
+    return data;
+  }
+
+  async function fetchSummary(config, fetcher = fetch) {
+    return normalizeSummary(await callPublicRpc(config, 'cleanup_public_summary', fetcher));
+  }
+
+  async function fetchActions(config, fetcher = fetch) {
+    return normalizeActions(await callPublicRpc(config, 'cleanup_public_actions', fetcher));
   }
 
   async function registerAction(config, payload, fetcher = fetch) {
     const response = await fetcher(`${config.supabaseUrl}/functions/v1/${config.functionName}`, {
-      method: 'POST',
-      headers: headers(config),
-      body: JSON.stringify(payload),
-      cache: 'no-store',
-      credentials: 'omit'
+      method: 'POST', headers: headers(config), body: JSON.stringify(payload), cache: 'no-store', credentials: 'omit'
     });
     const data = await readJson(response);
     if (!response.ok) {
@@ -91,6 +126,11 @@
       throw error;
     }
     return data;
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;').replaceAll("'", '&#039;');
   }
 
   function setText(selector, value) {
@@ -118,8 +158,152 @@
     setText('#summary-all-tonnes', number.format(summary.allWeightTonnes));
   }
 
+  function actionPopup(action) {
+    return `<div class="popup"><h3>${escapeHtml(action.place_name)}</h3><dl>
+      <div><dt>Dato</dt><dd>${escapeHtml(dateFormat.format(new Date(`${action.action_date}T12:00:00Z`)))}</dd></div>
+      <div><dt>Innsamlet</dt><dd>${escapeHtml(number.format(action.weight_tonnes))} tonn</dd></div>
+    </dl></div>`;
+  }
+
+  function setLayerVisible(layer, visible) {
+    if (!mapState.map || !layer) return;
+    if (visible && !mapState.map.hasLayer(layer)) layer.addTo(mapState.map);
+    if (!visible && mapState.map.hasLayer(layer)) mapState.map.removeLayer(layer);
+  }
+
+  function renderActions(actions, options = {}) {
+    mapState.actions = normalizeActions(actions);
+    if (!mapState.actionLayer || !window.L) return;
+    mapState.actionLayer.clearLayers();
+    mapState.actions.forEach((action) => {
+      L.circleMarker([action.latitude, action.longitude], {
+        radius: 8, color: '#002231', weight: 2, fillColor: '#64edc8', fillOpacity: .95
+      }).bindPopup(actionPopup(action)).addTo(mapState.actionLayer);
+    });
+    setText('#cleanup-visible-count', String(mapState.actions.length));
+    const latest = mapState.actions.slice().sort((a, b) => b.action_date.localeCompare(a.action_date))[0];
+    setText('#cleanup-latest-date', latest ? dateFormat.format(new Date(`${latest.action_date}T12:00:00Z`)) : '–');
+    if (options.focus && mapState.map) {
+      mapState.map.flyTo([options.focus.latitude, options.focus.longitude], 15, { duration: .7 });
+      const match = [...mapState.actionLayer.getLayers()].find((layer) => {
+        const point = layer.getLatLng?.();
+        return point && Math.abs(point.lat - options.focus.latitude) < 1e-8 && Math.abs(point.lng - options.focus.longitude) < 1e-8;
+      });
+      window.setTimeout(() => match?.openPopup(), 750);
+    }
+  }
+
+  function updateSelectedLocation(lat, lon, options = {}) {
+    if (!validCoordinates(lat, lon)) return;
+    const latitude = Number(lat);
+    const longitude = Number(lon);
+    setText('#cleanup-selected-location', `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`);
+    setText('#cleanup-location-hint', `Valgt GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}. Trykk et annet sted for å flytte markøren.`);
+    const latInput = document.querySelector('#cleanup-latitude');
+    const lonInput = document.querySelector('#cleanup-longitude');
+    if (latInput) latInput.value = latitude.toFixed(6);
+    if (lonInput) lonInput.value = longitude.toFixed(6);
+    if (!mapState.map || !window.L) return;
+    if (!mapState.selectedMarker) {
+      const icon = L.divIcon({ className: 'cleanup-picker-marker', html: '<span aria-hidden="true"></span>', iconSize: [36, 46], iconAnchor: [18, 43] });
+      mapState.selectedMarker = L.marker([latitude, longitude], { draggable: true, autoPan: true, icon, title: 'Valgt posisjon' }).addTo(mapState.map);
+      mapState.selectedMarker.on('dragend', () => {
+        const point = mapState.selectedMarker.getLatLng();
+        updateSelectedLocation(point.lat, point.lng);
+      });
+    } else {
+      mapState.selectedMarker.setLatLng([latitude, longitude]);
+    }
+    mapState.selectedMarker.bindPopup('Valgt posisjon for ny ryddeaksjon');
+    if (options.openPopup) mapState.selectedMarker.openPopup();
+  }
+
+  function bindLayerControls(baseLayers) {
+    const panel = document.querySelector('#cleanup-map-layer-panel');
+    panel.addEventListener('change', (event) => {
+      const target = event.target;
+      if (target.name === 'cleanup-base-map') {
+        const next = baseLayers[target.value] || baseLayers.street;
+        if (mapState.activeBaseLayer !== next) {
+          if (mapState.activeBaseLayer && mapState.map.hasLayer(mapState.activeBaseLayer)) mapState.map.removeLayer(mapState.activeBaseLayer);
+          mapState.activeBaseLayer = next.addTo(mapState.map);
+          mapState.activeBaseLayer.bringToBack();
+        }
+        return;
+      }
+      if (target.id === 'cleanup-toggle-depth') {
+        setLayerVisible(mapState.depthLayer, target.checked);
+        document.querySelector('#cleanup-depth-opacity').disabled = !target.checked;
+      }
+      if (target.id === 'cleanup-toggle-seamarks') setLayerVisible(mapState.seamarkLayer, target.checked);
+      if (target.id === 'cleanup-toggle-actions') setLayerVisible(mapState.actionLayer, target.checked);
+    });
+    const opacity = document.querySelector('#cleanup-depth-opacity');
+    opacity.addEventListener('input', () => {
+      mapState.depthLayer.setOpacity(Number(opacity.value) / 100);
+      setText('#cleanup-depth-opacity-value', `${opacity.value} %`);
+    });
+  }
+
+  function initMap() {
+    const target = document.querySelector('#cleanup-map');
+    if (!window.L || !window.KystblikkMapLayers) {
+      target.innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes. Prøv å oppdatere siden.</p>';
+      setText('#cleanup-map-status', 'Kartet er utilgjengelig');
+      return;
+    }
+    mapState.map = L.map('cleanup-map', KystblikkMapLayers.mapOptions({ preferCanvas: true }))
+      .setView(KystblikkMapLayers.DEFAULT_CENTER, KystblikkMapLayers.DEFAULT_ZOOM);
+    const layers = KystblikkMapLayers.createDetailedSeaLayers();
+    const baseLayers = { street: layers.base, satellite: layers.satellite };
+    mapState.activeBaseLayer = baseLayers.street.addTo(mapState.map);
+    mapState.depthLayer = layers.depthOverlay.addTo(mapState.map);
+    mapState.seamarkLayer = layers.seamarks.addTo(mapState.map);
+    mapState.actionLayer = L.layerGroup().addTo(mapState.map);
+    bindLayerControls(baseLayers);
+    mapState.map.on('click', (event) => updateSelectedLocation(event.latlng.lat, event.latlng.lng, { openPopup: true }));
+    setText('#cleanup-map-status', 'Sjøkart, dybdekoter og sjømerker lastet. Trykk i kartet for å velge GPS-posisjon.');
+    requestAnimationFrame(() => mapState.map.invalidateSize({ pan: false }));
+    window.setTimeout(() => mapState.map.invalidateSize({ pan: false }), 150);
+    if ('ResizeObserver' in window) new ResizeObserver(() => mapState.map.invalidateSize({ pan: false })).observe(target);
+  }
+
+  function locate() {
+    if (!navigator.geolocation || !mapState.map) {
+      setText('#cleanup-location-hint', 'Posisjon er ikke tilgjengelig. Trykk i kartet i stedet.');
+      return;
+    }
+    const button = document.querySelector('#cleanup-locate');
+    button.disabled = true;
+    button.textContent = 'Finner posisjon …';
+    navigator.geolocation.getCurrentPosition((position) => {
+      const { latitude, longitude } = position.coords;
+      updateSelectedLocation(latitude, longitude, { openPopup: true });
+      mapState.map.flyTo([latitude, longitude], 15);
+      button.disabled = false;
+      button.textContent = 'Oppdater min posisjon';
+    }, () => {
+      button.disabled = false;
+      button.textContent = 'Bruk min posisjon';
+      setText('#cleanup-location-hint', 'Kystblikk fikk ikke tilgang til posisjonen. Trykk i kartet i stedet.');
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
+  }
+
   function formData(form) {
     return Object.fromEntries(new FormData(form).entries());
+  }
+
+  function clearSelectedLocation() {
+    const lat = document.querySelector('#cleanup-latitude');
+    const lon = document.querySelector('#cleanup-longitude');
+    if (lat) lat.value = '';
+    if (lon) lon.value = '';
+    setText('#cleanup-selected-location', 'Ingen posisjon valgt');
+    setText('#cleanup-location-hint', 'Trykk i kartet for å velge GPS-posisjon.');
+    if (mapState.selectedMarker) {
+      mapState.selectedMarker.remove();
+      mapState.selectedMarker = null;
+    }
   }
 
   async function init() {
@@ -128,21 +312,31 @@
     const message = document.querySelector('#cleanup-form-message');
     const config = window.KYSTBLIKK_CLEANUP_CONFIG || {};
     document.querySelector('#cleanup-date').value = new Date().toISOString().slice(0, 10);
+    initMap();
+    document.querySelector('#cleanup-locate').addEventListener('click', locate);
+    document.querySelector('#cleanup-open-map').addEventListener('click', () => {
+      document.querySelector('#ryddekart').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      window.setTimeout(() => mapState.map?.invalidateSize({ pan: false }), 350);
+    });
 
     if (!configurationValid(config)) {
       fieldset.disabled = true;
-      setStatus('error', 'Siden og skjemaet er klart, men serverfunksjonen, forsøkssperren og sentral lagring er ikke slutt-testet. Registrering er derfor låst.');
+      setStatus('error', 'Kartet er klart, men serverfunksjonen og sentral lagring er ikke slutt-testet. Registrering og lagrede aksjoner er derfor ikke aktivert.');
       return;
     }
 
-    setStatus('testing', 'Tester offentlig statistikk og sikker servertilkobling …');
+    setStatus('testing', 'Tester offentlig kartdata, statistikk og sikker servertilkobling …');
     try {
-      renderSummary(await fetchSummary(config));
+      const [summary, actions] = await Promise.all([fetchSummary(config), fetchActions(config)]);
+      renderSummary(summary);
+      renderActions(actions);
       fieldset.disabled = false;
-      setStatus('ok', 'Statistikken lastes sentralt. PIN kontrolleres bare på serveren, og mislykkede forsøk sperres midlertidig.');
+      setStatus('ok', 'Kartpunkter og statistikk lastes sentralt. PIN kontrolleres bare på serveren.');
+      setText('#cleanup-map-status', `${actions.length} lagrede ryddeaksjoner vises. Trykk i kartet for å velge en ny GPS-posisjon.`);
     } catch (error) {
       fieldset.disabled = true;
       setStatus('error', `Sikker lagring kunne ikke bekreftes: ${error.message}`);
+      setText('#cleanup-map-status', 'Lagrede ryddeaksjoner kunne ikke lastes. Kartlagene kan fortsatt brukes.');
       return;
     }
 
@@ -157,14 +351,17 @@
       const submit = form.querySelector('button[type="submit"]');
       submit.disabled = true;
       message.className = 'form-message';
-      message.textContent = 'Kontrollerer PIN og lagrer …';
+      message.textContent = 'Kontrollerer PIN og lagrer GPS-posisjon …';
       try {
         await registerAction(config, { pin: result.pin, ...result.value });
+        const [summary, actions] = await Promise.all([fetchSummary(config), fetchActions(config)]);
+        renderSummary(summary);
+        renderActions(actions, { focus: result.value });
         message.className = 'form-message success';
-        message.textContent = 'Ryddeaksjonen er lagret sentralt.';
+        message.textContent = 'Ryddeaksjonen er lagret og vises nå i kartet.';
         form.reset();
         document.querySelector('#cleanup-date').value = new Date().toISOString().slice(0, 10);
-        renderSummary(await fetchSummary(config));
+        clearSelectedLocation();
       } catch (error) {
         message.className = 'form-message error';
         if (error.status === 429) {
@@ -184,6 +381,6 @@
 
   if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', init);
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { parseDecimal, validDate, validateAction, normalizeSummary, configurationValid, fetchSummary, registerAction };
+    module.exports = { parseDecimal, validDate, validCoordinates, validateAction, normalizeSummary, normalizeActions, configurationValid, fetchSummary, fetchActions, registerAction };
   }
 })();

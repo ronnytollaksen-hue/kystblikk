@@ -1,9 +1,18 @@
+# Kystblikk – Ryddeaksjoner med kartvalg og lagrede kartpunkt
+
+- Ryddeaksjoner har fått samme grunnkart, flyfoto, dybdekoter, sjømerker, lagkontroller, musezoom og berøringszoom som Redskapsfunn.
+- Trykk eller klikk i kartet for å plassere og flytte markøren. Markøren kan også dras, og **Bruk min posisjon** fungerer på støttede enheter.
+- Breddegrad og lengdegrad valideres i både nettleseren og serverfunksjonen og lagres sammen med dato, sted og tonn.
+- Lagrede ryddeaksjoner vises offentlig som kartpunkt med dato, sted og tonn. Direkte tilgang til databasetabellen og interne metadata er fortsatt sperret.
+- Den nye aksjonen lastes inn i kartet straks etter vellykket lagring.
+- Kart og skjema er tilpasset både iPhone og PC.
+
 # Kystblikk – Ryddeaksjoner med sikker PIN
 
 - Ny mobilvennlig side **Ryddeaksjoner** med offentlig sum av innsamlede tonn for inneværende år og alle år.
-- Registreringsskjemaet er forenklet til firesifret klubb-PIN, dato, sted og tonn per aksjon.
+- Registreringsskjemaet bruker firesifret klubb-PIN, dato, sted, tonn og GPS-punkt per aksjon.
 - PIN kontrolleres bare i en Supabase Edge Function og lagres ikke i JavaScript, GitHub eller nettleserlagring.
-- Fem feil forsøk gir 15 minutters serverside-sperre. Rå aksjoner er ikke offentlig lesbare.
+- Fem feil forsøk gir 15 minutters serverside-sperre. Kartfeltene er offentlig tilgjengelige gjennom en avgrenset databasefunksjon; direkte tabelltilgang er sperret.
 - Nytt mørkt marineblått og turkist banner med grønn container og sjødekk, med tekstplass til venstre.
 - Integrasjonen leveres avslått til prosjektadresse, serverhemmeligheter, RLS, Origin-kontroll og forsøkssperre er testet i det faktiske Supabase-prosjektet.
 - Alle eksisterende Kystblikk-funksjoner og KSDK-data er beholdt.

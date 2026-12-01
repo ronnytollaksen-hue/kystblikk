@@ -20,11 +20,11 @@ def run_node(expression: str):
     return json.loads(result.stdout)
 
 
-def test_cleanup_page_has_only_pin_date_place_and_tonnes_fields():
+def test_cleanup_page_has_pin_date_place_tonnes_and_map_coordinates():
     page = read("ryddeaksjoner.html")
-    for name in ["pin", "action_date", "place_name", "weight_tonnes"]:
+    for name in ["pin", "action_date", "place_name", "weight_tonnes", "latitude", "longitude"]:
         assert f'name="{name}"' in page
-    for removed in ["weight_kg", "waste_type", "latitude", "longitude", "cleanup-email"]:
+    for removed in ["weight_kg", "waste_type", "cleanup-email"]:
         assert removed not in page
     assert 'id="cleanup-description"' not in page
     assert "Årets tonn" in page
@@ -34,12 +34,29 @@ def test_cleanup_page_has_only_pin_date_place_and_tonnes_fields():
 
 
 def test_cleanup_validation_accepts_decimal_comma_and_rejects_invalid_pin():
-    valid = run_node("cleanup.validateAction({pin:'1234', action_date:'2026-12-01', place_name:'Kopervik', weight_tonnes:'1,275'})")
+    valid = run_node("cleanup.validateAction({pin:'1234', action_date:'2026-12-01', place_name:'Kopervik', weight_tonnes:'1,275', latitude:'59,28354', longitude:'5,30671'})")
     assert valid["valid"] is True
     assert valid["value"]["weight_tonnes"] == 1.275
-    invalid = run_node("cleanup.validateAction({pin:'12', action_date:'2026-12-01', place_name:'Kopervik', weight_tonnes:'1'})")
+    invalid = run_node("cleanup.validateAction({pin:'12', action_date:'2026-12-01', place_name:'Kopervik', weight_tonnes:'1', latitude:'59.28', longitude:'5.30'})")
     assert invalid["valid"] is False
     assert any("fire siffer" in error for error in invalid["errors"])
+
+
+def test_cleanup_validation_requires_map_location():
+    invalid = run_node("cleanup.validateAction({pin:'1234', action_date:'2026-12-01', place_name:'Kopervik', weight_tonnes:'1'})")
+    assert invalid["valid"] is False
+    assert any("GPS-posisjon" in error for error in invalid["errors"])
+
+
+def test_cleanup_page_reuses_detailed_redskapsfunn_map_layers():
+    page = read("ryddeaksjoner.html")
+    script = read("ryddeaksjoner.js")
+    for expected in ["cleanup-map", "cleanup-map-layer-panel", "Flyfoto HD", "Dybdekoter", "Sjømerker", "Bruk min posisjon"]:
+        assert expected in page
+    assert "map-layers.js" in page
+    assert "KystblikkMapLayers.createDetailedSeaLayers()" in script
+    assert "mapState.map.on('click'" in script
+    assert "draggable: true" in script
 
 
 def test_public_summary_uses_tonnes_only():
@@ -72,6 +89,10 @@ def test_database_hides_raw_rows_and_exposes_only_tonnage_summary():
     assert "weight_kg" not in sql
     assert "waste_type" not in sql
     assert "cleanup_pin_attempts" in sql
+    assert "latitude double precision" in sql
+    assert "longitude double precision" in sql
+    assert "cleanup_public_actions()" in sql
+    assert "grant execute on function public.cleanup_public_actions() to anon, authenticated" in sql
     assert ">= 5" in sql
     assert "interval '15 minutes'" in sql
 
@@ -86,6 +107,8 @@ def test_edge_function_keeps_pin_server_side_and_enforces_lock_and_origin():
     assert "cleanup_pin_status" in edge
     assert "Retry-After" in edge
     assert "weight_tonnes" in edge
+    assert "latitude" in edge
+    assert "longitude" in edge
     assert "localStorage" not in edge
 
 

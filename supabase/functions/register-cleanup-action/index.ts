@@ -110,20 +110,25 @@ Deno.serve(async (request: Request) => {
     const actionDate = String(body.action_date || '').trim();
     const placeName = String(body.place_name || '').trim();
     const weightTonnes = Number(body.weight_tonnes);
-    if (!validDate(actionDate) || !placeName || placeName.length > 120 || !Number.isFinite(weightTonnes) || weightTonnes <= 0 || weightTonnes > 10000) {
-      return response(origin, 400, { message: 'Dato, sted eller tonn er ugyldig.' });
+    const latitude = Number(body.latitude);
+    const longitude = Number(body.longitude);
+    const validCoordinates = Number.isFinite(latitude) && latitude >= -90 && latitude <= 90
+      && Number.isFinite(longitude) && longitude >= -180 && longitude <= 180;
+    if (!validDate(actionDate) || !placeName || placeName.length > 120 || !Number.isFinite(weightTonnes) || weightTonnes <= 0 || weightTonnes > 10000 || !validCoordinates) {
+      return response(origin, 400, { message: 'Dato, sted, tonn eller GPS-posisjon er ugyldig.' });
     }
 
     await serviceRequest(supabaseUrl, serviceKey, 'rpc/cleanup_clear_pin_failures', {
       method: 'POST',
       body: JSON.stringify({ p_client_hash: clientHash })
     });
-    await serviceRequest(supabaseUrl, serviceKey, 'cleanup_actions', {
+    const inserted = await serviceRequest(supabaseUrl, serviceKey, 'cleanup_actions', {
       method: 'POST',
-      headers: { Prefer: 'return=minimal' },
-      body: JSON.stringify({ action_date: actionDate, place_name: placeName, weight_tonnes: weightTonnes })
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ action_date: actionDate, place_name: placeName, weight_tonnes: weightTonnes, latitude, longitude })
     });
-    return response(origin, 201, { ok: true });
+    const action = Array.isArray(inserted) ? inserted[0] : null;
+    return response(origin, 201, { ok: true, action });
   } catch (error) {
     console.error('Cleanup registration failed.', error);
     return response(origin, 500, { message: 'Serveren kunne ikke lagre ryddeaksjonen.' });

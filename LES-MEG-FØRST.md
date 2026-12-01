@@ -42,7 +42,8 @@ Se `SEMIAUTOMATISK-OPPDATERING.md` for full veiledning.
 
 - Siktsiden og siktflisen på dykkeoversikten er fjernet.
 - Tilhørende navigasjon, JavaScript, stiler, datakildefil og tester er ryddet bort.
-- Ny side **Ryddeaksjoner** med offentlig sum av tonn og et enkelt skjema for PIN, dato, sted og tonn.
+- Ny side **Ryddeaksjoner** med offentlig sum av tonn, kart over lagrede aksjoner og et enkelt skjema for PIN, dato, sted, tonn og GPS-punkt.
+- GPS-punktet velges ved å trykke i kartet, flytte markøren eller bruke enhetens posisjon. Kartlag og zoom er de samme som på Redskapsfunn.
 - PIN-kontroll, forsøkssperre og lagring ligger på serveren. Funksjonen er avslått til den ekte Supabase-testen i `RYDDEAKSJONER-OPPSETT.md` er bestått.
 - Værkortet viser tekstlig værbeskrivelse.
 - Tidevannskortet viser klokkeslett for neste høyvann eller lavvann.
