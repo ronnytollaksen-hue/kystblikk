@@ -23,6 +23,18 @@ def test_weather_symbols_cover_main_forecast_families():
     assert run_dashboard_expression("dashboard.weatherKind(3)") == "cloud"
     assert run_dashboard_expression("dashboard.weatherKind(63)") == "rain"
     assert run_dashboard_expression("dashboard.weatherKind(73)") == "snow"
+    assert run_dashboard_expression("dashboard.weatherText(3)") == "Overskyet"
+    assert run_dashboard_expression("dashboard.weatherText(63)") == "Regn"
+    assert run_dashboard_expression("dashboard.weatherText(65)") == "Kraftig regn"
+
+
+def test_weather_card_has_a_separate_text_description_besides_temperature_and_rain():
+    page = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "dashboard.js").read_text(encoding="utf-8")
+    assert 'id="weather-value"' in page
+    assert 'id="weather-detail"' in page
+    assert 'id="weather-description"' in page
+    assert "$('#weather-description').textContent = condition" in script
 
 
 def test_weather_request_and_precipitation_summary_use_hourly_millimetres():
@@ -87,9 +99,9 @@ def test_tide_card_is_compact_and_restores_height_and_direction():
     script = (ROOT / "dashboard.js").read_text(encoding="utf-8")
     assert "Tidevann og sjø" in page
     assert "tide-chart" not in page
-    assert "Neste flo" not in page and "Neste fjære" not in page
     assert 'id="tide-value"' in page
     assert 'id="tide-trend"' in page
+    assert 'id="tide-next-extreme"' in page
     assert 'class="tide-normal-note missing"' in page
     assert "compactTideStatus" in script
 
@@ -118,6 +130,13 @@ def test_tide_movement_uses_the_next_flo_or_fjaere():
     falling = "dashboard.tideMovement([], [{flag:'low', value:-45, time:'2026-12-01T16:00:00Z'}], new Date('2026-12-01T12:00:00Z'))"
     assert run_dashboard_expression(rising) == "På vei mot flo"
     assert run_dashboard_expression(falling) == "På vei mot fjære"
+
+
+def test_next_tide_extreme_text_matches_rising_or_falling_direction():
+    high = "dashboard.nextTideExtremeText([{flag:'high', value:70, time:'2026-12-01T14:05:00Z'}], new Date('2026-12-01T12:00:00Z'))"
+    low = "dashboard.nextTideExtremeText([{flag:'low', value:-45, time:'2026-12-01T16:10:00Z'}], new Date('2026-12-01T12:00:00Z'))"
+    assert run_dashboard_expression(high).startswith("Neste høyvann kl.")
+    assert run_dashboard_expression(low).startswith("Neste lavvann kl.")
 
 
 def test_tide_movement_falls_back_to_prediction_trend():

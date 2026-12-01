@@ -36,3 +36,13 @@ Se `KARTTJENESTE-OG-BRUKSRETTIGHETER.md` for vurdering av Gule Sider, Norge i bi
 - Data som lages av importskriptet bruker feltnavnene kartet forventer.
 
 Se `SEMIAUTOMATISK-OPPDATERING.md` for full veiledning.
+
+
+## Denne oppdateringen
+
+- Ny side `sikt.html` for **Sikt i sjøen**.
+- Copernicus Marine-lag aktiveres bare etter faktisk nettlesertest av tilgang og pikseldekning ved valgt sted.
+- Havforskningsinstituttets Algestatus vises separat fra lokale dykkerrapporter.
+- Værkortet viser tekstlig værbeskrivelse.
+- Tidevannskortet viser klokkeslett for neste høyvann eller lavvann.
+- Last opp hele innholdet i denne mappen til roten av GitHub-prosjektet og behold `.github`-mappen.

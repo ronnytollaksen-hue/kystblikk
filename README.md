@@ -91,3 +91,22 @@ Se `KARTTJENESTE-OG-BRUKSRETTIGHETER.md` for tilgjengelighet og vilkår for flyf
 - Test fra byggemiljøet fikk HTTP 403 ved direkte maskinell henting. Automatisk oppdatering er derfor ikke aktivert før en stabil, dokumentert datatilgang er verifisert.
 - Havforskningsinstituttets satellittbaserte klorofyllinformasjon er forklart som en indirekte indikator. Den omregnes ikke til sikt i meter og blandes ikke med lokal dykkerrapportert sikt.
 - Et automatisk klorofyllkart er ikke aktivert fordi et stabilt, testet kartlag eller API ikke ble bekreftet. Brukeren får i stedet lenke til originalkilden.
+
+
+## Sikt i sjøen
+
+- `sikt.html` holder satellittbaserte indikatorer og lokale dykkerrapporter tydelig adskilt.
+- Copernicus Marine-produktet `OCEANCOLOUR_ATL_BGC_L3_NRT_009_111` brukes for Secchi-dybde (`ZSD`), klorofyll-a (`CHL`) og suspendert materiale (`SPM`) der variabelen og en lesbar piksel finnes.
+- Kystblikk bruker den offentlige WMTS-tjenesten. For hvert valgt punkt hentes og dekodes en kartflis, og et lag aktiveres først når det finnes ikke-transparente datapiksler i nærheten.
+- Produktets katalogdekning er 20–66°N og 46°V–13°Ø, så Karmøy ligger innenfor. Daglige 1 km-lag prøves først; et globalt 4 km gap-fylt produkt er reserve.
+- Secchi-dybde vises bare som beregnet vertikal gjennomsiktighet. Den presenteres aldri som nøyaktig horisontal dykkersikt.
+- Lokale dykkerrapporter lagres på enheten med posisjon og tidspunkt. Den tidligere lagringsnøkkelen beholdes for bakoverkompatibilitet.
+- Havforskningsinstituttets Algestatus er integrert som en separat originalkilde. Ingen automatisk lokal algekonklusjon vises fordi en stabil maskinlesbar Karmøy-strøm ikke ble bekreftet.
+- Teknisk kontroll og aktiveringsregel er dokumentert i `data/sikt-sources.json`.
+
+Kildekreditering: E.U. Copernicus Marine Service Information; DOI 10.48670/moi-00284 og, ved bruk av global reserve, DOI 10.48670/moi-00279.
+
+## Kompakte vær- og tidevannskort
+
+- Værkortet viser nå en egen tekstlig beskrivelse fra WMO-værkoden, blant annet **Overskyet**, **Regn** og **Kraftig regn**, i tillegg til temperatur, symbol og nedbørsmengde.
+- Tidevannskortet beholder vannstand, retning og avvik fra astronomisk tide, og viser i tillegg klokkeslettet for neste høyvann eller lavvann.

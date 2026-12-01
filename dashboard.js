@@ -1,5 +1,6 @@
 const DEFAULT_PLACE = { name: 'Kopervik', lat: 59.28354, lon: 5.30671 };
 const VISIBILITY_KEY = 'kystblikk-water-visibility-v1';
+const VISIBILITY_REPORTS_KEY = 'kystblikk-visibility-reports-v2';
 const PLACES_KEY = 'kystblikk-places-v1';
 const KARTVERKET_TIDE_API = 'https://vannstand.kartverket.no/tideapi.php';
 const $ = (selector) => document.querySelector(selector);
@@ -26,9 +27,14 @@ function weatherText(code) {
   if ([1, 2].includes(c)) return 'Lettskyet';
   if (c === 3) return 'Overskyet';
   if ([45, 48].includes(c)) return 'Tåke';
-  if ([51, 53, 55, 56, 57].includes(c)) return 'Yr';
-  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(c)) return 'Regn';
-  if ([71, 73, 75, 77, 85, 86].includes(c)) return 'Snø';
+  if ([51, 53, 56].includes(c)) return 'Lett yr';
+  if ([55, 57].includes(c)) return 'Kraftig yr';
+  if ([61, 80].includes(c)) return 'Lett regn';
+  if ([63, 66, 81].includes(c)) return 'Regn';
+  if ([65, 67, 82].includes(c)) return 'Kraftig regn';
+  if ([71, 77, 85].includes(c)) return 'Lett snø';
+  if ([73].includes(c)) return 'Snø';
+  if ([75, 86].includes(c)) return 'Kraftig snø';
   if ([95, 96, 99].includes(c)) return 'Tordenvær';
   return 'Værdata';
 }
@@ -233,6 +239,7 @@ function setUnavailable(source, message) {
     if (primary) primary.textContent = 'Utilgjengelig';
     const detail = card.querySelector(':scope > small');
     if (detail) detail.textContent = message;
+    card.querySelectorAll('.weather-description, .tide-next-extreme').forEach((element) => { element.textContent = '–'; });
     card.querySelectorAll('.tide-normal-note').forEach((element) => {
       element.textContent = '–';
       element.className = 'tide-normal-note missing';
@@ -258,9 +265,10 @@ function renderWeather(data, target) {
   const windLevel = windStrength(meanWind);
   $('#weather-symbol').innerHTML = weatherSymbol(kind, condition);
   $('#weather-value').textContent = `${number(temperature)} °C`;
+  $('#weather-description').textContent = condition;
   $('#weather-detail').textContent = precipitation
-    ? `${condition} · ${number(precipitation.amount)} mm neste ${precipitation.periodHours} ${precipitation.periodHours === 1 ? 'time' : 'timer'}`
-    : condition;
+    ? `${number(precipitation.amount)} mm neste ${precipitation.periodHours} ${precipitation.periodHours === 1 ? 'time' : 'timer'}`
+    : 'Ingen nedbørsmengde oppgitt for perioden';
   $('#wind-symbol').innerHTML = finite(windDirection) ? directionSymbol(windDirection, windLevel, 'wind') : '';
   $('#wind-value').textContent = `${number(meanWind)} m/s`;
   $('#gust-value').textContent = finite(gustWind) ? `${number(gustWind)} m/s` : 'Ikke tilgjengelig';
@@ -399,6 +407,12 @@ function nextTideExtreme(extremes, now = new Date()) {
     .filter((item) => ['high', 'low'].includes(item?.flag) && new Date(item.time).getTime() > nowMs)
     .sort((a, b) => new Date(a.time) - new Date(b.time))[0] || null;
 }
+function nextTideExtremeText(extremes, now = new Date()) {
+  const next = nextTideExtreme(extremes, now);
+  if (!next) return 'Neste høy- eller lavvann er ikke tilgjengelig';
+  const label = next.flag === 'high' ? 'Neste høyvann' : 'Neste lavvann';
+  return `${label} kl. ${formatTime.format(new Date(next.time))}`;
+}
 function tideMovement(predictions, extremes, now = new Date()) {
   const nextExtreme = nextTideExtreme(extremes, now);
   if (nextExtreme) return nextExtreme.flag === 'high' ? 'På vei mot flo' : 'På vei mot fjære';
@@ -436,6 +450,7 @@ function renderTide(allXml, tabXml, now = new Date()) {
   const compact = compactTideStatus(deviation);
   $('#tide-value').textContent = primary ? waterLevelMetres(primary.value) : 'Ikke tilgjengelig';
   $('#tide-trend').textContent = tideMovement(data.predictions, data.extremes, now);
+  $('#tide-next-extreme').textContent = nextTideExtremeText(data.extremes, now);
   $('#tide-normal').textContent = compact.value;
   $('#tide-normal').className = `tide-normal-note ${compact.state}`;
   setSource('tide', true, `Kartverket for ${forecastLabel(now)} · ${observation ? 'observasjon og tideprognose' : forecast ? 'vannstandsvarsel' : 'astronomisk tideprognose'}`);
@@ -461,6 +476,8 @@ async function loadConditions(place = selectedPlace, target = selectedForecastTi
   $('#conditions-mode').textContent = Math.abs(selectedForecastTime.getTime() - Date.now()) < 90 * 60000 ? 'AKKURAT NÅ' : 'PLANLAGT DYKK';
   $('#forecast-time-label').textContent = `Alle prognoser gjelder ${forecastLabel(selectedForecastTime)} ved ${place.name}`;
   $('#conditions-updated').textContent = 'Henter og kontrollerer datakilder …';
+  renderVisibility(place);
+  updateVisibilityLink(place);
   const results = await Promise.allSettled([
     fetchJson(weatherUrl(place, selectedForecastTime)), fetchJson(marineUrl(place, selectedForecastTime)), fetchText(tideUrl(place, 'all', selectedForecastTime)), fetchText(tideUrl(place, 'tab', selectedForecastTime))
   ]);
@@ -480,7 +497,29 @@ async function loadConditions(place = selectedPlace, target = selectedForecastTi
   badge.querySelector('span').textContent = sourcesOk === 3 ? 'Valgt prognose' : sourcesOk ? 'Delvis prognose' : 'Kilder utilgjengelige';
 }
 
-function renderVisibility() {
+function readVisibilityReports() {
+  try {
+    const reports = JSON.parse(localStorage.getItem(VISIBILITY_REPORTS_KEY));
+    return Array.isArray(reports) ? reports : [];
+  } catch (_) { return []; }
+}
+function distanceKm(a, b) {
+  if (!a || !b || !validCoordinates(a.lat, a.lon) || !validCoordinates(b.lat, b.lon)) return Infinity;
+  const rad = (value) => Number(value) * Math.PI / 180;
+  const dLat = rad(Number(b.lat) - Number(a.lat));
+  const dLon = rad(Number(b.lon) - Number(a.lon));
+  const value = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+}
+function renderVisibility(place = selectedPlace) {
+  const nearby = readVisibilityReports()
+    .filter((report) => finite(report.meters) && distanceKm(place, report) <= 2)
+    .sort((a, b) => new Date(b.observedAt || b.savedAt) - new Date(a.observedAt || a.savedAt))[0];
+  if (nearby) {
+    $('#visibility-value').textContent = `${number(nearby.meters)} m`;
+    $('#visibility-detail').textContent = `Lokal dykkerrapport · ${formatDateTime.format(new Date(nearby.observedAt || nearby.savedAt))} · innen 2 km`;
+    return;
+  }
   try {
     const saved = JSON.parse(localStorage.getItem(VISIBILITY_KEY));
     if (!saved || !finite(saved.meters)) return;
@@ -494,9 +533,19 @@ function bindVisibility() {
     if (input === null) return;
     const meters = Number(String(input).replace(',', '.'));
     if (!Number.isFinite(meters) || meters <= 0 || meters > 100) { window.alert('Skriv inn et tall mellom 0 og 100 meter.'); return; }
-    localStorage.setItem(VISIBILITY_KEY, JSON.stringify({ meters, savedAt: new Date().toISOString() }));
-    renderVisibility();
+    const savedAt = new Date().toISOString();
+    localStorage.setItem(VISIBILITY_KEY, JSON.stringify({ meters, savedAt }));
+    const reports = readVisibilityReports();
+    reports.push({ meters, observedAt: savedAt, savedAt, name: selectedPlace.name, lat: Number(selectedPlace.lat), lon: Number(selectedPlace.lon) });
+    localStorage.setItem(VISIBILITY_REPORTS_KEY, JSON.stringify(reports.slice(-100)));
+    renderVisibility(selectedPlace);
   });
+}
+function updateVisibilityLink(place = selectedPlace) {
+  const link = $('#visibility-link');
+  if (!link || !validCoordinates(place.lat, place.lon)) return;
+  const params = new URLSearchParams({ lat: place.lat, lon: place.lon, name: place.name || 'Valgt dykkested' });
+  link.href = `sikt.html?${params}`;
 }
 
 function locationFromPoint(lat, lon, name = '') {
@@ -658,5 +707,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint };
+  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeText, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint, distanceKm };
 }

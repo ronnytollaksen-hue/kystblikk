@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="apple-touch-icon" sizes="180x180" href="kystblikk-icon-diver-wave-180.png">
+  <link rel="icon" href="kystblikk-icon-diver-wave-192.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#00131f">
+  <meta name="description" content="Satellittbaserte siktindikatorer og lokale dykkerrapporter ved Karmøy.">
+  <title>Sikt i sjøen | Kystblikk</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgqL5xjMZgYjX8vZ7aTs=" crossorigin="">
+  <link rel="stylesheet" href="leaflet-fallback.css?v=20261201-3">
+  <link rel="stylesheet" href="styles.css?v=20261201-15">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html" aria-label="Kystblikk forside"><span class="brand-mark" aria-hidden="true"><img src="kystblikk-icon-diver-wave-512.png" alt=""></span><span><strong>Kystblikk</strong><small>Kysten. Dykket. Funnet.</small></span></a>
+    <nav class="main-nav" aria-label="Hovedmeny">
+      <a href="index.html">Dykk</a><a class="active" href="sikt.html" aria-current="page">Sikt i sjøen</a><a href="sjokart.html">Sjøkart</a><a href="skjellsanking.html">Skjellsanking</a><a href="redskapsfunn.html">Redskapsfunn</a><a href="mine-steder.html">Mine steder</a>
+    </nav>
+    <span class="data-status" id="visibility-source-status"><i></i><span>Tester satellittkilder</span></span>
+  </header>
+
+  <main>
+    <section class="subpage-hero page-hero page-hero--sikt wrap" aria-labelledby="page-title">
+      <div><p class="eyebrow">VANNGJENNOMSIKTIGHET · KARMØY</p><h1 id="page-title">Sikt i sjøen</h1><p>Se satellittbaserte indikatorer og lokale dykkerrapporter – tydelig adskilt.</p></div>
+      <button class="button primary" type="button" id="visibility-locate">Bruk min posisjon</button>
+    </section>
+
+    <section class="visibility-explainer wrap" aria-label="Slik skal siktinformasjonen tolkes">
+      <article><p class="eyebrow">SATELLITTINDIKATOR</p><h2>Overflatevann – ikke dykkersikt i meter</h2><p>Secchi-dybde, klorofyll og partikler kan si noe om vannets gjennomsiktighet. De er ikke en måling av hvor langt en dykker ser horisontalt.</p></article>
+      <article><p class="eyebrow">LOKAL OBSERVASJON</p><h2>Rapportert av dykkere</h2><p>Lokale rapporter er observasjoner fra et bestemt sted og tidspunkt. De lagres bare i nettleseren på denne enheten.</p></article>
+    </section>
+
+    <section class="visibility-map-section wrap" aria-labelledby="satellite-title">
+      <div class="section-heading dashboard-heading">
+        <div><p class="eyebrow">COPERNICUS MARINE</p><h2 id="satellite-title">Satellittbaserte siktindikatorer</h2></div>
+        <p id="visibility-place-label">Tester dekning rundt Kopervik</p>
+      </div>
+      <p class="source-note visibility-source-note">Kystblikk tester faktisk WMTS-tilgang og om kartflisen har lesbare datapiksler nær valgt sted. Et lag aktiveres først når begge testene består. Skyer, landmaskering eller midlertidig kildefeil kan gi manglende dekning.</p>
+
+      <div class="visibility-layer-panel" id="visibility-layer-panel" aria-label="Velg satellittindikator">
+        <button type="button" class="visibility-layer-button" data-indicator="zsd" disabled><strong>Secchi-dybde</strong><small>Beregnet vertikal gjennomsiktighet</small></button>
+        <button type="button" class="visibility-layer-button" data-indicator="chl" disabled><strong>Klorofyll-a</strong><small>Indikator for planteplankton</small></button>
+        <button type="button" class="visibility-layer-button" data-indicator="spm" disabled><strong>Partikler</strong><small>Suspendert materiale der tilgjengelig</small></button>
+      </div>
+
+      <div class="visibility-map-grid">
+        <div class="map-card visibility-map-card">
+          <div id="visibility-map" aria-label="Kart med satellittbaserte siktindikatorer ved Karmøy"></div>
+          <p class="chart-status" id="visibility-map-status" aria-live="polite">Starter tilgangs- og dekningstest …</p>
+        </div>
+        <div class="visibility-source-cards" aria-live="polite">
+          <article class="visibility-source-card" id="source-zsd"><span class="source-dot testing"></span><div><h3>Secchi-dybde (ZSD)</h3><p>Venter på tilgangs- og pikseltest.</p><small>Ikke horisontal sikt i meter.</small></div></article>
+          <article class="visibility-source-card" id="source-chl"><span class="source-dot testing"></span><div><h3>Klorofyll-a (CHL)</h3><p>Venter på tilgangs- og pikseltest.</p><small>Indirekte indikator for alger i overflaten.</small></div></article>
+          <article class="visibility-source-card" id="source-spm"><span class="source-dot testing"></span><div><h3>Partikler (SPM)</h3><p>Venter på tilgangs- og pikseltest.</p><small>Indirekte indikator for uklart overflatevann.</small></div></article>
+          <div class="visibility-legend" id="visibility-legend"><strong>Tegnforklaring</strong><p>Velg et tilgjengelig lag for å vise Copernicus Marine sin fargeskala.</p></div>
+        </div>
+      </div>
+      <p class="map-caution">Kartet viser siste tilgjengelige satellittprodukt. Kystnære piksler kan være påvirket av skydekke, grunt vann og land. Bruk alltid en fersk lokal dykkerrapport når den finnes.</p>
+    </section>
+
+    <section class="local-visibility-section wrap" aria-labelledby="local-reports-title">
+      <div class="section-heading dashboard-heading"><div><p class="eyebrow">LOKALE DYKKERRAPPORTER</p><h2 id="local-reports-title">Observerte forhold</h2></div><p>Lagres bare på denne enheten</p></div>
+      <div class="local-visibility-grid">
+        <form class="visibility-report-form" id="visibility-report-form">
+          <h3>Registrer lokal sikt</h3>
+          <p id="report-location-label">Sted: Kopervik</p>
+          <label for="report-meters">Observert horisontal sikt <span>(meter)</span><input id="report-meters" name="meters" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" required></label>
+          <label for="report-time">Tidspunkt<input id="report-time" name="observed-at" type="datetime-local" required></label>
+          <label for="report-note">Kort merknad <span>(valgfritt)</span><textarea id="report-note" name="note" maxlength="200" rows="3" placeholder="For eksempel klart under sprangsjiktet"></textarea></label>
+          <button class="button primary" type="submit">Lagre lokal rapport</button>
+          <small id="report-form-status" aria-live="polite"></small>
+        </form>
+        <div class="visibility-report-list" id="visibility-report-list"><p>Ingen lokale rapporter er lagret ennå.</p></div>
+      </div>
+    </section>
+
+    <section class="algae-monitoring wrap" aria-labelledby="algae-title">
+      <article class="algae-monitoring-card">
+        <div><p class="eyebrow">HAVFORSKNINGSINSTITUTTET</p><h2 id="algae-title">Algeovervåking holdes som egen kilde</h2><p>Havforskningsinstituttet samler informasjon om planteplankton fra overvåkingsaktivitet og utvalgte prøvetakingspunkt langs kysten. Kystblikk blander ikke denne informasjonen med lokale dykkerrapporter eller gjør den om til sikt i meter.</p></div>
+        <div class="algae-source-actions">
+          <a class="button primary" href="https://algestatus.hi.no/" target="_blank" rel="noopener noreferrer">Åpne Algestatus ↗</a>
+          <a class="button secondary" href="https://algestatus.hi.no/new/prosjekter/algestatus/satellittinformasjon/satellittinformasjon-klorofyllkonsentrasjoner" target="_blank" rel="noopener noreferrer">HI satellittklorofyll ↗</a>
+          <a class="button secondary" href="https://data.marine.copernicus.eu/product/OCEANCOLOUR_ATL_BGC_L3_NRT_009_111/description" target="_blank" rel="noopener noreferrer">Copernicus-produkt ↗</a>
+        </div>
+        <p class="source-note">Ingen stabil, maskinlesbar Algestatus-strøm for Karmøy ble bekreftet. Derfor vises originalkilden separat i stedet for en automatisk lokal konklusjon.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="wrap"><span>Kystblikk</span><span>Satellittindikatorer og lokale observasjoner må tolkes hver for seg.</span></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="map-layers.js?v=20261201-8" defer></script>
+  <script src="sikt.js?v=20261201-1" defer></script>
+</body>
+</html>

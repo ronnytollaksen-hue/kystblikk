@@ -204,3 +204,15 @@ Pakken er klar til å legges i roten av `ronnytollaksen-hue/kystblikk`. Reposito
 - Strømverdier konverteres bare når datakilden oppgir en kjent måleenhet. Manglende eller ukjent enhet/retning vises som utilgjengelig, ikke som et anslag.
 - Havstrøm er tydelig merket som en **modellert strømprognose** med cirka 8 km oppløsning og begrenset kystnær nøyaktighet.
 - Øvrige Kystblikk-funksjoner og KSDK-data er uendret.
+
+
+# Kystblikk – Sikt i sjøen, værtekst og neste tidevann
+
+- Ny side **Sikt i sjøen** med Copernicus Marine-lag for Secchi-dybde, klorofyll-a og partikler der faktisk datatilgang og pikseldekning består en nettlesertest.
+- Karmøy ligger innenfor den dokumenterte Nord-Atlanteren-dekningen. Lag med manglende tilgang, sky-/landmaskering eller tomme piksler aktiveres ikke.
+- Satellittindikatorer beskrives som overflateinformasjon og vises ikke som nøyaktig horisontal sikt i meter.
+- Lokale dykkerrapporter lagres separat med sted og tidspunkt. Eksisterende lokale siktdata beholdes.
+- Havforskningsinstituttets Algestatus er lagt inn som separat originalkilde uten automatisk lokal konklusjon.
+- Værkortet har fått en egen tekstlig værbeskrivelse basert på faktisk værkode.
+- Tidevannskortet viser klokkeslett for neste høyvann eller lavvann, samtidig som vannstand, retning og høyere/lavere enn normalt er beholdt.
+- Alle eksisterende KSDK-data, kart, lag, prognoser, Mine steder og oppdateringsflyt er beholdt.

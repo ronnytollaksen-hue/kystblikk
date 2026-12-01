@@ -7,10 +7,11 @@ def read(name: str) -> str:
     return (ROOT / name).read_text(encoding="utf-8")
 
 
-def test_main_navigation_has_the_five_approved_destinations():
-    for page_name in ["index.html", "sjokart.html", "skjellsanking.html", "redskapsfunn.html", "mine-steder.html"]:
+def test_main_navigation_has_the_six_approved_destinations():
+    for page_name in ["index.html", "sikt.html", "sjokart.html", "skjellsanking.html", "redskapsfunn.html", "mine-steder.html"]:
         page = read(page_name)
         assert 'href="index.html"' in page
+        assert 'href="sikt.html"' in page
         assert 'href="sjokart.html"' in page
         assert 'href="skjellsanking.html"' in page
         assert 'href="redskapsfunn.html"' in page

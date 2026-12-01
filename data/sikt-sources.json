@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-12-01T19:51:24+01:00",
+  "copernicus": {
+    "service": "https://wmts.marine.copernicus.eu/teroWmts",
+    "product_id": "OCEANCOLOUR_ATL_BGC_L3_NRT_009_111",
+    "doi": "10.48670/moi-00284",
+    "fallback_product_id": "OCEANCOLOUR_GLO_BGC_L4_NRT_009_102",
+    "fallback_doi": "10.48670/moi-00279",
+    "catalogue_extent": {
+      "south": 20,
+      "north": 66,
+      "west": -46,
+      "east": 13
+    },
+    "catalogue_resolution": "1 km",
+    "temporal_resolution": "daily",
+    "variables": ["CHL", "SPM", "ZSD", "KD490"],
+    "karmoy_in_catalogue_extent": true,
+    "activation_rule": "Each layer is activated only after the browser has fetched and decoded a non-transparent WMTS data pixel close to the selected Karmoy position.",
+    "build_environment_result": "The product catalogue, layer identifiers, public WMTS method and geographic extent were verified. Direct tile requests from the build container were blocked by its network policy, so browser-side access and pixel coverage testing remains mandatory before a layer is shown."
+  },
+  "havforskningsinstituttet": {
+    "project_url": "https://www.hi.no/hi/forskning/prosjekter/algestatus",
+    "live_url": "https://algestatus.hi.no/",
+    "chlorophyll_url": "https://algestatus.hi.no/new/prosjekter/algestatus/satellittinformasjon/satellittinformasjon-klorofyllkonsentrasjoner",
+    "integration": "Official monitoring is shown as a separate source link. No automated local status is asserted because a stable machine-readable algal-status feed for Karmoy was not verified."
+  }
+}
