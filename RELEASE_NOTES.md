@@ -1,5 +1,15 @@
 # Kystblikk - release notes
 
+## Funnår og klikkbar liste
+
+- Kartet viser 330 unike KSDK-funn fra 2021–2026.
+- Kartpunktene fargekodes etter funnår, ikke redskapstype.
+- Årsknappene fungerer både som tegnforklaring og filter.
+- **Redskapsfunn** teller unike redskaps-ID-er for ett eller flere valgte funnår og oppdateres umiddelbart.
+- Kortene under **Siste funn** er klikkbare. Et trykk åpner kartdelen, velger riktig år, zoomer til redskapets GPS-posisjon og åpner detaljvinduet.
+- Hovedsiden viser fortsatt bare antallet for inneværende år.
+- Den semiautomatiske importen beholder alle år og beskytter hvert publisert år mot utilsiktet datatap.
+
 ## Kartfiks
 
 - Leaflets kritiske kartstiler ligger nå lokalt i `leaflet-fallback.css`, slik at kartfliser og kartlag plasseres riktig selv om den eksterne stilfilen ikke lastes.

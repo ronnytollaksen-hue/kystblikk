@@ -7,41 +7,42 @@ Kjørbar nettside for Karmøy Sportsdykkerklubbs funn av tapte redskap.
 - viser **bare inneværende års antall** på hovedsiden
 - viser ett kartpunkt per unik redskaps-ID
 - viser funndato, redskapstype, dybde og bunnforhold i kartet
-- filtrerer på store teiner, små teiner, garn, ruser og annet
+- viser kartdata fra alle tilgjengelige år og fargekoder punktene etter funnår
+- filtrerer kartet på funnår
+- viser **Redskapsfunn** med totalt antall unike redskaper for ett eller flere valgte funnår
+- åpner kartet, zoomer til GPS-posisjonen og viser detaljvinduet når et kort under **Siste funn** trykkes
 - bygger `data/gear.geojson` og `data/status.json` fra Tableau-krysstabellen
-- har en daglig GitHub Actions-jobb med kontrollert reservekilde
+- oppdaterer data semiautomatisk når en kontrollert krysstabell lastes opp
 
-Den kontrollerte eksporten i `data/source/Kart Funnet.csv` inneholder 852 rader for Karmøy Sportsdykkerklubb. Fire Tableau-rader hører til samme redskap. Importen grupperer derfor på `ID` og gir 213 unike funn i 2026.
+Den kontrollerte eksporten i `data/source/Kart Funnet.csv` inneholder funn fra 2021–2026. Flere Tableau-rader kan høre til samme redskap. Importen grupperer derfor på `ID` og gir 330 unike funn: 10 i 2021, 3 i 2022, 1 i 2023, 2 i 2024, 101 i 2025 og 213 i 2026.
 
 ## Lokal kjøring
 
 ```bash
-python scripts/update_data.py --year 2026
-python -m unittest discover -s tests -v
+python scripts/update_data.py --input "data/source/Kart Funnet.csv" --all-years
+python -m pytest -q
 python -m http.server 8000
 ```
 
 Åpne `http://localhost:8000`.
 
-## Daglig oppdatering fra Tableau
+## Semiautomatisk oppdatering
 
-Arbeidsflyten `.github/workflows/update-data.yml` kjører daglig.
+Arbeidsflyten `.github/workflows/update-data.yml` starter når `data/source/Kart Funnet.csv` endres.
 
-1. Legg en stabil, filtrert Tableau CSV-adresse i repository variable `KYSTBLIKK_TABLEAU_CSV_URL`.
-2. URL-en må returnere den samme «Kart Funnet»-krysstabellen med feltene `ID`, `Dykkarklubb`, `FoundDate`, `Latitude` og `ToolType`.
-3. Når adressen virker, henter jobben fersk CSV, dedupliserer og publiserer bare dersom dataene er endret.
-4. Dersom Tableau-adressen midlertidig feiler, brukes siste kontrollerte eksport. Eksisterende kartdata blir ikke erstattet med en tom fil.
-
-Den midlertidige `vizql`-adressen fra Tableau skal ikke brukes som fast kilde; den er sesjonsavhengig. Fram til en stabil eksportadresse er bekreftet, er den vedlagte CSV-en sannhetskilden.
+1. Last ned «Kart Funnet»-krysstabellen fra Fiskeridirektoratet med alle ønskede år.
+2. Erstatt `data/source/Kart Funnet.csv` i GitHub.
+3. Arbeidsflyten kontrollerer klubb, ID, dato og koordinater, beholder alle år og bygger kartfilene.
+4. Et tidligere publisert år får ikke færre funn uten at `KYSTBLIKK_ALLOW_SHRINK=1` settes uttrykkelig.
 
 ## Filstruktur
 
 - `index.html`, `styles.css`, `app.js` - statisk GitHub Pages-app
 - `data/gear.geojson` - normaliserte kartpunkter
-- `data/status.json` - årets antall og importstatus
+- `data/status.json` - antall per år, årets antall og importstatus
 - `data/source/Kart Funnet.csv` - kontrollert reserveeksport
 - `scripts/update_data.py` - import og deduplisering
-- `tests/test_update_data.py` - kontroll av antall og felter
+- `tests/` - kontroll av import, årsfarger og kartnavigasjon
 
 ## Datakilde
 

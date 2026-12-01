@@ -56,14 +56,30 @@
         <span class="kpi-dot" aria-hidden="true"></span>
         <div><strong id="year-count">–</strong><span id="year-label">Redskaper funnet i år</span></div>
       </article>
-      <p class="summary-note">Bare årets tall vises her. Kartet nedenfor viser de samme, dedupliserte funnene.</p>
+      <article class="bodycount-card" aria-labelledby="bodycount-title">
+        <div class="bodycount-heading">
+          <div>
+            <h2 id="bodycount-title">Redskapsfunn</h2>
+            <p class="bodycount-description">Totalt antall redskaper funnet</p>
+          </div>
+          <strong class="bodycount-total" id="bodycount-count">–</strong>
+        </div>
+        <div class="bodycount-actions" aria-label="Hurtigvalg for år">
+          <button type="button" data-action="all">Velg alle</button>
+          <button type="button" data-action="none">Fjern alle</button>
+        </div>
+        <fieldset class="bodycount-years" id="bodycount-years">
+          <legend>Velg funnår som skal telles med</legend>
+        </fieldset>
+      </article>
+      <p class="summary-note">Årskortet viser fortsatt bare inneværende år. Totalen teller unike redskaper for årene du velger. Kartet nedenfor viser dedupliserte funn fra alle tilgjengelige år.</p>
     </section>
 
     <section class="map-section wrap" id="kart" aria-labelledby="map-title">
       <div class="section-copy">
         <p class="eyebrow">SJØKART</p>
         <h2 id="map-title">KSDK-funn i kartet</h2>
-        <p>Velg redskapstype. Trykk på et punkt for funndato, redskapstype, dybde og bunnforhold.</p>
+        <p>Fargene viser funnår. Velg et år, eller trykk på et punkt for funndato, redskapstype, dybde og bunnforhold.</p>
         <dl class="map-facts">
           <div><dt>Viste funn</dt><dd id="visible-count">–</dd></div>
           <div><dt>Siste funndato</dt><dd id="latest-date">–</dd></div>
@@ -71,13 +87,8 @@
         </dl>
       </div>
       <div class="map-card">
-        <div class="filter-bar" role="group" aria-label="Filtrer redskapstype">
-          <button class="filter active" type="button" data-filter="Alle" aria-pressed="true">Alle</button>
-          <button class="filter" type="button" data-filter="Stor teine" aria-pressed="false">Store teiner</button>
-          <button class="filter" type="button" data-filter="Liten teine" aria-pressed="false">Små teiner</button>
-          <button class="filter" type="button" data-filter="Garn" aria-pressed="false">Garn</button>
-          <button class="filter" type="button" data-filter="Ruse" aria-pressed="false">Ruser</button>
-          <button class="filter" type="button" data-filter="Annet" aria-pressed="false">Annet</button>
+        <div class="filter-bar" id="year-filters" role="group" aria-label="Filtrer på funnår">
+          <button class="filter active" type="button" data-filter="Alle" aria-pressed="true">Alle år</button>
         </div>
         <div id="map" aria-label="Kart over funn ved Karmøy"></div>
         <noscript><p class="map-message">JavaScript må være slått på for å vise kartet.</p></noscript>
@@ -87,7 +98,7 @@
     <section class="latest wrap" id="siste-funn" aria-labelledby="latest-title">
       <div class="section-heading">
         <div><p class="eyebrow">SIST REGISTRERT</p><h2 id="latest-title">Siste funn</h2></div>
-        <p>Dato, type, dybde og bunnforhold fra kartdataene.</p>
+        <p>Trykk på et funn for å åpne kartet, zoome inn og vise detaljene.</p>
       </div>
       <div class="latest-grid" id="latest-list" aria-live="polite"></div>
     </section>

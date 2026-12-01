@@ -1,4 +1,13 @@
-const state = { status: null, features: [], map: null, layer: null, filter: 'Alle' };
+const state = {
+  status: null,
+  features: [],
+  map: null,
+  layer: null,
+  markers: new Map(),
+  filter: 'Alle',
+  yearColors: new Map(),
+  selectedCountYears: new Set()
+};
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -45,6 +54,22 @@ function currentYearFeatures() {
   return state.features.filter((feature) => Number(feature.properties.year) === Number(year));
 }
 
+function availableYears() {
+  return [...new Set(state.features
+    .map((feature) => Number(feature.properties.year))
+    .filter(Number.isInteger))]
+    .sort((a, b) => b - a);
+}
+
+function buildYearColors() {
+  const palette = ['#64edc8', '#35c6ef', '#ffd166', '#a99bff', '#ff7c99', '#ff9f5a', '#8bd17c', '#ef88df'];
+  state.yearColors = new Map(availableYears().map((year, index) => [year, palette[index % palette.length]]));
+}
+
+function yearColor(value) {
+  return state.yearColors.get(Number(value)) || '#eefbff';
+}
+
 function updateSummary() {
   const current = currentYearFeatures();
   const year = state.status?.current_year || new Date().getFullYear();
@@ -56,11 +81,54 @@ function updateSummary() {
   $('#updated-at').textContent = generated ? `Data bygget ${formatDate.format(generated)}` : 'Oppdatering: ukjent';
 }
 
+function updateBodycount() {
+  const uniqueIds = new Set(
+    state.features
+      .filter((feature) => state.selectedCountYears.has(Number(feature.properties.year)))
+      .map((feature) => feature.id || feature.properties?.id)
+      .filter(Boolean)
+      .map(String)
+  );
+  $('#bodycount-count').textContent = formatNumber.format(uniqueIds.size);
+}
+
+function renderBodycount() {
+  const years = availableYears();
+  state.selectedCountYears = new Set(years);
+  const controls = $('#bodycount-years');
+  controls.innerHTML = years.map((year) => `<label class="year-choice">
+    <input type="checkbox" value="${year}" checked>
+    <span class="year-swatch" style="background:${yearColor(year)}" aria-hidden="true"></span>
+    <span>${year}</span>
+  </label>`).join('');
+
+  controls.addEventListener('change', (event) => {
+    if (!event.target.matches('input[type="checkbox"]')) return;
+    const year = Number(event.target.value);
+    if (event.target.checked) state.selectedCountYears.add(year);
+    else state.selectedCountYears.delete(year);
+    updateBodycount();
+  });
+
+  $('.bodycount-actions').addEventListener('click', (event) => {
+    const action = event.target.closest('button')?.dataset.action;
+    if (!action) return;
+    const selectAll = action === 'all';
+    controls.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+      input.checked = selectAll;
+    });
+    state.selectedCountYears = selectAll ? new Set(years) : new Set();
+    updateBodycount();
+  });
+  updateBodycount();
+}
+
 function popupHtml(properties) {
   return `<div class="popup">
     <h3>${escapeHtml(properties.gearDetail || properties.gearGroup)}</h3>
     <dl>
       <div><dt>Funnet</dt><dd>${escapeHtml(dateText(properties.foundDate))}</dd></div>
+      <div><dt>Funnår</dt><dd>${escapeHtml(properties.year || 'Ikke oppgitt')}</dd></div>
       <div><dt>Dybde</dt><dd>${escapeHtml(depthText(properties.depthMeters))}</dd></div>
       <div><dt>Bunn</dt><dd>${escapeHtml(properties.seabed || 'Ikke oppgitt')}</dd></div>
     </dl>
@@ -68,8 +136,7 @@ function popupHtml(properties) {
 }
 
 function markerStyle(properties) {
-  const colors = { 'Stor teine': '#31b8ec', 'Liten teine': '#67e7c1', Garn: '#ffd166', Ruse: '#9f8cff', Annet: '#ff7c99' };
-  return { radius: 7, color: '#002231', weight: 2, fillColor: colors[properties.gearDetail] || '#eefbff', fillOpacity: .92 };
+  return { radius: 7, color: '#002231', weight: 2, fillColor: yearColor(properties.year), fillOpacity: .92 };
 }
 
 function pointCoordinates(feature) {
@@ -82,19 +149,23 @@ function pointCoordinates(feature) {
 }
 
 function filteredFeatures() {
-  const current = currentYearFeatures();
-  return state.filter === 'Alle' ? current : current.filter((f) => f.properties.gearDetail === state.filter);
+  return state.filter === 'Alle'
+    ? state.features
+    : state.features.filter((feature) => String(feature.properties.year) === String(state.filter));
 }
 
 function drawMap({ fit = false } = {}) {
   if (!state.map || !window.L) return;
   if (state.layer) state.layer.remove();
   state.layer = L.layerGroup().addTo(state.map);
+  state.markers.clear();
   const visible = filteredFeatures().filter(pointCoordinates);
   visible.forEach((feature) => {
-    L.circleMarker(pointCoordinates(feature), markerStyle(feature.properties))
+    const marker = L.circleMarker(pointCoordinates(feature), markerStyle(feature.properties))
       .bindPopup(popupHtml(feature.properties))
       .addTo(state.layer);
+    const id = feature.id || feature.properties?.id;
+    if (id) state.markers.set(String(id), marker);
   });
   $('#visible-count').textContent = formatNumber.format(visible.length);
   if (fit && visible.length) {
@@ -137,7 +208,7 @@ function initMap() {
 }
 
 function renderLatest() {
-  const latest = currentYearFeatures()
+  const latest = state.features
     .slice()
     .sort((a,b) => String(b.properties.foundDate).localeCompare(String(a.properties.foundDate)))
     .slice(0, 6);
@@ -146,30 +217,71 @@ function renderLatest() {
     list.innerHTML = '<p class="sr-error">Ingen funn er tilgjengelige for året.</p>';
     return;
   }
-  list.innerHTML = latest.map(({ properties: p }) => `<article class="find-card">
+  list.innerHTML = latest.map((feature) => {
+    const p = feature.properties;
+    const id = feature.id || p.id;
+    return `<button type="button" class="find-card" data-feature-id="${escapeHtml(id)}" aria-label="Vis ${escapeHtml(p.gearDetail || p.gearGroup)} funnet ${escapeHtml(dateText(p.foundDate))} i kartet">
     <span class="date">${escapeHtml(dateText(p.foundDate))}</span>
     <h3>${escapeHtml(p.gearDetail || p.gearGroup)}</h3>
     <dl>
       <div><dt>Dybde</dt><dd>${escapeHtml(depthText(p.depthMeters))}</dd></div>
       <div><dt>Bunnforhold</dt><dd>${escapeHtml(p.seabed || 'Ikke oppgitt')}</dd></div>
     </dl>
-  </article>`).join('');
+    <span class="card-action">Vis i kart <span aria-hidden="true">→</span></span>
+  </button>`;
+  }).join('');
 }
 
-function bindFilters() {
-  $$('.filter').forEach((button) => button.addEventListener('click', () => {
-    state.filter = button.dataset.filter;
-    $$('.filter').forEach((item) => {
-      const active = item === button;
-      item.classList.toggle('active', active);
-      item.setAttribute('aria-pressed', String(active));
-    });
-    drawMap({ fit: false });
-  }));
+function setFilter(value, { fit = false } = {}) {
+  state.filter = String(value);
+  $$('.filter').forEach((item) => {
+    const active = item.dataset.filter === state.filter;
+    item.classList.toggle('active', active);
+    item.setAttribute('aria-pressed', String(active));
+  });
+  drawMap({ fit });
+}
+
+function renderYearFilters() {
+  const bar = $('#year-filters');
+  const buttons = [
+    '<button class="filter active" type="button" data-filter="Alle" aria-pressed="true">Alle år</button>',
+    ...availableYears().map((year) => `<button class="filter" type="button" data-filter="${year}" aria-pressed="false"><span class="year-swatch" style="background:${yearColor(year)}" aria-hidden="true"></span>${year}</button>`)
+  ];
+  bar.innerHTML = buttons.join('');
+  bar.addEventListener('click', (event) => {
+    const button = event.target.closest('.filter');
+    if (button && bar.contains(button)) setFilter(button.dataset.filter, { fit: true });
+  });
+}
+
+function focusFeature(featureId) {
+  const feature = state.features.find((item) => String(item.id || item.properties?.id) === String(featureId));
+  const coordinates = pointCoordinates(feature);
+  if (!feature || !coordinates || !state.map) return;
+
+  setFilter(String(feature.properties.year), { fit: false });
+  $('#kart').scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start'
+  });
+  refreshMapSize();
+
+  const openSelectedPopup = () => state.markers.get(String(featureId))?.openPopup();
+  state.map.once('moveend', openSelectedPopup);
+  state.map.flyTo(coordinates, 16, { duration: .8 });
+  window.setTimeout(openSelectedPopup, 900);
+}
+
+function bindLatest() {
+  $('#latest-list').addEventListener('click', (event) => {
+    const card = event.target.closest('.find-card');
+    if (card) focusFeature(card.dataset.featureId);
+  });
 }
 
 async function load() {
-  bindFilters();
+  bindLatest();
   try {
     const [statusResponse, geoResponse] = await Promise.all([
       fetch('data/status.json', { cache: 'no-store' }),
@@ -179,10 +291,14 @@ async function load() {
     state.status = await statusResponse.json();
     const collection = await geoResponse.json();
     state.features = uniqueFeatures(collection.features || []);
+    buildYearColors();
     updateSummary();
+    renderBodycount();
+    renderYearFilters();
     renderLatest();
     initMap();
-    setStatus('ok', `${formatNumber.format(currentYearFeatures().length)} funn i ${state.status.current_year}`);
+    const years = availableYears();
+    setStatus('ok', `${formatNumber.format(state.features.length)} funn fordelt på ${formatNumber.format(years.length)} år`);
   } catch (error) {
     console.error(error);
     setStatus('error', 'Data utilgjengelig');

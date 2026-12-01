@@ -1,25 +1,30 @@
 {
-  "generated_at": "2026-11-30T21:09:29.956888+00:00",
+  "generated_at": "2026-12-01T06:07:16.192588+00:00",
   "club": "Karmøy Sportsdykker klubb",
   "current_year": 2026,
   "current_year_count": 213,
-  "feature_count": 213,
-  "latest_found_date": "2026-11-22T00:00:00",
+  "feature_count": 330,
+  "latest_found_date": "2026-11-22T00:00:00+01:00",
   "year_counts": {
+    "2021": 10,
+    "2022": 3,
+    "2023": 1,
+    "2024": 2,
+    "2025": 101,
     "2026": 213
   },
   "gear_counts_current_year": {
-    "Annet": 3,
-    "Garn": 22,
     "Ruse": 31,
-    "Teine": 157
+    "Teine": 157,
+    "Garn": 22,
+    "Annet": 3
   },
   "gear_detail_counts_current_year": {
-    "Annet": 3,
+    "Ruse": 31,
+    "Stor teine": 84,
     "Garn": 22,
     "Liten teine": 73,
-    "Ruse": 31,
-    "Stor teine": 84
+    "Annet": 3
   },
   "deduplication": {
     "source_rows": 852,
@@ -38,5 +43,36 @@
     "schedule": "daily",
     "tableau_url_configured": false,
     "source_page": "https://www.fiskeridir.no/statistikk-tall-og-analyse/data-og-statistikk-om-turist--og-fritidsfiske/tapte-og-funne-reiskap"
+  },
+  "year": 2026,
+  "sources": {
+    "club_reports": {
+      "status": "ok",
+      "count": 330,
+      "club": "Karmøy Sportsdykker klubb",
+      "year": 2026,
+      "year_counts": {
+        "2021": 10,
+        "2022": 3,
+        "2023": 1,
+        "2024": 2,
+        "2025": 101,
+        "2026": 213
+      },
+      "categories": {
+        "Ruse": 31,
+        "Stor teine": 84,
+        "Garn": 22,
+        "Liten teine": 73,
+        "Annet": 3
+      },
+      "source": "Fritidsfiskeappen",
+      "method": "local_crosstab",
+      "url": "Kart Funnet.csv",
+      "worksheet": null,
+      "story_point": null,
+      "filters": [],
+      "checked_at": "2026-12-01T06:07:16.192588+00:00"
+    }
   }
 }

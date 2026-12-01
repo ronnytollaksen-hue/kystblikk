@@ -866,6 +866,32 @@ def dedupe_filter_validate(finds: Iterable[Find], club: str, year: int,
     return result
 
 
+def dedupe_all_years_validate(finds: Iterable[Find], club: str,
+                              previous_counts: Counter[int] | None = None) -> list[Find]:
+    """Keep every valid KSDK year while protecting each published year from data loss."""
+    club_key = norm(club)
+    unique: dict[str, Find] = {}
+    for find in finds:
+        if norm(find.club) != club_key:
+            continue
+        if not (55.0 <= find.latitude <= 72.5 and 3.0 <= find.longitude <= 32.0):
+            continue
+        unique[find.id] = find
+
+    result = sorted(unique.values(), key=lambda item: (item.found_date, item.id), reverse=True)
+    counts = Counter(find.year for find in result)
+    previous_counts = previous_counts or Counter()
+    allow_shrink = os.getenv("KYSTBLIKK_ALLOW_SHRINK", "").strip() == "1"
+    if not allow_shrink:
+        for published_year, published_count in previous_counts.items():
+            if counts[published_year] < published_count:
+                raise ImportFailure(
+                    f"Kilden ga bare {counts[published_year]} funn mot {published_count} publiserte for "
+                    f"{published_year}. Eksisterende data beholdes."
+                )
+    return result
+
+
 def read_previous(path: Path) -> tuple[int, set[int]]:
     if not path.exists():
         return 0, set()
@@ -887,6 +913,28 @@ def read_previous(path: Path) -> tuple[int, set[int]]:
         return len(features), years
     except (OSError, ValueError, TypeError):
         return 0, set()
+
+
+def read_previous_year_counts(path: Path) -> Counter[int]:
+    if not path.exists():
+        return Counter()
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        counts: Counter[int] = Counter()
+        for feature in doc.get("features", []):
+            props = feature.get("properties", {})
+            year = props.get("year")
+            if not year:
+                date = props.get("found_date") or props.get("foundDate") or props.get("date")
+                try:
+                    year = datetime.fromisoformat(str(date).replace("Z", "+00:00")).year
+                except (TypeError, ValueError):
+                    year = None
+            if year:
+                counts[int(year)] += 1
+        return counts
+    except (OSError, ValueError, TypeError):
+        return Counter()
 
 
 def atomic_json(path: Path, payload: dict[str, Any]) -> None:
@@ -962,16 +1010,19 @@ def public_source_url(value: Any) -> str:
 
 def make_status(existing: dict[str, Any], *, now: str, year: int, club: str,
                 count: int, source: dict[str, Any], categories: Counter[str],
-                latest_found_date: str = "") -> dict[str, Any]:
+                 latest_found_date: str = "", total_count: int | None = None,
+                 year_counts: Counter[int] | None = None) -> dict[str, Any]:
+    total_count = count if total_count is None else total_count
+    year_counts = year_counts or Counter({year: count})
     status = dict(existing)
     status["generated_at"] = now
-    status["feature_count"] = count
+    status["feature_count"] = total_count
     status["year"] = year
     status["club"] = club
     status["current_year"] = year
     status["current_year_count"] = count
     status["latest_found_date"] = latest_found_date
-    status["year_counts"] = {str(year): count}
+    status["year_counts"] = {str(item_year): year_counts[item_year] for item_year in sorted(year_counts)}
     status["gear_detail_counts_current_year"] = dict(categories)
     grouped_categories: Counter[str] = Counter()
     for label, value in categories.items():
@@ -980,9 +1031,10 @@ def make_status(existing: dict[str, Any], *, now: str, year: int, club: str,
     sources = dict(status.get("sources") or {})
     sources["club_reports"] = {
         "status": "ok",
-        "count": count,
+        "count": total_count,
         "club": club,
         "year": year,
+        "year_counts": {str(item_year): year_counts[item_year] for item_year in sorted(year_counts)},
         "categories": dict(categories),
         "source": SOURCE_NAME,
         "method": source.get("method"),
@@ -1001,6 +1053,7 @@ def run(args: argparse.Namespace) -> int:
     year = args.year or datetime.now(OSLO).year
     geo_path, status_path = Path(args.output), Path(args.status)
     previous_count, previous_years = read_previous(geo_path)
+    previous_year_counts = read_previous_year_counts(geo_path)
 
     if args.input:
         raw_finds = parse_crosstab(Path(args.input).read_bytes())
@@ -1008,7 +1061,10 @@ def run(args: argparse.Namespace) -> int:
     else:
         raw_finds, source = source_from_network(request_session(), year, args.club, args.page_url)
 
-    finds = dedupe_filter_validate(raw_finds, args.club, year, previous_count, previous_years)
+    if args.all_years:
+        finds = dedupe_all_years_validate(raw_finds, args.club, previous_year_counts)
+    else:
+        finds = dedupe_filter_validate(raw_finds, args.club, year, previous_count, previous_years)
     # A successful non-empty source can legitimately yield zero in a new year.
     if not raw_finds:
         raise ImportFailure("Kilden inneholdt ingen lesbare registreringer")
@@ -1018,6 +1074,7 @@ def run(args: argparse.Namespace) -> int:
         "name": "KSDK funn",
         "generated_at": now_dt.isoformat(),
         "year": year,
+        "years": sorted({find.year for find in finds}),
         "source": SOURCE_NAME,
         "features": [find.to_feature() for find in finds],
     }
@@ -1027,16 +1084,20 @@ def run(args: argparse.Namespace) -> int:
             existing_status = json.loads(status_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             pass
-    categories = Counter(find.gear_type for find in finds)
+    current_year_finds = [find for find in finds if find.year == year]
+    categories = Counter(find.gear_type for find in current_year_finds)
+    year_counts = Counter(find.year for find in finds)
     status = make_status(
         existing_status,
         now=now_dt.isoformat(),
         year=year,
         club=args.club,
-        count=len(finds),
+        count=len(current_year_finds),
         source=source,
         categories=categories,
         latest_found_date=max((find.found_date for find in finds), default=""),
+        total_count=len(finds),
+        year_counts=year_counts,
     )
     atomic_json(geo_path, geojson)
     atomic_json(status_path, status)
@@ -1045,6 +1106,8 @@ def run(args: argparse.Namespace) -> int:
         "year": year,
         "club": args.club,
         "count": len(finds),
+        "current_year_count": len(current_year_finds),
+        "year_counts": {str(item_year): year_counts[item_year] for item_year in sorted(year_counts)},
         "categories": dict(categories),
         "method": source.get("method"),
         "output": str(geo_path),
@@ -1059,6 +1122,11 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--status", default="data/status.json", help="Statusfil som appen/arbeidsflyten leser")
     result.add_argument("--club", default=os.getenv("KYSTBLIKK_CLUB", DEFAULT_CLUB))
     result.add_argument("--year", type=int, default=None, help="Standard er inneværende år i Norge")
+    result.add_argument(
+        "--all-years",
+        action="store_true",
+        help="Behold alle funnår i kartet; --year styrer fortsatt hvilket år som vises i årstallet",
+    )
     result.add_argument("--page-url", default=OFFICIAL_PAGE_URL)
     return result
 

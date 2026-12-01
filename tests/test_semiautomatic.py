@@ -22,6 +22,7 @@ def test_workflow_is_triggered_by_manual_csv_upload_only():
     assert "push:" in workflow
     assert '"data/source/Kart Funnet.csv"' in workflow
     assert '--input "data/source/Kart Funnet.csv"' in workflow
+    assert "--all-years" in workflow
     assert "schedule:" not in workflow
     assert "playwright install" not in workflow
     assert "method != \"local_crosstab\"" in workflow

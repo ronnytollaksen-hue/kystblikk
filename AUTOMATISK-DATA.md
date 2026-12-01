@@ -21,4 +21,4 @@ python scripts/update_data.py \
 python -m pytest -q tests/test_update.py tests/test_update_data.py tests/test_semiautomatic.py
 ```
 
-Den kontrollerte filen fra 30. november 2026 gir 213 unike funn: 84 store teiner, 73 små teiner, 31 ruser, 22 garn og 3 andre redskap.
+Den kontrollerte filen gir 330 unike funn fra 2021–2026. Av disse er 213 fra 2026: 84 store teiner, 73 små teiner, 31 ruser, 22 garn og 3 andre redskap.

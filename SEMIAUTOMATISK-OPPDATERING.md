@@ -15,7 +15,7 @@ Appen har en knapp som heter **Oppdater data**. Den åpner en enkel veiledning o
 
 ## Sikkerhetsregler
 
-- Bare data for Karmøy Sportsdykker klubb og inneværende år publiseres.
+- Bare data for Karmøy Sportsdykker klubb publiseres, men alle funnår i filen beholdes.
 - Hvert funn telles én gang etter unik ID.
 - ID, klubb, dato og koordinater må være gyldige.
 - I samme kalenderår avvises en fil dersom den inneholder færre funn enn det som allerede er publisert.
