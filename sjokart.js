@@ -83,8 +83,9 @@ function initializeMap() {
     return;
   }
   const selectedLocation = queryLocation();
-  const target = selectedLocation || [59.27, 5.32];
-  map = L.map('sea-map', KystblikkMapLayers.mapOptions()).setView(target, selectedLocation ? 14 : 10);
+  const target = selectedLocation || KystblikkMapLayers.DEFAULT_CENTER;
+  const zoom = selectedLocation ? 14 : KystblikkMapLayers.DEFAULT_ZOOM;
+  map = L.map('sea-map', KystblikkMapLayers.mapOptions()).setView(target, zoom);
 
   // Begge kartvisningene bruker nøyaktig samme lagoppsett. Bildeflisene har
   // bevisst ikke crossOrigin-attributt; det bevarer fungerende visning i Safari.

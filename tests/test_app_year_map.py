@@ -70,6 +70,6 @@ def test_index_uses_a_new_script_url_to_bypass_stale_browser_cache():
     canonical = (ROOT / "app.js").read_text(encoding="utf-8")
     deployed = (ROOT / "app-redskapsfunn-v2.js").read_text(encoding="utf-8")
 
-    assert 'src="app-redskapsfunn-v2.js?v=20261201-3"' in page
+    assert 'src="app-redskapsfunn-v2.js?v=20261201-4"' in page
     assert 'src="app.js"' not in page
     assert deployed == canonical

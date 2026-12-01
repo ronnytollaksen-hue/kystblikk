@@ -3,7 +3,9 @@
 
   const DEPTH_WMS_URL = 'https://wms.geonorge.no/skwms1/wms.dybdedata2';
   const DEPTH_LAYERS = 'Dybdelag,Dybdekontur,Dybdepunkt';
-  const MAP_RELEASE = '20261201-3';
+  const DEFAULT_CENTER = Object.freeze([59.28354, 5.30671]);
+  const DEFAULT_ZOOM = 12;
+  const MAP_RELEASE = '20261201-4';
 
   function leaflet() {
     if (!global.L) throw new Error('Leaflet er ikke lastet');
@@ -76,6 +78,8 @@
   const api = Object.freeze({
     DEPTH_WMS_URL,
     DEPTH_LAYERS,
+    DEFAULT_CENTER,
+    DEFAULT_ZOOM,
     MAP_RELEASE,
     mapOptions,
     createBaseLayer,

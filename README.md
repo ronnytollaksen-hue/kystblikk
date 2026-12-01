@@ -72,6 +72,8 @@ Kartverkets WMS kalles med WMS 1.1.1 og Web Mercator (`EPSG:3857`), som samsvare
 
 Begge kartene har musehjulzoom aktivert. Leaflets standardoppførsel beholder punktet under musepekeren mens det zoomes. Berøringszoom på iPhone er fortsatt aktivert.
 
+Begge kartene starter i Kopervik med samme lokale kartutsnitt. Sjøkartet kan fortsatt åpnes på et lagret sted via URL, bruke GPS-posisjon og navigeres fritt. Redskapsfunn-kartet kan fortsatt tilpasses med årfilter og zoome til et valgt funn fra **Siste funn**.
+
 ## Skjellsanking og klorofyll
 
 - `data/shellfish-status.json` inneholder en datert reserveoversikt over Mattilsynets 27 målesteder slik de ble kontrollert 1. desember 2026.

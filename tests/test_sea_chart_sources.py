@@ -40,10 +40,30 @@ def test_shared_detailed_layers_are_used_by_both_maps():
         assert "KystblikkMapLayers.createDetailedSeaLayers()" in script
         assert "KystblikkMapLayers.mapOptions(" in script
     for page in (sea_page, finds_page):
-        assert 'map-layers.js?v=20261201-3' in page
+        assert 'map-layers.js?v=20261201-4' in page
     assert "'Dybder (Kartverket)'" in finds
     assert "'Sjømerker (OpenSeaMap)'" in finds
     assert "'KSDK-funn'" in finds
+
+
+def test_both_maps_start_at_kopervik_without_disabling_navigation():
+    shared = read("map-layers.js")
+    sea_chart = read("sjokart.js")
+    finds = read("app-redskapsfunn-v2.js")
+
+    assert "const DEFAULT_CENTER = Object.freeze([59.28354, 5.30671])" in shared
+    assert "const DEFAULT_ZOOM = 12" in shared
+    assert "DEFAULT_CENTER," in shared
+    assert "DEFAULT_ZOOM," in shared
+
+    assert "selectedLocation || KystblikkMapLayers.DEFAULT_CENTER" in sea_chart
+    assert "selectedLocation ? 14 : KystblikkMapLayers.DEFAULT_ZOOM" in sea_chart
+    assert "map.flyTo(latlng, 14)" in sea_chart
+
+    assert ".setView(KystblikkMapLayers.DEFAULT_CENTER, KystblikkMapLayers.DEFAULT_ZOOM)" in finds
+    assert "drawMap({ fit: false })" in finds
+    assert "state.map.flyTo(coordinates, 16" in finds
+    assert "setFilter(button.dataset.filter, { fit: true })" in finds
 
 
 def test_mouse_wheel_zoom_is_cursor_centered_and_touch_zoom_remains_enabled():

@@ -1,5 +1,12 @@
 # Kompakt iPhone-topp og dykkerikon
 
+## Kopervik som standard kartutsnitt – 1. desember 2026
+
+- Sjøkart og Redskapsfunn starter nå på Kopervik med samme lokale zoomnivå.
+- GPS-posisjon, lagrede steder, vanlig zoom og panorering er beholdt.
+- Årsfilter og navigasjon fra **Siste funn** kan fortsatt flytte og zoome Redskapsfunn-kartet.
+- Kartdata, funndata, telling og øvrige funksjoner er uendret.
+
 - Toppseksjonen på startsiden er omtrent halvert i høyde på iPhone, med mindre overskrift, tettere luft og knapper ved siden av hverandre.
 - Appikonet bruker igjen en dykker i sideprofil over en turkis bølge.
 - Nye ikonfilnavn reduserer risikoen for at iPhone viser det gamle fyrtårnikonet fra mellomlageret.

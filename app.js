@@ -186,7 +186,8 @@ function initMap() {
     $('#map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes. Prøv å oppdatere siden.</p>';
     return;
   }
-  state.map = L.map('map', KystblikkMapLayers.mapOptions({ preferCanvas: true })).setView([59.27, 5.32], 10);
+  state.map = L.map('map', KystblikkMapLayers.mapOptions({ preferCanvas: true }))
+    .setView(KystblikkMapLayers.DEFAULT_CENTER, KystblikkMapLayers.DEFAULT_ZOOM);
   state.mapLayers = KystblikkMapLayers.createDetailedSeaLayers();
   state.mapLayers.base.addTo(state.map);
   state.mapLayers.depth.addTo(state.map);
@@ -201,7 +202,9 @@ function initMap() {
     },
     { collapsed: true }
   ).addTo(state.map);
-  drawMap({ fit: true });
+  // Behold Kopervik som første kartutsnitt. Årsfilter og «Siste funn» kan
+  // fortsatt flytte/zoome kartet når brukeren ber om det.
+  drawMap({ fit: false });
 
   // Leaflet measures the container when the map is created. Re-measure after
   // layout and on later responsive changes so tiles and points fill the card.
