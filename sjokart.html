@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="apple-touch-icon" href="kystblikk-logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" href="kystblikk-icon-192.png" type="image/png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#00131f">
   <meta name="description" content="Sjøkart for planlegging av fridykking og sportsdykking ved Karmøy.">
@@ -15,11 +16,11 @@
 </head>
 <body>
   <header class="site-header wrap">
-    <a class="brand" href="index.html" aria-label="Kystblikk forside"><span class="brand-mark" aria-hidden="true"><img src="kystblikk-logo.png" alt=""></span><span><strong>Kystblikk</strong><small>Kysten. Dykket. Funnet.</small></span></a>
+    <a class="brand" href="index.html" aria-label="Kystblikk forside"><span class="brand-mark" aria-hidden="true"><img src="kystblikk-icon-512.png" alt=""></span><span><strong>Kystblikk</strong><small>Kysten. Dykket. Funnet.</small></span></a>
     <nav class="main-nav" aria-label="Hovedmeny">
       <a href="index.html">Dykk</a><a class="active" href="sjokart.html" aria-current="page">Sjøkart</a><a href="redskapsfunn.html">Redskapsfunn</a><a href="mine-steder.html">Mine steder</a>
     </nav>
-    <span class="data-status ok"><i></i><span>Kart klart</span></span>
+    <span class="data-status" id="map-source-status"><i></i><span>Laster kart</span></span>
   </header>
   <main>
     <section class="subpage-hero wrap" aria-labelledby="page-title">
@@ -27,10 +28,10 @@
       <button class="button primary" type="button" id="locate-map">Vis min posisjon</button>
     </section>
     <section class="chart-layout wrap" aria-labelledby="chart-title">
-      <div class="section-copy"><p class="eyebrow">KART</p><h2 id="chart-title">Kysten rundt Karmøy</h2><p>Slå sjømerker av og på med lagknappen i kartet. Kartet er et planleggingsverktøy og erstatter ikke offisielle sjøkart.</p><dl class="map-facts"><div><dt>Lag</dt><dd>Grunnkart + sjømerker</dd></div><div><dt>Mine steder</dt><dd id="saved-place-count">0</dd></div><div><dt>Kilde</dt><dd>OpenStreetMap / OpenSeaMap</dd></div></dl><a class="button secondary" href="mine-steder.html">Administrer mine steder</a></div>
+      <div class="section-copy"><p class="eyebrow">KART</p><h2 id="chart-title">Kysten rundt Karmøy</h2><p>Slå dybdedata, sjømerker og lagrede steder av og på med lagknappen. Kartet er et planleggingsverktøy og erstatter ikke offisielle sjøkart.</p><dl class="map-facts"><div><dt>Lag</dt><dd>Grunnkart + dybder + sjømerker</dd></div><div><dt>Mine steder</dt><dd id="saved-place-count">0</dd></div><div><dt>Kilder</dt><dd>OpenStreetMap, Kartverket og OpenSeaMap</dd></div><div><dt>Kartprojeksjon</dt><dd>Web Mercator (EPSG:3857)</dd></div></dl><a class="button secondary" href="mine-steder.html">Administrer mine steder</a></div>
       <div class="map-card chart-card"><div id="sea-map" aria-label="Sjøkart ved Karmøy"></div><p class="chart-status" id="chart-status" aria-live="polite">Laster kart …</p></div>
     </section>
-    <section class="source wrap"><h2>Viktig om sjøkartet</h2><p>Sjømerkelaget er nyttig til planlegging, men det er ikke godkjent for navigasjon. Dybdedata og lokale forhold må kontrolleres mot offisielle og oppdaterte kilder før dykk.</p></section>
+    <section class="source wrap"><h2>Viktig om sjøkartet</h2><p>Dybdedataene kommer fra Kartverkets åpne «Sjøkart – Dybdedata WMS» og viser blant annet dybdelag, dybdekoter og dybdepunkter. Kartet er ikke et navigasjonsprodukt. Kontroller alltid offisielle sjøkart og lokale forhold før dykk.</p></section>
   </main>
   <footer class="wrap"><span>Kystblikk</span><span>Sjøkart for planlegging – ikke navigasjon</span></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>

@@ -57,3 +57,14 @@ Arbeidsflyten `.github/workflows/update-data.yml` starter når `data/source/Kart
 ## Datakilde
 
 Fiskeridirektoratet: <https://www.fiskeridir.no/statistikk-tall-og-analyse/data-og-statistikk-om-turist--og-fritidsfiske/tapte-og-funne-reiskap>
+
+
+## Sjøkart og dybdedata
+
+Sjøkart-siden bruker tre uavhengige bildelag:
+
+- **OpenStreetMap** som grunnkart.
+- **Kartverket Sjøkart – Dybdedata WMS** for `Dybdelag`, `Dybdekontur` og `Dybdepunkt`.
+- **OpenSeaMap** for sjømerker.
+
+Kartverkets WMS kalles med WMS 1.1.1 og Web Mercator (`EPSG:3857`), som samsvarer med Leaflets standardprojeksjon. Kartbildene lastes som vanlige bildeelementer uten tvungen CORS-modus. Statusen blir ikke satt til klar før grunnkartet og dybdelaget faktisk har meldt minst én lastet kartflis. Dette er et planleggingskart, ikke et navigasjonsprodukt.

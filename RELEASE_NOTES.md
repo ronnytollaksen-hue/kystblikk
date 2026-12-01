@@ -1,3 +1,15 @@
+## Bilder, iPhone-ikon og dybdekart – 1. desember 2026
+
+- Gjenopprettet den godkjente Kystblikk-logoen som lokal bildefil.
+- Lagt inn egne 180 × 180, 192 × 192 og 512 × 512 ikonfiler med nye referanser, slik at nettleser- og iPhone-ikon ikke bruker den tidligere manglende filen.
+- Erstattet den enkle strektegningen i starten med et lokalt, fotorealistisk undervannsbilde.
+- Fjernet tvungen CORS-modus fra OpenStreetMap- og OpenSeaMap-bildene. Den innstillingen kunne få iPhone/Safari til å avvise ellers gyldige kartfliser.
+- Lagt til Kartverkets «Sjøkart – Dybdedata WMS» med `Dybdelag`, `Dybdekontur` og `Dybdepunkt` i EPSG:3857 via WMS 1.1.1.
+- Kartstatus blir først grønn etter at både grunnkart og dybdedata faktisk har levert minst én kartflis.
+- Feil på grunnkart, dybdedata og sjømerker vises hver for seg. Appen sier ikke lenger at kartet er lastet bare fordi Leaflet startet.
+- Erstattet standard Leaflet-bildemarkør for valgt sted med en lokal vektormarkør, slik at det ikke vises et ødelagt markørikon.
+- KSDK-kart, værpaneler, redskapsdata og øvrige funksjoner er beholdt.
+
 ## Rettelse 1. desember 2026
 
 - Nettleseren tvinges til å laste den nye JavaScript-filen i stedet for en eldre mellomlagret versjon.

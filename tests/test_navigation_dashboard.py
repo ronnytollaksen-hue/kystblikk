@@ -59,10 +59,11 @@ def test_compact_hero_rules_remain_in_shared_styles():
     assert "font-size: clamp(2.15rem, 11.4vw, 2.9rem)" in styles
 
 
-def test_approved_logo_is_reused_for_iphone_and_manifest_without_a_variant():
+def test_approved_logo_is_reused_for_header_iphone_and_manifest():
     page = read("index.html")
     manifest = read("manifest.webmanifest")
-    assert 'rel="apple-touch-icon" href="kystblikk-logo.png"' in page
-    assert '<img src="kystblikk-logo.png" alt="">' in page
-    assert '"src": "kystblikk-logo.png"' in manifest
+    assert 'rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"' in page
+    assert '<img src="kystblikk-icon-512.png" alt="">' in page
+    assert '"src": "kystblikk-icon-192.png"' in manifest
+    assert '"src": "kystblikk-icon-512.png"' in manifest
     assert "kystblikk-logo-alt" not in manifest
