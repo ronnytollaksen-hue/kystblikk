@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#00131f">
   <meta name="description" content="Kystblikk gir en samlet oversikt for planlegging av fridykking og sportsdykking ved Karmøy.">
   <title>Dykk | Kystblikk</title>
-  <link rel="stylesheet" href="styles.css?v=20261201-9">
+  <link rel="stylesheet" href="styles.css?v=20261201-11">
 </head>
 <body>
   <header class="site-header wrap">
@@ -36,25 +36,27 @@
         <div class="hero-actions">
           <a class="button primary" href="#forhold">Se forholdene</a>
           <button class="button secondary location-button" id="use-location" type="button">Bruk min posisjon</button>
+          <button class="button secondary forecast-button" id="choose-time" type="button">Velg dato og tid</button>
         </div>
       </div>
     </section>
 
     <section class="conditions wrap" id="forhold" aria-labelledby="conditions-title">
       <div class="section-heading dashboard-heading">
-        <div><p class="eyebrow">AKKURAT NÅ</p><h2 id="conditions-title">Forhold ved <span id="place-name">Kopervik</span></h2></div>
+        <div><p class="eyebrow" id="conditions-mode">AKKURAT NÅ</p><h2 id="conditions-title">Forhold ved <span id="place-name">Kopervik</span></h2></div>
         <p id="conditions-updated">Henter og kontrollerer datakilder …</p>
       </div>
+      <p class="forecast-context" id="forecast-time-label">Alle prognoser bruker samme valgte tidspunkt.</p>
       <div class="conditions-grid" aria-live="polite">
         <article class="condition-card weather-card" data-source="weather"><div class="graphic-symbol weather-symbol" id="weather-symbol" aria-label="Værsymbol lastes"></div><p>Vær</p><strong id="weather-value">–</strong><small id="weather-detail">Tester værkilden</small></article>
         <article class="condition-card wind-card" data-source="weather"><div class="graphic-symbol direction-symbol" id="wind-symbol" aria-label="Vindretning lastes"></div><p>Vind</p><div class="condition-values"><div><span>Middelvind</span><strong id="wind-value">–</strong></div><div><span>Vindkast</span><b id="gust-value">–</b></div></div><small id="wind-detail">Tester værkilden</small></article>
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">≈</span><p>Bølger</p><strong id="wave-value">–</strong><small id="wave-detail">Tester havkilden</small></article>
         <article class="condition-card current-card" data-source="marine"><div class="graphic-symbol direction-symbol" id="current-symbol" aria-label="Strømretning lastes"></div><p>Havstrøm</p><div class="condition-values"><div><span>Strømstyrke</span><strong id="current-value">–</strong></div><div><span>Strømretning</span><b id="current-direction">–</b></div></div><small id="current-detail">Tester havkilden</small></article>
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">°</span><p>Sjøtemperatur</p><strong id="sea-temp-value">–</strong><small id="sea-temp-detail">Tester havkilden</small></article>
-        <article class="condition-card tide-card" data-source="tide"><span class="condition-icon tide-icon" aria-hidden="true">↕</span><p>Tidevann og sjø</p><strong class="tide-deviation" id="tide-normal">–</strong><small id="tide-normal-detail">Tester Kartverket</small></article>
+        <article class="condition-card tide-card" data-source="tide"><span class="condition-icon tide-icon" aria-hidden="true">↕</span><p>Tidevann og sjø</p><strong id="tide-value">–</strong><small class="tide-trend" id="tide-trend">Tester Kartverket</small><small class="tide-normal-note missing" id="tide-normal">–</small></article>
         <article class="condition-card visibility-card" data-source="local"><span class="condition-icon" aria-hidden="true">◉</span><p>Sikt i sjøen</p><strong id="visibility-value">Ikke målt</strong><small id="visibility-detail">Lokal dykkerrapport på denne enheten – ikke beregnet fra satellitt</small><button type="button" class="mini-button" id="record-visibility">Registrer sikt</button><a class="mini-button" href="skjellsanking.html#klorofyll">Om klorofyllindikator</a></article>
       </div>
-      <p class="source-note">Vær, bølger og havstrøm er prognoser. Nedbør viser forventet mengde og tidsperiode når regn er varslet. Tidevannskortet viser kort om vannstanden er høyere, lavere eller omtrent som beregnet astronomisk tide ved samme tidspunkt. Prognoser må alltid vurderes sammen med lokale forhold.</p>
+      <p class="source-note">Vær, bølger og havstrøm er prognoser. Nedbør viser forventet mengde og tidsperiode når regn er varslet. Tidevannskortet viser vannstand i meter, om sjøen er på vei mot flo eller fjære, og en kort sammenligning med beregnet astronomisk tide. Prognoser må alltid vurderes sammen med lokale forhold.</p>
     </section>
 
     <section class="planning-links wrap" aria-labelledby="planning-title">
@@ -78,7 +80,23 @@
     </section>
   </main>
 
+  <dialog class="forecast-dialog" id="forecast-dialog" aria-labelledby="forecast-dialog-title">
+    <form id="forecast-form">
+      <p class="eyebrow">PLANLAGT DYKK</p>
+      <h2 id="forecast-dialog-title">Velg dato og klokkeslett</h2>
+      <p>Alle tilgjengelige vær- og sjøprognoser oppdateres til dette tidspunktet og stedet du har valgt.</p>
+      <label for="forecast-time">Dato og tid <span>(lokal tid)</span></label>
+      <input id="forecast-time" name="forecast-time" type="datetime-local" required>
+      <small>Du kan velge et tidspunkt innen de neste 14 dagene. Datakilder kan ha kortere prognoseperiode.</small>
+      <div class="dialog-actions">
+        <button class="button primary" type="submit">Vis prognose</button>
+        <button class="button secondary" id="use-current-time" type="button">Bruk nå</button>
+        <button class="button secondary" id="cancel-forecast-time" type="button">Avbryt</button>
+      </div>
+    </form>
+  </dialog>
+
   <footer class="wrap"><span>Kystblikk</span><span>Planlegging erstatter ikke lokal risikovurdering og dykkeledelse.</span></footer>
-  <script src="dashboard.js?v=20261201-4" defer></script>
+  <script src="dashboard.js?v=20261201-6" defer></script>
 </body>
 </html>

@@ -1,3 +1,21 @@
+# Kystblikk – planlagt dykk med felles prognosetidspunkt
+
+- Ny knapp for valg av dato og klokkeslett ligger sammen med «Se forholdene» og «Bruk min posisjon».
+- Vær, vind, vindkast, bølger, havstrøm, tidevann og sjøtemperatur bruker samme valgte tidspunkt og sted.
+- Valgt prognosetidspunkt vises tydelig over kortene og i kildestatusen.
+- Kystblikk bruker timeprognoser for valgt tidspunkt og faller ikke tilbake til nåverdier når prognosen mangler.
+- Manglende data merkes som utilgjengelig for valgt tidspunkt.
+- Valg av GPS-posisjon beholder planlagt tidspunkt, mens Kopervik fortsatt er standardsted.
+- Datovelgeren støtter de neste 14 dagene; hver datakilde kan ha en kortere prognoseperiode.
+
+# Kystblikk – tidehøyde og retning i det kompakte kortet
+
+- Tidevannskortet viser igjen vannstand i meter.
+- Kortet viser om sjøen er på vei mot flo eller fjære.
+- «Høyere enn normalt», «Lavere enn normalt» eller «Som normalt» er beholdt som en liten tekst nederst i kortet.
+- Den kompakte kortstørrelsen beholdes uten graf eller omfattende detaljdata.
+- Kartverkets data, valgt GPS-posisjon og øvrige vær- og sjøfunksjoner er uendret.
+
 # Kystblikk – kompakt tidevann og nedbørsmengde
 
 - Tidevann og sjø vises nå i et vanlig kompakt kort på samme størrelse som værkortet.

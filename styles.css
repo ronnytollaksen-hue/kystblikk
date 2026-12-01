@@ -182,9 +182,11 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .dashboard-hero h1 { max-width: 560px; }
 .location-button { color: var(--ink); cursor: pointer; }
 .location-button:disabled { cursor: wait; opacity: .65; }
+.forecast-button { color: var(--ink); cursor: pointer; }
 .conditions { padding-block: 22px 64px; }
 .dashboard-heading { margin-bottom: 20px; }
 .dashboard-heading h2 span { color: var(--mint); }
+.forecast-context { margin: -7px 0 16px; padding: 9px 12px; border: 1px solid rgba(57,199,187,.28); border-radius: 11px; color: var(--ink); background: rgba(57,199,187,.07); font-size: .82rem; font-weight: 700; }
 .conditions-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .condition-card { position: relative; min-height: 178px; padding: 20px; border: 1px solid var(--line); border-radius: 19px; background: linear-gradient(145deg, var(--panel), #031b28); overflow: hidden; }
 .condition-card::after { content: ''; position: absolute; inset: auto -25px -36px auto; width: 100px; height: 100px; border-radius: 50%; background: rgba(53,198,239,.07); }
@@ -214,6 +216,16 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .source-dot.ok { background: var(--mint); }
 .source-dot.error { background: var(--danger); }
 .source-dot.waiting { background: #8098a3; }
+.forecast-dialog { width: min(520px, calc(100vw - 28px)); padding: 0; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: linear-gradient(145deg, #082b3d, #031b28); box-shadow: 0 28px 80px rgba(0,0,0,.55); }
+.forecast-dialog::backdrop { background: rgba(0,12,20,.76); backdrop-filter: blur(4px); }
+.forecast-dialog form { display: grid; gap: 13px; padding: 26px; }
+.forecast-dialog h2, .forecast-dialog p { margin: 0; }
+.forecast-dialog > form > p:not(.eyebrow), .forecast-dialog small { color: var(--muted); }
+.forecast-dialog label { margin-top: 5px; font-weight: 800; }
+.forecast-dialog label span { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.forecast-dialog input { min-height: 46px; padding: 9px 11px; border: 1px solid #2b5668; border-radius: 10px; color: var(--ink); color-scheme: dark; background: #001f2d; font: inherit; }
+.forecast-dialog input:focus { border-color: var(--mint); outline: 2px solid rgba(57,199,187,.2); }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .subpage-hero { min-height: 190px; display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 30px; padding: 34px 40px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(135deg, rgba(4,37,51,.98), rgba(0,20,31,.94)); }
 .subpage-hero h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); }
 .subpage-hero p:not(.eyebrow) { max-width: 720px; margin: 12px 0 0; color: var(--muted); }
@@ -374,6 +386,7 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
   }
+  .dashboard-hero .hero-actions .forecast-button { grid-column: 1 / -1; }
   .dashboard-hero .button {
     min-height: 34px;
     padding-inline: 9px;
@@ -577,17 +590,17 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 
 /* Compact Kartverket tide and sea card */
 .tide-card { min-height: 178px; }
-.tide-card .tide-deviation { max-width: 9ch; font-size: clamp(1.32rem, 2.5vw, 1.85rem); line-height: 1.08; letter-spacing: -.025em; }
 .tide-icon { font-size: 1.5rem; }
-.tide-deviation.positive { color: #78e4ff; }
-.tide-deviation.negative { color: #ffd76a; }
-.tide-deviation.neutral { color: var(--mint); }
-.tide-deviation.missing { color: var(--muted); }
+.tide-card .tide-trend { color: var(--ink); font-weight: 750; }
+.tide-card .tide-normal-note { margin-top: 7px; font-size: .72rem; line-height: 1.2; }
+.tide-normal-note.positive { color: #78e4ff; }
+.tide-normal-note.negative { color: #ffd76a; }
+.tide-normal-note.neutral { color: var(--mint); }
+.tide-normal-note.missing { color: var(--muted); }
 @media (max-width: 980px) { .source-status-list { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) {
   .graphic-symbol { width: 50px; height: 50px; top: 10px; right: 10px; }
   .wind-card, .current-card, .weather-card { padding-right: 60px; }
   .wind-card .condition-values, .current-card .condition-values { margin-right: -45px; }
   .tide-card { min-height: 148px; }
-  .tide-card .tide-deviation { font-size: 1.28rem; }
 }

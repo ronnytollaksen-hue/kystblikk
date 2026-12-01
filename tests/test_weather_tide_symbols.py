@@ -27,7 +27,8 @@ def test_weather_symbols_cover_main_forecast_families():
 
 def test_weather_request_and_precipitation_summary_use_hourly_millimetres():
     url = run_dashboard_expression("dashboard.weatherUrl({lat: 59.28354, lon: 5.30671})")
-    assert "hourly=precipitation" in url
+    assert "hourly=" in url and "precipitation" in url
+    assert "current=" not in url
     summary = run_dashboard_expression("dashboard.precipitationSummary({hourly:{time:['2026-12-01T13:00:00Z','2026-12-01T14:00:00Z','2026-12-01T15:00:00Z','2026-12-01T16:00:00Z','2026-12-01T17:00:00Z','2026-12-01T18:00:00Z'],precipitation:[0.2,0.4,0.8,0.6,0.7,0.5]},hourly_units:{precipitation:'mm'}}, new Date('2026-12-01T12:30:00Z'))")
     assert summary == {"amount": 3.2, "periodHours": 6}
 
@@ -60,12 +61,15 @@ def test_kartverket_tide_request_uses_mean_sea_level_and_position():
     assert "refcode=msl" in url
 
 
-def test_tide_card_is_compact_and_keeps_the_comparison_clear():
+def test_tide_card_is_compact_and_restores_height_and_direction():
     page = (ROOT / "index.html").read_text(encoding="utf-8")
     script = (ROOT / "dashboard.js").read_text(encoding="utf-8")
     assert "Tidevann og sjø" in page
     assert "tide-chart" not in page
     assert "Neste flo" not in page and "Neste fjære" not in page
+    assert 'id="tide-value"' in page
+    assert 'id="tide-trend"' in page
+    assert 'class="tide-normal-note missing"' in page
     assert "compactTideStatus" in script
 
 
@@ -81,3 +85,22 @@ def test_compact_tide_status_only_reports_higher_lower_or_normal():
     assert run_dashboard_expression("dashboard.compactTideStatus(12)")["value"] == "Høyere enn normalt"
     assert run_dashboard_expression("dashboard.compactTideStatus(-8)")["value"] == "Lavere enn normalt"
     assert run_dashboard_expression("dashboard.compactTideStatus(0)")["value"] == "Som normalt"
+
+
+def test_water_level_is_converted_from_centimetres_to_metres():
+    assert run_dashboard_expression("dashboard.waterLevelMetres(83)") == "0,83 m"
+    assert run_dashboard_expression("dashboard.waterLevelMetres(-12)") == "−0,12 m"
+
+
+def test_tide_movement_uses_the_next_flo_or_fjaere():
+    rising = "dashboard.tideMovement([], [{flag:'high', value:70, time:'2026-12-01T14:00:00Z'}], new Date('2026-12-01T12:00:00Z'))"
+    falling = "dashboard.tideMovement([], [{flag:'low', value:-45, time:'2026-12-01T16:00:00Z'}], new Date('2026-12-01T12:00:00Z'))"
+    assert run_dashboard_expression(rising) == "På vei mot flo"
+    assert run_dashboard_expression(falling) == "På vei mot fjære"
+
+
+def test_tide_movement_falls_back_to_prediction_trend():
+    rising = "dashboard.tideMovement([{value:10,time:'2026-12-01T11:50:00Z'},{value:12,time:'2026-12-01T12:10:00Z'}], [], new Date('2026-12-01T12:00:00Z'))"
+    falling = "dashboard.tideMovement([{value:12,time:'2026-12-01T11:50:00Z'},{value:10,time:'2026-12-01T12:10:00Z'}], [], new Date('2026-12-01T12:00:00Z'))"
+    assert run_dashboard_expression(rising) == "På vei mot flo"
+    assert run_dashboard_expression(falling) == "På vei mot fjære"

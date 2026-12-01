@@ -26,10 +26,10 @@ def test_start_page_is_a_general_diving_overview():
     for label in ["Vær", "Vind", "Bølger", "Tidevann", "Havstrøm", "Sjøtemperatur", "Sikt i sjøen"]:
         assert label in page
     assert "redskapsfunn.html" in page
-    assert "fetchJson(weatherUrl(place))" in script
-    assert "fetchJson(marineUrl(place))" in script
-    assert "Værsvaret mangler verdier" in script
-    assert "Havsvaret mangler verdier" in script
+    assert "fetchJson(weatherUrl(place, selectedForecastTime))" in script
+    assert "fetchJson(marineUrl(place, selectedForecastTime))" in script
+    assert "Ingen værprognose for valgt tidspunkt" in script
+    assert "Ingen sjøprognose for valgt tidspunkt" in script
 
 
 def test_gear_features_are_kept_on_the_dedicated_page():
