@@ -395,7 +395,6 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   position: relative;
   isolation: isolate;
   min-height: 330px;
-  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;

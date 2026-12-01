@@ -36,7 +36,7 @@ def test_gear_features_are_kept_on_the_dedicated_page():
     page = read("redskapsfunn.html")
     for element_id in ["bodycount-count", "bodycount-years", "year-filters", "map", "latest-list"]:
         assert f'id="{element_id}"' in page
-    assert 'src="app-redskapsfunn-v2.js?v=20261201-4"' in page
+    assert 'src="app-redskapsfunn-v2.js?v=20261201-5"' in page
     assert "Oppdater data" in page
 
 

@@ -19,11 +19,21 @@ function readPlaces() {
     return Array.isArray(places) ? places.filter((place) => Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lon))) : [];
   } catch (_) { return []; }
 }
-function queryLocation() {
-  const params = new URLSearchParams(location.search);
-  const lat = Number(params.get('lat'));
-  const lon = Number(params.get('lon'));
-  return Number.isFinite(lat) && Number.isFinite(lon) ? [lat, lon] : null;
+function queryLocation(search = location.search) {
+  const params = new URLSearchParams(search);
+  const rawLat = params.get('lat');
+  const rawLon = params.get('lon');
+
+  // Number(null) og Number('') blir 0 i JavaScript. Uten denne kontrollen
+  // ble en vanlig kartadresse derfor feilaktig tolket som koordinatene 0,0,
+  // og den valgte posisjonen overstyrte standardvisningen i Kopervik.
+  if (rawLat === null || rawLon === null || rawLat.trim() === '' || rawLon.trim() === '') return null;
+
+  const lat = Number(rawLat);
+  const lon = Number(rawLon);
+  const valid = Number.isFinite(lat) && Number.isFinite(lon)
+    && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+  return valid ? [lat, lon] : null;
 }
 function setSourceBadge(kind, text) {
   const badge = $('#map-source-status');
@@ -130,4 +140,4 @@ function locate() {
 
 document.addEventListener('DOMContentLoaded', () => { initializeMap(); $('#locate-map').addEventListener('click', locate); });
 
-if (typeof module !== 'undefined') module.exports = { sourceState, updateSourceStatus };
+if (typeof module !== 'undefined') module.exports = { sourceState, updateSourceStatus, queryLocation };

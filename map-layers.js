@@ -5,7 +5,7 @@
   const DEPTH_LAYERS = 'Dybdelag,Dybdekontur,Dybdepunkt';
   const DEFAULT_CENTER = Object.freeze([59.28354, 5.30671]);
   const DEFAULT_ZOOM = 12;
-  const MAP_RELEASE = '20261201-4';
+  const MAP_RELEASE = '20261201-5';
 
   function leaflet() {
     if (!global.L) throw new Error('Leaflet er ikke lastet');

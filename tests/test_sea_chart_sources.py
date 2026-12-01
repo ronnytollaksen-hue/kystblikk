@@ -40,7 +40,7 @@ def test_shared_detailed_layers_are_used_by_both_maps():
         assert "KystblikkMapLayers.createDetailedSeaLayers()" in script
         assert "KystblikkMapLayers.mapOptions(" in script
     for page in (sea_page, finds_page):
-        assert 'map-layers.js?v=20261201-4' in page
+        assert 'map-layers.js?v=20261201-5' in page
     assert "'Dybder (Kartverket)'" in finds
     assert "'Sjømerker (OpenSeaMap)'" in finds
     assert "'KSDK-funn'" in finds
@@ -64,6 +64,30 @@ def test_both_maps_start_at_kopervik_without_disabling_navigation():
     assert "drawMap({ fit: false })" in finds
     assert "state.map.flyTo(coordinates, 16" in finds
     assert "setFilter(button.dataset.filter, { fit: true })" in finds
+
+
+def test_missing_or_invalid_query_coordinates_do_not_override_kopervik():
+    node = r"""
+      global.document = {addEventListener: () => {}, querySelector: () => null};
+      const {queryLocation} = require('./sjokart.js');
+      const result = {
+        missing: queryLocation(''),
+        empty: queryLocation('?lat=&lon='),
+        partial: queryLocation('?lat=59.28354'),
+        invalid: queryLocation('?lat=91&lon=5.30671'),
+        kopervik: queryLocation('?lat=59.28354&lon=5.30671')
+      };
+      console.log(JSON.stringify(result));
+    """
+    result = subprocess.run(["node", "-e", node], cwd=ROOT, check=True, capture_output=True, text=True)
+    parsed = json.loads(result.stdout)
+    assert parsed == {
+        "missing": None,
+        "empty": None,
+        "partial": None,
+        "invalid": None,
+        "kopervik": [59.28354, 5.30671],
+    }
 
 
 def test_mouse_wheel_zoom_is_cursor_centered_and_touch_zoom_remains_enabled():

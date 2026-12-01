@@ -1,5 +1,14 @@
 # Kystblikk – versjonsnotater
 
+## Kopervik som pålitelig standardposisjon – 1. desember 2026
+
+- Rettet en feil der manglende `lat`- og `lon`-verdier ble tolket som koordinatene `0,0`.
+- Sjøkart åpner nå i Kopervik når adressen ikke inneholder en gyldig valgt posisjon.
+- Redskapsfunn beholder Kopervik som første kartutsnitt og tilpasses ikke automatisk til alle funn.
+- Kartfilene har fått ny versjonsmerking, slik at nettleseren laster rettelsen i stedet for en gammel mellomlagret fil.
+- Toppseksjonene på PC bruker igjen samme sentrerte maks-bredde som hovedinnholdet, med luft på sidene.
+- Den kompakte mobilhøyden og like hero-høyder på tvers av sidene er beholdt.
+
 ## Like toppseksjoner og nye sidebilder – 1. desember 2026
 
 - Alle hovedsidene bruker nå samme topphøyde og samme responsive oppførsel på telefon og datamaskin.
