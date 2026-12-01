@@ -299,10 +299,12 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .condition-values span { color: var(--muted); font-size: .72rem; font-weight: 750; }
 .condition-values strong, .condition-values b { margin: 0; color: var(--ink); font-size: 1.08rem; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
 .condition-values b { color: var(--mint); }
-.wind-card, .current-card { min-height: 198px; }
+.wind-card, .current-card, .wave-card { min-height: 198px; }
+.wave-card .wave-components { position: relative; z-index: 1; display: grid; gap: 4px; margin-top: 8px; padding-top: 7px; border-top: 1px solid #153d4d; }
+.wave-card .wave-components small { font-size: .7rem; line-height: 1.3; }
 .current-card .condition-values b { max-width: 145px; white-space: normal; text-align: right; }
 @media (max-width: 600px) {
-  .wind-card, .current-card { min-height: 180px; }
+  .wind-card, .current-card, .wave-card { min-height: 180px; }
   .condition-values > div { grid-template-columns: 1fr; gap: 2px; }
   .condition-values strong, .condition-values b { font-size: 1rem; }
   .current-card .condition-values b { max-width: none; text-align: left; }
@@ -577,7 +579,7 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .direction-svg.strength-1 .mark-1, .direction-svg.strength-2 .mark-1, .direction-svg.strength-2 .mark-2,
 .direction-svg.strength-3 .mark-1, .direction-svg.strength-3 .mark-2, .direction-svg.strength-3 .mark-3,
 .direction-svg.strength-4 .strength-mark { display: block; }
-.wind-card, .current-card, .weather-card { padding-right: 72px; }
+.wind-card, .current-card, .wave-card, .weather-card { padding-right: 72px; }
 .wind-card .condition-values, .current-card .condition-values { margin-right: -55px; }
 
 /* Keep direction arrows in a reserved heading area on tablet and desktop. */
@@ -586,6 +588,9 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .wind-card > p, .current-card > p { min-height: 52px; padding-right: 62px; }
   .wind-card .graphic-symbol, .current-card .graphic-symbol { width: 48px; height: 48px; top: 11px; right: 14px; }
   .wind-card .condition-values, .current-card .condition-values { margin-right: 0; }
+  .wave-card { padding-right: 20px; }
+  .wave-card > p { padding-right: 62px; }
+  .wave-card .graphic-symbol { width: 48px; height: 48px; top: 11px; right: 14px; }
 }
 
 /* Compact Kartverket tide and sea card */
@@ -600,7 +605,8 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 @media (max-width: 980px) { .source-status-list { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) {
   .graphic-symbol { width: 50px; height: 50px; top: 10px; right: 10px; }
-  .wind-card, .current-card, .weather-card { padding-right: 60px; }
+  .wind-card, .current-card, .wave-card, .weather-card { padding-right: 60px; }
   .wind-card .condition-values, .current-card .condition-values { margin-right: -45px; }
+  .wave-card .wave-components { margin-right: -45px; }
   .tide-card { min-height: 148px; }
 }

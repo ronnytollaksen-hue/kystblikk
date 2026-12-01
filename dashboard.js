@@ -138,6 +138,13 @@ function currentStrength(value) {
   if (Number(value) < 2) return 3;
   return 4;
 }
+function waveStrength(value) {
+  if (!finite(value)) return 0;
+  if (Number(value) < 0.5) return 1;
+  if (Number(value) < 1.25) return 2;
+  if (Number(value) < 2.5) return 3;
+  return 4;
+}
 function strengthText(level) { return ['Ukjent', 'Svak', 'Moderat', 'Sterk', 'Svært sterk'][level] || 'Ukjent'; }
 
 function weatherSymbol(kind, label) {
@@ -155,10 +162,24 @@ function weatherSymbol(kind, label) {
 function directionSymbol(degrees, level, mode) {
   if (!finite(degrees)) return '';
   const raw = Number(degrees);
-  const travel = mode === 'wind' ? (raw + 180) % 360 : raw;
+  const comesFrom = mode === 'wind' || mode === 'wave';
+  const travel = comesFrom ? (raw + 180) % 360 : raw;
   const marks = [1, 2, 3, 4].map((n) => `<path class="strength-mark mark-${n}" d="M${18 + ((n - 1) * 9)} 55v5"/>`).join('');
-  const aria = mode === 'wind' ? `Vind fra ${direction(raw)}, ${strengthText(level)}` : `Strøm mot ${direction(raw)}, ${strengthText(level)}`;
+  const aria = mode === 'wind'
+    ? `Vind fra ${direction(raw)}, ${strengthText(level)}`
+    : mode === 'wave'
+      ? `Bølger fra ${direction(raw)}, ${strengthText(level)}`
+      : `Strøm mot ${direction(raw)}, ${strengthText(level)}`;
   return `<svg class="direction-svg strength-${level}" viewBox="0 0 64 64" role="img" aria-label="${aria}"><g class="direction-rotor" transform="rotate(${travel} 32 32)"><path class="direction-shaft" d="M32 53V13"/><path class="direction-head" d="M21 25l11-12 11 12"/></g>${marks}</svg>`;
+}
+
+function waveComponentText(label, height, period, degrees) {
+  if (![height, period, degrees].some(finite)) return `${label}: ikke tilgjengelig`;
+  const parts = [];
+  if (finite(height)) parts.push(`${number(height)} m`);
+  if (finite(period)) parts.push(`${number(period)} s`);
+  if (finite(degrees)) parts.push(`fra ${direction(degrees)} (${Math.round(Number(degrees))}°)`);
+  return `${label}: ${parts.join(' · ')}`;
 }
 
 function setSource(source, ok, text) {
@@ -180,6 +201,8 @@ function setUnavailable(source, message) {
       element.textContent = '–';
       element.className = 'tide-normal-note missing';
     });
+    card.querySelectorAll('.wave-components small').forEach((element) => { element.textContent = '–'; });
+    card.querySelectorAll('.graphic-symbol').forEach((element) => { element.innerHTML = ''; });
   });
   setSource(source, false, message);
 }
@@ -216,7 +239,14 @@ function renderMarine(data, target) {
   if (index < 0) throw new Error('Ingen sjøprognose for valgt tidspunkt');
   const waveHeight = hourlyValue(data, 'wave_height', index);
   const wavePeriod = hourlyValue(data, 'wave_period', index);
+  const wavePeakPeriod = hourlyValue(data, 'wave_peak_period', index);
   const waveDirection = hourlyValue(data, 'wave_direction', index);
+  const swellHeight = hourlyValue(data, 'swell_wave_height', index);
+  const swellPeriod = hourlyValue(data, 'swell_wave_period', index);
+  const swellDirection = hourlyValue(data, 'swell_wave_direction', index);
+  const windWaveHeight = hourlyValue(data, 'wind_wave_height', index);
+  const windWavePeriod = hourlyValue(data, 'wind_wave_period', index);
+  const windWaveDirection = hourlyValue(data, 'wind_wave_direction', index);
   const seaTemp = hourlyValue(data, 'sea_surface_temperature', index);
   const currentVelocity = hourlyValue(data, 'ocean_current_velocity', index);
   const currentDirection = hourlyValue(data, 'ocean_current_direction', index);
@@ -224,8 +254,15 @@ function renderMarine(data, target) {
   const available = [waveHeight, seaTemp, currentVelocityKnots].filter(finite).length;
   if (available < 2) throw new Error('Sjøprognosen mangler verdier for valgt tidspunkt');
 
+  $('#wave-symbol').innerHTML = finite(waveDirection) ? directionSymbol(waveDirection, waveStrength(waveHeight), 'wave') : '';
   $('#wave-value').textContent = finite(waveHeight) ? `${number(waveHeight)} m` : 'Ikke tilgjengelig';
-  $('#wave-detail').textContent = finite(wavePeriod) ? `${number(wavePeriod)} s · fra ${direction(waveDirection)}` : 'Ingen bølgedata for valgt tidspunkt';
+  const periods = [];
+  if (finite(wavePeriod)) periods.push(`periode ${number(wavePeriod)} s`);
+  if (finite(wavePeakPeriod)) periods.push(`topp ${number(wavePeakPeriod)} s`);
+  if (finite(waveDirection)) periods.push(`fra ${direction(waveDirection)} (${Math.round(Number(waveDirection))}°)`);
+  $('#wave-detail').textContent = periods.length ? periods.join(' · ') : 'Ingen bølgedata for valgt tidspunkt';
+  $('#swell-detail').textContent = waveComponentText('Dønning', swellHeight, swellPeriod, swellDirection);
+  $('#wind-wave-detail').textContent = waveComponentText('Vindbølger', windWaveHeight, windWavePeriod, windWaveDirection);
   if (finite(currentVelocityKnots) && finite(currentDirection)) {
     const level = currentStrength(currentVelocityKnots);
     $('#current-symbol').innerHTML = directionSymbol(currentDirection, level, 'current');
@@ -240,7 +277,7 @@ function renderMarine(data, target) {
   }
   $('#sea-temp-value').textContent = finite(seaTemp) ? `${number(seaTemp)} °C` : 'Ikke tilgjengelig';
   $('#sea-temp-detail').textContent = finite(seaTemp) ? 'Modellert overflatetemperatur' : 'Ingen sjøtemperatur for valgt tidspunkt';
-  setSource('marine', true, `Sjøprognose for ${forecastLabel(target)}`);
+  setSource('marine', true, `Open-Meteo · nærmeste sjømodellrute · prognose for ${forecastLabel(target)}`);
 }
 
 function apiDateTime(date) {
@@ -376,8 +413,8 @@ function weatherUrl(place, target = new Date()) {
   return `https://api.open-meteo.com/v1/forecast?${params}`;
 }
 function marineUrl(place, target = new Date()) {
-  const variables = 'wave_height,wave_direction,wave_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction';
-  const params = new URLSearchParams({ latitude: place.lat, longitude: place.lon, timezone: 'Europe/Oslo', forecast_days: String(forecastDaysFor(target)), hourly: variables });
+  const variables = 'wave_height,wave_direction,wave_period,wave_peak_period,wind_wave_height,wind_wave_direction,wind_wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction';
+  const params = new URLSearchParams({ latitude: place.lat, longitude: place.lon, timezone: 'Europe/Oslo', forecast_days: String(forecastDaysFor(target)), cell_selection: 'sea', hourly: variables });
   return `https://marine-api.open-meteo.com/v1/marine?${params}`;
 }
 
@@ -491,5 +528,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, localInputValue };
+  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, localInputValue };
 }

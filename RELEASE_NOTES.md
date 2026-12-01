@@ -1,3 +1,15 @@
+# Kystblikk – lokal bølgeprognose og retningspil
+
+- Bølgekortet har fått en tydelig retningspil. Teksten viser hvor bølgene kommer fra, mens pilen peker i bevegelsesretningen.
+- Bølgeprognosen viser høyde, retning, vanlig periode og topp-periode når data finnes.
+- Dønning og vindbølger vises separat med høyde, periode og retning.
+- «Bruk min posisjon» sender GPS-koordinatene til nærmeste sjømodellrute for vær, bølger, havstrøm og tidevann.
+- Sjøprognosen foretrekker en havrute, slik at kystnære GPS-posisjoner ikke blir tolket som en landrute.
+- Valgt dato og klokkeslett for planlagt dykk beholdes når posisjonen oppdateres.
+- Open-Meteo Marine er beholdt som bølgekilde fordi den eksisterende appen allerede har fungerende tilgang til kilden, og samme dokumenterte timeprognose inneholder høyde, retning, periode, dønning og vindbølger. Kilden har om lag 5 km bølgeoppløsning.
+- MET Norway Oceanforecast ble vurdert som en mer detaljert norsk kystkilde (ned til 800 m i dekningsområdene), men den enkle punktresponsen dokumenterer høyde og retning uten den nødvendige bølgeperioden. BarentsWatch har åpne punktendepunkter, men er ikke gjort til en avhengighet.
+- Direkte kall fra byggemiljøet til både Open-Meteo og MET Norway ble blokkert med HTTP 403 av miljøets nettverksfilter. Integrasjonen er derfor begrenset til den allerede fungerende Open-Meteo-kilden, dokumenterte felt og automatiske strukturtester; appen viser tydelig «utilgjengelig» hvis nettleseren ikke får et gyldig svar.
+
 # Kystblikk – planlagt dykk med felles prognosetidspunkt
 
 - Ny knapp for valg av dato og klokkeslett ligger sammen med «Se forholdene» og «Bruk min posisjon».

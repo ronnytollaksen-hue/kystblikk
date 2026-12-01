@@ -10,6 +10,13 @@ Denne pakken erstatter den ustabile automatiske Tableau-nedlastingen med en tryg
 4. Last opp filen til `data/source/Kart Funnet.csv` i GitHub.
 5. GitHub kontrollerer og publiserer kartdataene automatisk.
 
+## Nytt i denne pakken
+
+- Retningspil for bølger.
+- Lokal bølgehøyde, retning, periode, topp-periode, dønning og vindbølger fra Open-Meteo Marine.
+- «Bruk min posisjon» bruker GPS-koordinatene og beholder valgt dato og klokkeslett for det planlagte dykket.
+- Last opp hele pakken til `main` og erstatt eksisterende filer. Arbeidsflytmappen er ellers uendret.
+
 ## Viktige endringer
 
 - `index.html` laster nå `app-redskapsfunn-v2.js`. Det unike filnavnet hindrer at nettleseren bruker en eldre mellomlagret JavaScript-versjon.

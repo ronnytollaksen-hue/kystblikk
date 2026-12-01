@@ -44,6 +44,8 @@ def test_weather_and_marine_requests_use_hourly_forecasts_not_current_values():
     assert "hourly=" in weather and "temperature_2m" in weather and "wind_gusts_10m" in weather
     assert "current=" not in weather
     assert "hourly=" in marine and "wave_height" in marine and "ocean_current_velocity" in marine
+    assert "swell_wave_height" in marine and "wind_wave_height" in marine and "wave_peak_period" in marine
+    assert "cell_selection=sea" in marine
     assert "current=" not in marine
 
 

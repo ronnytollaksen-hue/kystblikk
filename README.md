@@ -11,7 +11,9 @@ Kystblikk er nå organisert som et generelt planleggingsverktøy for fridykking 
 
 Appikonet bruker igjen dykkeren i sideprofil over en turkis bølge. Egne 180-, 192- og 512-pikselbilder med nye filnavn sørger for at iPhone og nettappmanifestet ikke gjenbruker fyrtårnikonet fra mellomlageret.
 
-Dykk-siden bruker kompakte forholdskort. Værkortet viser værsymbol og, ved regn eller yr, forventet nedbør i millimeter for tidsperioden fra værdataene. Tidevann og sjø viser kort om vannstanden er høyere, lavere eller omtrent som beregnet astronomisk tide.
+Dykk-siden bruker kompakte forholdskort. Værkortet viser værsymbol og, ved regn eller yr, forventet nedbør i millimeter for tidsperioden fra værdataene. Bølgekortet viser retningspil, høyde, periode, topp-periode, dønning og vindbølger fra nærmeste sjømodellrute. Tidevann og sjø viser kort om vannstanden er høyere, lavere eller omtrent som beregnet astronomisk tide.
+
+Bølgeprognosen kommer fra Open-Meteo Marine, som leverer timeverdier for høyde, retning og periode samt separate felt for dønning og vindbølger. Forespørselen bruker valgt GPS-posisjon, valgt dato og klokkeslett og ber uttrykkelig om nærmeste havrute. Bølgemodellen har om lag 5 km oppløsning og må ikke brukes som eneste grunnlag for kystnær navigasjon eller dykkeledelse.
 
 Kjørbar nettside for Karmøy Sportsdykkerklubbs funn av tapte redskap.
 

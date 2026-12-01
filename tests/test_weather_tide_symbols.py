@@ -44,6 +44,27 @@ def test_wind_and_current_have_four_visual_strength_levels():
     assert run_dashboard_expression("dashboard.currentStrength(2.5)") == 4
 
 
+def test_wave_arrow_and_local_wave_components_are_available():
+    page = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "dashboard.js").read_text(encoding="utf-8")
+    assert 'id="wave-symbol"' in page
+    assert 'id="swell-detail"' in page
+    assert 'id="wind-wave-detail"' in page
+    assert "directionSymbol(waveDirection, waveStrength(waveHeight), 'wave')" in script
+    assert run_dashboard_expression("dashboard.waveStrength(0.3)") == 1
+    assert run_dashboard_expression("dashboard.waveStrength(0.8)") == 2
+    assert run_dashboard_expression("dashboard.waveStrength(1.8)") == 3
+    assert run_dashboard_expression("dashboard.waveStrength(3.0)") == 4
+    text = run_dashboard_expression("dashboard.waveComponentText('Dønning', 1.2, 8.4, 225)")
+    assert text == "Dønning: 1,2 m · 8,4 s · fra SV (225°)"
+
+
+def test_wave_arrow_points_towards_travel_but_labels_source_direction():
+    svg = run_dashboard_expression("dashboard.directionSymbol(90, 2, 'wave')")
+    assert 'rotate(270 32 32)' in svg
+    assert 'Bølger fra Ø, Moderat' in svg
+
+
 def test_desktop_direction_arrows_have_reserved_space_away_from_values():
     styles = (ROOT / "styles.css").read_text(encoding="utf-8")
     assert "@media (min-width: 601px)" in styles
