@@ -10,8 +10,8 @@
   <title>Redskapsfunn | Kystblikk</title>
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgqL5xjMZgYjX8vZ7aTs=" crossorigin="">
-  <link rel="stylesheet" href="leaflet-fallback.css">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="leaflet-fallback.css?v=20261201-3">
+  <link rel="stylesheet" href="styles.css?v=20261201-3">
 </head>
 <body>
   <header class="site-header wrap">
@@ -88,11 +88,12 @@
       <div class="section-copy">
         <p class="eyebrow">SJØKART</p>
         <h2 id="map-title">KSDK-funn i kartet</h2>
-        <p>Fargene viser funnår. Velg et år, eller trykk på et punkt for funndato, redskapstype, dybde og bunnforhold.</p>
+        <p>Kartet bruker de samme dybdekotene, dybdepunktene og sjømerkene som Sjøkart. Fargene viser funnår. Velg et år, eller trykk på et punkt for detaljer.</p>
         <dl class="map-facts">
           <div><dt>Viste funn</dt><dd id="visible-count">–</dd></div>
           <div><dt>Siste funndato</dt><dd id="latest-date">–</dd></div>
           <div><dt>Datakilde</dt><dd>Fritidsfiskeappen</dd></div>
+          <div><dt>Kartlag</dt><dd>OpenStreetMap, Kartverket og OpenSeaMap</dd></div>
         </dl>
       </div>
       <div class="map-card">
@@ -124,6 +125,7 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="app-redskapsfunn-v2.js" defer></script>
+  <script src="map-layers.js?v=20261201-3" defer></script>
+  <script src="app-redskapsfunn-v2.js?v=20261201-3" defer></script>
 </body>
 </html>

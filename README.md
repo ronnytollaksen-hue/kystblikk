@@ -4,7 +4,7 @@ Kystblikk er nå organisert som et generelt planleggingsverktøy for fridykking 
 
 - `index.html` – **Dykk**, startside med validerte vær- og sjøforhold.
 - `sjokart.html` – **Sjøkart** med sjømerker, posisjon og lagrede steder.
-- `redskapsfunn.html` – **Redskapsfunn** med alle eksisterende KSDK-funksjoner og data.
+- `redskapsfunn.html` – **Redskapsfunn** med samme detaljerte dybdekart som Sjøkart og alle eksisterende KSDK-funksjoner og data.
 - `mine-steder.html` – **Mine steder**, lagret lokalt på brukerens enhet.
 - `oppdater.html` – semiautomatisk oppdatering av KSDK-data.
 
@@ -61,10 +61,12 @@ Fiskeridirektoratet: <https://www.fiskeridir.no/statistikk-tall-og-analyse/data-
 
 ## Sjøkart og dybdedata
 
-Sjøkart-siden bruker tre uavhengige bildelag:
+Sjøkart og Redskapsfunn bruker den samme konfigurasjonen i `map-layers.js` med tre uavhengige bildelag:
 
 - **OpenStreetMap** som grunnkart.
 - **Kartverket Sjøkart – Dybdedata WMS** for `Dybdelag`, `Dybdekontur` og `Dybdepunkt`.
 - **OpenSeaMap** for sjømerker.
 
 Kartverkets WMS kalles med WMS 1.1.1 og Web Mercator (`EPSG:3857`), som samsvarer med Leaflets standardprojeksjon. Kartbildene lastes som vanlige bildeelementer uten tvungen CORS-modus. Statusen blir ikke satt til klar før grunnkartet og dybdelaget faktisk har meldt minst én lastet kartflis. Dette er et planleggingskart, ikke et navigasjonsprodukt.
+
+Begge kartene har musehjulzoom aktivert. Leaflets standardoppførsel beholder punktet under musepekeren mens det zoomes. Berøringszoom på iPhone er fortsatt aktivert.

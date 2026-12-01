@@ -35,17 +35,19 @@ def test_gear_features_are_kept_on_the_dedicated_page():
     page = read("redskapsfunn.html")
     for element_id in ["bodycount-count", "bodycount-years", "year-filters", "map", "latest-list"]:
         assert f'id="{element_id}"' in page
-    assert 'src="app-redskapsfunn-v2.js"' in page
+    assert 'src="app-redskapsfunn-v2.js?v=20261201-3"' in page
     assert "Oppdater data" in page
 
 
 def test_sea_chart_and_local_places_are_available():
     chart = read("sjokart.html")
     chart_script = read("sjokart.js")
+    shared_layers = read("map-layers.js")
     places = read("mine-steder.html")
     places_script = read("mine-steder.js")
     assert 'id="sea-map"' in chart
-    assert "tiles.openseamap.org/seamark" in chart_script
+    assert "KystblikkMapLayers.createDetailedSeaLayers()" in chart_script
+    assert "tiles.openseamap.org/seamark" in shared_layers
     assert "kystblikk-places-v1" in chart_script
     assert 'id="place-form"' in places
     assert "localStorage.setItem" in places_script

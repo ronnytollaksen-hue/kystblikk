@@ -1,6 +1,4 @@
 const PLACES_KEY = 'kystblikk-places-v1';
-const DEPTH_WMS_URL = 'https://wms.geonorge.no/skwms1/wms.dybdedata2';
-const DEPTH_LAYERS = 'Dybdelag,Dybdekontur,Dybdepunkt';
 const SOURCE_TIMEOUT_MS = 15000;
 const $ = (selector) => document.querySelector(selector);
 let map;
@@ -78,7 +76,7 @@ function monitorLayer(layer, key) {
   return layer;
 }
 function initializeMap() {
-  if (!window.L) {
+  if (!window.L || !window.KystblikkMapLayers) {
     $('#sea-map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes.</p>';
     $('#chart-status').textContent = 'Kartet er utilgjengelig';
     setSourceBadge('error', 'Kart utilgjengelig');
@@ -86,31 +84,14 @@ function initializeMap() {
   }
   const selectedLocation = queryLocation();
   const target = selectedLocation || [59.27, 5.32];
-  map = L.map('sea-map', { zoomControl: true, scrollWheelZoom: false }).setView(target, selectedLocation ? 14 : 10);
+  map = L.map('sea-map', KystblikkMapLayers.mapOptions()).setView(target, selectedLocation ? 14 : 10);
 
-  // Do not set crossOrigin on image tiles. These layers can be displayed safely
-  // cross-origin without CORS headers; forcing anonymous CORS makes iOS/Safari
-  // reject otherwise valid map images.
-  const base = monitorLayer(L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-  }), 'base').addTo(map);
-  const depth = monitorLayer(L.tileLayer.wms(DEPTH_WMS_URL, {
-    layers: DEPTH_LAYERS,
-    styles: '',
-    format: 'image/png',
-    transparent: true,
-    version: '1.1.1',
-    crs: L.CRS.EPSG3857,
-    maxZoom: 18,
-    opacity: .92,
-    attribution: 'Dybdedata &copy; <a href="https://www.kartverket.no/">Kartverket</a>'
-  }), 'depth').addTo(map);
-  const seamarks = monitorLayer(L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {
-    maxZoom: 18,
-    opacity: .9,
-    attribution: 'Sjømerker &copy; <a href="https://www.openseamap.org">OpenSeaMap</a>'
-  }), 'seamarks').addTo(map);
+  // Begge kartvisningene bruker nøyaktig samme lagoppsett. Bildeflisene har
+  // bevisst ikke crossOrigin-attributt; det bevarer fungerende visning i Safari.
+  const sharedLayers = KystblikkMapLayers.createDetailedSeaLayers();
+  const base = monitorLayer(sharedLayers.base, 'base').addTo(map);
+  const depth = monitorLayer(sharedLayers.depth, 'depth').addTo(map);
+  const seamarks = monitorLayer(sharedLayers.seamarks, 'seamarks').addTo(map);
 
   const placeLayer = L.layerGroup().addTo(map);
   const places = readPlaces();
@@ -148,4 +129,4 @@ function locate() {
 
 document.addEventListener('DOMContentLoaded', () => { initializeMap(); $('#locate-map').addEventListener('click', locate); });
 
-if (typeof module !== 'undefined') module.exports = { DEPTH_WMS_URL, DEPTH_LAYERS, sourceState, updateSourceStatus };
+if (typeof module !== 'undefined') module.exports = { sourceState, updateSourceStatus };

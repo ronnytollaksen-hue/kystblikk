@@ -3,6 +3,8 @@ const state = {
   features: [],
   map: null,
   layer: null,
+  mapLayers: null,
+  layerControl: null,
   markers: new Map(),
   filter: 'Alle',
   yearColors: new Map(),
@@ -156,8 +158,8 @@ function filteredFeatures() {
 
 function drawMap({ fit = false } = {}) {
   if (!state.map || !window.L) return;
-  if (state.layer) state.layer.remove();
-  state.layer = L.layerGroup().addTo(state.map);
+  if (!state.layer) state.layer = L.layerGroup().addTo(state.map);
+  else state.layer.clearLayers();
   state.markers.clear();
   const visible = filteredFeatures().filter(pointCoordinates);
   visible.forEach((feature) => {
@@ -180,18 +182,25 @@ function refreshMapSize() {
 }
 
 function initMap() {
-  if (!window.L) {
+  if (!window.L || !window.KystblikkMapLayers) {
     $('#map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes. Prøv å oppdatere siden.</p>';
     return;
   }
-  state.map = L.map('map', { zoomControl: true, scrollWheelZoom: false, preferCanvas: true }).setView([59.27, 5.32], 10);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 18,
-    crossOrigin: true,
-    keepBuffer: 4,
-    updateWhenIdle: true,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-  }).addTo(state.map);
+  state.map = L.map('map', KystblikkMapLayers.mapOptions({ preferCanvas: true })).setView([59.27, 5.32], 10);
+  state.mapLayers = KystblikkMapLayers.createDetailedSeaLayers();
+  state.mapLayers.base.addTo(state.map);
+  state.mapLayers.depth.addTo(state.map);
+  state.mapLayers.seamarks.addTo(state.map);
+  state.layer = L.layerGroup().addTo(state.map);
+  state.layerControl = L.control.layers(
+    { 'OpenStreetMap grunnkart': state.mapLayers.base },
+    {
+      'Dybder (Kartverket)': state.mapLayers.depth,
+      'Sjømerker (OpenSeaMap)': state.mapLayers.seamarks,
+      'KSDK-funn': state.layer
+    },
+    { collapsed: true }
+  ).addTo(state.map);
   drawMap({ fit: true });
 
   // Leaflet measures the container when the map is created. Re-measure after

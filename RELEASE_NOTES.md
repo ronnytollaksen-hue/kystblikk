@@ -1,3 +1,12 @@
+## Chrome, musehjul og felles dybdekart – 1. desember 2026
+
+- Sjøkart og Redskapsfunn bruker nå én felles kartkonfigurasjon for grunnkart, Kartverkets dybdelag og sjømerker.
+- Kartverkets WMS-forespørsler sendes konsekvent med WMS 1.1.1, EPSG:3857 og store parameternavn for bedre kompatibilitet i Chrome.
+- Versjonsnummer på lokale kartfiler tvinger Chrome til å hente den nye konfigurasjonen i stedet for en eldre mellomlagret fil.
+- Musehjulet zoomer inn og ut rundt musepekeren i begge kartene. Berøringszoom på iPhone er beholdt.
+- Redskapsfunn har fått dybdelag, dybdekoter, dybdepunkter og sjømerker uten å endre KSDK-markører, årsfarger, årfilter eller zoom fra Siste funn.
+- Kartfliser bruker fortsatt ikke tvungen CORS-modus, slik at den fungerende iPhone-visningen bevares.
+
 ## Bilder, iPhone-ikon og dybdekart – 1. desember 2026
 
 - Gjenopprettet den godkjente Kystblikk-logoen som lokal bildefil.

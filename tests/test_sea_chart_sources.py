@@ -14,7 +14,7 @@ def read(name: str) -> str:
 
 
 def test_depth_wms_uses_verified_layers_and_leaflet_projection():
-    script = read("sjokart.js")
+    script = read("map-layers.js")
     assert "https://wms.geonorge.no/skwms1/wms.dybdedata2" in script
     assert "Dybdelag,Dybdekontur,Dybdepunkt" in script
     assert "L.tileLayer.wms" in script
@@ -22,12 +22,46 @@ def test_depth_wms_uses_verified_layers_and_leaflet_projection():
     assert "crs: L.CRS.EPSG3857" in script
     assert "format: 'image/png'" in script
     assert "transparent: true" in script
+    assert "uppercase: true" in script
 
 
 def test_image_tiles_do_not_force_cors_mode_on_iphone():
-    script = read("sjokart.js")
+    script = read("map-layers.js") + read("sjokart.js") + read("app-redskapsfunn-v2.js")
     assert "crossOrigin: true" not in script
     assert "crossorigin:" not in script.lower()
+
+
+def test_shared_detailed_layers_are_used_by_both_maps():
+    sea_chart = read("sjokart.js")
+    finds = read("app-redskapsfunn-v2.js")
+    sea_page = read("sjokart.html")
+    finds_page = read("redskapsfunn.html")
+    for script in (sea_chart, finds):
+        assert "KystblikkMapLayers.createDetailedSeaLayers()" in script
+        assert "KystblikkMapLayers.mapOptions(" in script
+    for page in (sea_page, finds_page):
+        assert 'map-layers.js?v=20261201-3' in page
+    assert "'Dybder (Kartverket)'" in finds
+    assert "'Sjømerker (OpenSeaMap)'" in finds
+    assert "'KSDK-funn'" in finds
+
+
+def test_mouse_wheel_zoom_is_cursor_centered_and_touch_zoom_remains_enabled():
+    shared = read("map-layers.js")
+    assert "scrollWheelZoom: true" in shared
+    assert "scrollWheelZoom: 'center'" not in shared
+    assert "touchZoom: true" in shared
+    assert "wheelDebounceTime" in shared
+    assert "wheelPxPerZoomLevel" in shared
+
+
+def test_redskapsfunn_keeps_stable_marker_layer_for_filters_and_latest_find_zoom():
+    script = read("app-redskapsfunn-v2.js")
+    assert "state.layer.clearLayers()" in script
+    assert "state.layer = L.layerGroup().addTo(state.map)" in script
+    assert "setFilter(String(feature.properties.year), { fit: false })" in script
+    assert "state.map.flyTo(coordinates, 16" in script
+    assert "state.markers.get(String(featureId))?.openPopup()" in script
 
 
 def test_map_is_only_marked_ready_after_real_tiles_load():
