@@ -517,6 +517,7 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .page-hero--mine-steder { --hero-image: url('kystblikk-hero-mine-steder.jpg'); --hero-position: center 50%; }
 .page-hero--skjellsanking { --hero-image: url('kystblikk-hero-skjellsanking.jpg'); --hero-position: center 55%; }
 .page-hero--update { --hero-image: url('kystblikk-hero-redskapsfunn.jpg'); --hero-position: center 52%; }
+.page-hero--profil { --hero-image: url('kystblikk-hero-mine-steder.jpg'); --hero-position: center 50%; }
 
 .hero.page-hero,
 .subpage-hero.page-hero { min-height: 330px; }
@@ -859,3 +860,26 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .direction-values b { font-size: .6rem; }
   .direction-values em { font-size: .68rem; }
 }
+
+
+/* Login and profile (profil.html) */
+.account-link.active { color: #00242c; background: var(--mint); border-color: var(--mint); }
+.form-message { min-height: 1.2em; margin: 14px 0 0; color: var(--muted); font-size: .86rem; }
+.form-message.error { color: var(--danger); }
+.login-buttons .button { cursor: pointer; border: 0; }
+.login-facebook { color: #fff; background: #1877f2; box-shadow: none; }
+.profile-identity { display: flex; align-items: center; gap: 16px; }
+.profile-identity img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--line); }
+.profile-identity h3 { margin: 0 0 4px; }
+.profile-identity p, .profile-identity small { margin: 0; color: var(--muted); }
+
+/* Data deletion (slett-data.html) */
+.deletion-list, .deletion-steps { margin: 12px 0; padding-left: 20px; color: var(--muted); line-height: 1.55; }
+.deletion-steps li { margin-bottom: 12px; }
+.deletion-steps strong, .deletion-list strong { color: var(--ink); }
+.delete-account, .delete-confirm { margin-top: 18px; }
+.delete-confirm { padding: 16px; border: 1px solid var(--danger); border-radius: 14px; }
+.danger-confirm { color: #fff; background: var(--danger); box-shadow: none; }
+.profile-delete-link { margin: 18px 0 0; font-size: .84rem; }
+.delete-contact { margin-top: 18px; color: var(--muted); font-size: .86rem; }
+.danger-button.button { cursor: pointer; }

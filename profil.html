@@ -27,7 +27,7 @@
     <section class="places-layout wrap">
       <section class="place-form" id="login-panel" aria-labelledby="login-title" hidden>
         <p class="eyebrow">LOGG INN</p><h2 id="login-title">Logg inn på Kystblikk</h2>
-        <p>Vi henter navn og profilbilde fra kontoen du logger inn med. Du kan endre dem etterpå.</p>
+        <p>Vi henter navn og profilbilde fra kontoen du logger inn med. Du kan endre dem etterpå. <a href="slett-data.html">Slik sletter du dataene dine.</a></p>
         <div class="form-actions login-buttons" id="login-buttons"></div>
         <p class="form-message" id="login-message" aria-live="polite"></p>
       </section>
@@ -39,6 +39,7 @@
         <label>Om deg<textarea id="profile-bio" name="bio" maxlength="500" rows="4" placeholder="Fridykker, sportsdykker, hva du liker å dykke etter …"></textarea></label>
         <div class="form-actions"><button class="button secondary" type="button" id="sign-out">Logg ut</button><button class="button primary" type="submit">Lagre profil</button></div>
         <p class="form-message" id="profile-message" aria-live="polite"></p>
+        <p class="profile-delete-link"><a href="slett-data.html">Slett kontoen og dataene dine</a></p>
       </form>
       <section class="saved-places profile-card" id="account-card" aria-labelledby="account-title" hidden>
         <div class="section-heading"><div><p class="eyebrow">KONTO</p><h2 id="account-title">Innlogget</h2></div></div>
@@ -48,7 +49,7 @@
   </main>
   <footer class="wrap"><span>Kystblikk</span><span>Profilen lagres i Kystblikks database og vises bare for deg.</span></footer>
   <script src="https://unpkg.com/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin=""></script>
-  <script src="supabase-config.js?v=20261202-1"></script>
+  <script src="supabase-config.js?v=20261203-1"></script>
   <script src="profil.js?v=20261202-1" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>

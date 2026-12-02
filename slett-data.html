@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="apple-touch-icon" sizes="180x180" href="kystblikk-icon-diver-wave-180.png">
+  <link rel="icon" href="kystblikk-icon-diver-wave-192.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#00131f">
+  <meta name="description" content="Slik sletter du kontoen og dataene dine i Kystblikk.">
+  <title>Slett dataene dine | Kystblikk</title>
+  <link rel="stylesheet" href="styles.css?v=20261202-4">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html" aria-label="Kystblikk forside"><span class="brand-mark" aria-hidden="true"><img src="kystblikk-icon-diver-wave-512.png" alt=""></span><span><strong>Kystblikk</strong><small>Kysten. Dykket. Funnet.</small></span></a>
+    <nav class="main-nav" aria-label="Hovedmeny">
+      <a href="index.html">Dykk</a><a href="sjokart.html">Sjøkart</a><a href="redskapsfunn.html">Redskapsfunn</a><a href="ryddeaksjoner.html">Ryddeaksjoner</a><a href="skjellsanking.html">Skjellsanking</a><a href="mine-steder.html">Mine steder</a>
+    </nav>
+    <div class="header-actions">
+      <span class="data-status" id="delete-status"><i></i><span>Sjekker innlogging</span></span>
+      <a class="update-button account-link" href="profil.html">Logg inn</a>
+    </div>
+  </header>
+  <main>
+    <section class="subpage-hero page-hero page-hero--profil wrap" aria-labelledby="page-title"><div><p class="eyebrow">PERSONVERN · SLETTING</p><h1 id="page-title">Slett dataene dine</h1><p>Slik sletter du kontoen din i Kystblikk og alt vi har lagret om deg.</p></div></section>
+    <section class="places-layout wrap">
+      <section class="place-form" aria-labelledby="stored-title">
+        <p class="eyebrow">HVA VI LAGRER</p><h2 id="stored-title">Opplysninger om deg</h2>
+        <p>Når du logger inn med Facebook, lagrer Kystblikk:</p>
+        <ul class="deletion-list">
+          <li>navn, profilbilde og e-postadresse fra Facebook,</li>
+          <li>en ID som kobler Facebook-kontoen din til Kystblikk,</li>
+          <li>det du selv skriver i profilen: navn, dykkeklubb, hjemmeområde og om deg.</li>
+        </ul>
+        <p>Vi henter ikke venner, innlegg, bilder eller annet fra Facebook. «Mine steder» lagres bare i nettleseren på enheten din, ikke hos oss.</p>
+      </section>
+      <section class="saved-places" aria-labelledby="how-title">
+        <div class="section-heading"><div><p class="eyebrow">SLIK SLETTER DU</p><h2 id="how-title">Slett kontoen og dataene</h2></div></div>
+        <ol class="deletion-steps">
+          <li><strong>Slett kontoen i Kystblikk.</strong> Logg inn og trykk «Slett kontoen min» under. Kontoen, profilen og koblingen til Facebook slettes med en gang og kan ikke gjenopprettes.</li>
+          <li><strong>Fjern Kystblikk fra Facebook.</strong> I Facebook: Innstillinger og personvern → Innstillinger → Apper og nettsteder → Kystblikk → Fjern.</li>
+          <li><strong>Slett «Mine steder».</strong> Slett stedene på <a href="mine-steder.html">Mine steder</a>, eller tøm nettstedsdata for Kystblikk i nettleseren.</li>
+        </ol>
+        <div class="delete-account" id="delete-signed-out" hidden>
+          <p>Du er ikke innlogget. <a href="profil.html">Logg inn</a> og kom tilbake hit for å slette kontoen.</p>
+        </div>
+        <div class="delete-account" id="delete-signed-in" hidden>
+          <p>Innlogget som <strong id="delete-who"></strong>.</p>
+          <div class="form-actions">
+            <button class="button secondary danger-button" type="button" id="delete-start">Slett kontoen min</button>
+          </div>
+          <div class="delete-confirm" id="delete-confirm" hidden>
+            <p><strong>Er du sikker?</strong> Kontoen og profilen slettes for godt.</p>
+            <div class="form-actions"><button class="button secondary" type="button" id="delete-cancel">Avbryt</button><button class="button primary danger-confirm" type="button" id="delete-confirm-button">Ja, slett alt</button></div>
+          </div>
+        </div>
+        <p class="form-message" id="delete-message" aria-live="polite"></p>
+        <p class="delete-contact" id="delete-contact" hidden>Kommer du ikke inn på kontoen? Send en e-post til <a id="delete-contact-link"></a>, så sletter vi den for deg.</p>
+      </section>
+    </section>
+  </main>
+  <footer class="wrap"><span>Kystblikk</span><span>Sletting skjer med en gang og kan ikke angres.</span></footer>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin=""></script>
+  <script src="supabase-config.js?v=20261203-1"></script>
+  <script src="slett-data.js?v=20261203-1" defer></script>
+  <script src="konto.js?v=20261202-1" defer></script>
+</body>
+</html>

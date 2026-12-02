@@ -1,7 +1,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["index.html", "sjokart.html", "skjellsanking.html", "ryddeaksjoner.html", "redskapsfunn.html", "mine-steder.html", "profil.html"]
+PAGES = ["index.html", "sjokart.html", "skjellsanking.html", "ryddeaksjoner.html", "redskapsfunn.html", "mine-steder.html", "profil.html", "slett-data.html"]
 
 
 def read(name: str) -> str:
@@ -40,3 +40,16 @@ def test_profiles_are_private_to_each_user():
     assert "revoke all on public.profiles from anon, authenticated" in sql
     assert "grant update (display_name, avatar_url, dive_club, home_area, bio)" in sql
     assert "after insert on auth.users" in sql
+
+
+def test_data_deletion_page_explains_and_deletes_own_account_only():
+    page = read("slett-data.html")
+    script = read("slett-data.js")
+    sql = read("sql/005_delete_my_account.sql")
+    assert "Apper og nettsteder" in page
+    assert 'id="delete-confirm-button"' in page
+    assert 'href="slett-data.html"' in read("profil.html")
+    assert "client.rpc('delete_my_account')" in script
+    assert "delete from auth.users where id = v_user" in sql
+    assert "grant execute on function public.delete_my_account() to authenticated" in sql
+    assert "from public, anon" in sql
