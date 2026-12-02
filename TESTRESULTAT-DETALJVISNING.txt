@@ -1,22 +1,17 @@
-Kystblikk – detaljvisning for Vind, Havstrøm, Bølger og Tidevann
-Kontrollert: 2. desember 2026
+Kystblikk – kontroll av mobil vind, vindkast og detaljert tidevann
+Dato: 2. desember 2026
 
-RESULTAT
-- 111 automatiske tester bestått
-- JavaScript-syntaks kontrollert med node --check
-- Alle HTML-filer lest uten parserfeil
-- 330 KSDK-funn beholdt i data/status.json og data/gear.geojson
-- Ingen firesifret PIN lagt inn i offentlig nettsidekode
+Resultat
+- 116 automatiske tester bestått.
+- JavaScript-syntaks kontrollert med node --check.
+- Hvert vindretningskort viser klokkeslett, pil, himmelretning, middelvind og vindkast i m/s.
+- Mobilkort bruker fast minimumsbredde og horisontal rulling slik at tekst og pil ikke overlapper.
+- Tidevann vises i centimeter på hovedkort, sammendrag, graf, etiketter og detaljer.
+- Detaljert tidevann viser målt vannstand, vannstandsvarsel og beregnet tidevann samt flo/fjære-markører.
+- Sjøkartnull og NN2000 hentes som separate, stedstilpassede Kartverket-datasett.
+- Referansekoden i XML-svaret kontrolleres før data vises.
+- NN2000 deaktiveres med tydelig forklaring når stedstilpassede NN2000-data ikke er tilgjengelige.
+- Ingen endring er nødvendig i Supabase.
 
-NY FUNKSJON
-- Klikkbar og tastaturtilgjengelig detaljvisning for Vind, Havstrøm, Bølger og Tidevann
-- Graf for neste 48 timer
-- Graf for neste 7 døgn
-- Samme valgte GPS-posisjon, dato og klokkeslett som hovedoversikten
-- Tilpasset PC og iPhone
-- Vindretning og strømretning vises med piler gjennom 7-døgnsperioden
-- Havstrøm beholdes i knop
-- Diskret informasjonsboks vises ved peker på PC og trykk på iPhone
-
-MERKNAD
-Eksterne prognoser avhenger fortsatt av tilgjengelighet hos Open-Meteo og Kartverket. Direkte nettverkskontroll fra byggemiljøet ble blokkert med HTTP 403, men URL-format, databehandling, grafgenerering og feilvisning er kontrollert automatisk. Open-Meteos dokumentasjon oppgir støtte for opptil 16 prognosedager.
+Merk
+- Visuell nettleserskjermdump kunne ikke kjøres i denne arbeidsøkten fordi nettleserpakken ikke var tilgjengelig lokalt og nedlasting ble blokkert. Responsiv oppførsel er derfor kontrollert med automatiske HTML-, JavaScript- og CSS-tester.

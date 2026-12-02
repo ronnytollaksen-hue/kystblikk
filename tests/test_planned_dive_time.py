@@ -65,10 +65,11 @@ def test_selected_time_is_shared_by_weather_marine_tide_and_gps():
     script = (ROOT / "dashboard.js").read_text(encoding="utf-8")
     assert "weatherUrl(place, selectedForecastTime)" in script
     assert "marineUrl(place, selectedForecastTime)" in script
-    assert "tideUrl(place, 'all', selectedForecastTime)" in script
+    assert "tideUrl(place, 'all', selectedForecastTime, 'cd')" in script
+    assert "tideUrl(place, 'all', selectedForecastTime, 'nn2000')" in script
     assert "renderWeather(results[0].value, selectedForecastTime)" in script
     assert "renderMarine(results[1].value, selectedForecastTime)" in script
-    assert "renderTide(results[2].value" in script and "selectedForecastTime" in script
+    assert "renderTideData(detailState.tide, selectedForecastTime" in script
     assert "loadConditions(place, selectedForecastTime)" in script
 
 

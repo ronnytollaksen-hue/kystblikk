@@ -53,7 +53,7 @@
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">°</span><p>Sjøtemperatur</p><strong id="sea-temp-value">–</strong><small id="sea-temp-detail">Tester havkilden</small></article>
         <article class="condition-card condition-card--interactive tide-card" data-source="tide" data-detail="tide" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Åpne detaljert tidevannsprognose"><span class="condition-icon tide-icon" aria-hidden="true">↕</span><p>Tidevann og sjø</p><strong id="tide-value">–</strong><small class="tide-trend" id="tide-trend">Tester Kartverket</small><small class="tide-next-extreme" id="tide-next-extreme">Neste høy- eller lavvann lastes</small><small class="tide-normal-note missing" id="tide-normal">–</small><span class="condition-card-hint" aria-hidden="true">Se graf →</span></article>
       </div>
-      <p class="source-note">Trykk på Vind, Bølger, Havstrøm eller Tidevann for å åpne grafer for de neste timene og dagene. Vær, bølger og havstrøm er prognoser. Bølgekortet bruker nærmeste sjømodellrute og viser høyde, retning, periode, dønning og vindbølger når data finnes. Nedbør viser forventet mengde og tidsperiode når regn er varslet. Tidevannskortet viser vannstand i meter, om sjøen er på vei mot flo eller fjære, og en kort sammenligning med beregnet astronomisk tide. Prognoser må alltid vurderes sammen med lokale forhold.</p>
+      <p class="source-note">Trykk på Vind, Bølger, Havstrøm eller Tidevann for å åpne grafer for de neste timene og dagene. Vær, bølger og havstrøm er prognoser. Bølgekortet bruker nærmeste sjømodellrute og viser høyde, retning, periode, dønning og vindbølger når data finnes. Nedbør viser forventet mengde og tidsperiode når regn er varslet. Tidevannskortet viser vannstand i centimeter, om sjøen er på vei mot flo eller fjære, og en kort sammenligning med beregnet astronomisk tide. I detaljvisningen kan du velge sjøkartnull eller NN2000 når Kartverket leverer stedstilpassede verdier. Prognoser må alltid vurderes sammen med lokale forhold.</p>
     </section>
 
     <section class="planning-links wrap" aria-labelledby="planning-title">
@@ -151,6 +151,14 @@
         <button class="detail-range-button active" type="button" data-detail-range="hours" aria-pressed="true">Neste 48 timer</button>
         <button class="detail-range-button" type="button" data-detail-range="days" aria-pressed="false">Neste 7 døgn</button>
       </div>
+      <label class="tide-reference-control" id="tide-reference-control" for="tide-reference" hidden>
+        <span>Referansenivå</span>
+        <select id="tide-reference" name="tide-reference">
+          <option value="cd">Sjøkartnull</option>
+          <option value="nn2000">NN2000</option>
+        </select>
+        <small id="tide-reference-status">Verdiene hentes fra Kartverket for valgt GPS-punkt.</small>
+      </label>
       <div class="condition-detail-chart" id="condition-detail-chart" aria-live="polite"></div>
       <div class="wind-direction-panel" id="condition-detail-direction" aria-live="polite" hidden></div>
       <div class="condition-detail-legend" id="condition-detail-legend"></div>
@@ -161,6 +169,6 @@
   <footer class="wrap"><span>Kystblikk</span><span>Planlegging erstatter ikke lokal risikovurdering og dykkeledelse.</span></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="map-layers.js?v=20261201-8" defer></script>
-  <script src="dashboard.js?v=20261202-2" defer></script>
+  <script src="dashboard.js?v=20261202-3" defer></script>
 </body>
 </html>

@@ -15,7 +15,8 @@ let pendingLocation;
 let savedLocationChoices = [];
 let activeConditionDetail = null;
 let activeDetailRange = 'hours';
-const detailState = { weather: null, marine: null, tide: null, loading: false };
+let activeTideReference = 'cd';
+const detailState = { weather: null, marine: null, tide: null, tideReferences: { cd: null, nn2000: null }, loading: false };
 
 function finite(value) { return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)); }
 function number(value, digits = 1) { return Number(value).toLocaleString('nb-NO', { maximumFractionDigits: digits, minimumFractionDigits: digits }); }
@@ -375,13 +376,13 @@ function apiDateTime(date) {
   const get = (type) => parts.find((part) => part.type === type)?.value;
   return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
 }
-function tideUrl(place, datatype = 'all', now = new Date()) {
+function tideUrl(place, datatype = 'all', now = new Date(), reference = 'cd') {
   const start = new Date(now.getTime() - 6 * 60 * 60 * 1000);
   const end = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
   const params = new URLSearchParams({
     tide_request: 'locationdata', lat: place.lat, lon: place.lon,
     fromtime: apiDateTime(start), totime: apiDateTime(end), datatype,
-    refcode: 'msl', lang: 'nb', interval: '10', dst: '1', tzone: '1'
+    refcode: ['cd', 'nn2000'].includes(reference) ? reference : 'cd', lang: 'nb', interval: '10', dst: '1', tzone: '1'
   });
   return `${KARTVERKET_TIDE_API}?${params}`;
 }
@@ -453,6 +454,18 @@ function nextTideExtreme(extremes, now = new Date()) {
     .filter((item) => ['high', 'low'].includes(item?.flag) && new Date(item.time).getTime() > nowMs)
     .sort((a, b) => new Date(a.time) - new Date(b.time))[0] || null;
 }
+function nextTideExtremeByFlag(extremes, flag, now = new Date()) {
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  if (!Number.isFinite(nowMs) || !['high', 'low'].includes(flag)) return null;
+  return (extremes || [])
+    .filter((item) => item?.flag === flag && new Date(item.time).getTime() > nowMs)
+    .sort((a, b) => new Date(a.time) - new Date(b.time))[0] || null;
+}
+function tideExtremeLabel(item, fallback) {
+  if (!item || !Number.isFinite(new Date(item.time).getTime())) return fallback;
+  const height = finite(item.value) ? ` · ${waterLevelCentimetres(item.value)}` : '';
+  return `${formatTime.format(new Date(item.time))}${height}`;
+}
 function nextTideExtremeText(extremes, now = new Date()) {
   const next = nextTideExtreme(extremes, now);
   if (!next) return 'Neste høy- eller lavvann er ikke tilgjengelig';
@@ -476,16 +489,26 @@ function tideMovement(predictions, extremes, now = new Date()) {
   if (change < -0.2) return 'På vei mot fjære';
   return 'Nær vendepunkt';
 }
-function waterLevelMetres(value) {
-  return finite(value) ? `${number(Number(value) / 100, 2)} m` : 'Ikke tilgjengelig';
+function waterLevelCentimetres(value) {
+  if (!finite(value)) return 'Ikke tilgjengelig';
+  const rounded = Math.round(Number(value));
+  return `${rounded < 0 ? '−' : ''}${Math.abs(rounded).toLocaleString('nb-NO')} cm`;
 }
-function renderTide(allXml, tabXml, now = new Date()) {
+function parseTideResponses(allXml, tabXml, expectedReference = 'cd') {
   const data = parseWaterLevels(allXml);
+  const expected = String(expectedReference).toUpperCase();
+  if (data.reference !== expected) throw new Error(`Kartverket returnerte ikke ${expected}-verdier for valgt sted`);
   if (tabXml) {
     const turns = parseWaterLevels(tabXml);
+    if (turns.reference !== expected) throw new Error(`Kartverket returnerte ikke ${expected}-vendepunkter for valgt sted`);
     data.extremes = [...data.extremes, ...turns.extremes].sort((a, b) => new Date(a.time) - new Date(b.time));
   }
   if (!data.predictions.length && !data.observations.length && !data.forecasts.length) throw new Error('Vannstandssvaret mangler data');
+  data.reference = expectedReference;
+  return data;
+}
+function tideReferenceName(reference) { return reference === 'nn2000' ? 'NN2000' : 'sjøkartnull'; }
+function renderTideData(data, now = new Date(), reference = activeTideReference) {
   const observation = nearestRecord(data.observations, now, 90);
   const forecast = nearestRecord(data.forecasts, now, 180);
   const primary = observation || forecast || nearestRecord(data.predictions, now, 180);
@@ -494,13 +517,16 @@ function renderTide(allXml, tabXml, now = new Date()) {
   const surgeAtTime = primary ? nearestRecord(data.surge, new Date(primary.time), 90) : null;
   const deviation = surgeAtTime?.value ?? (primary && tideAtTime && (observation || forecast) ? primary.value - tideAtTime.value : null);
   const compact = compactTideStatus(deviation);
-  $('#tide-value').textContent = primary ? waterLevelMetres(primary.value) : 'Ikke tilgjengelig';
+  $('#tide-value').textContent = primary ? waterLevelCentimetres(primary.value) : 'Ikke tilgjengelig';
   $('#tide-trend').textContent = tideMovement(data.predictions, data.extremes, now);
   $('#tide-next-extreme').textContent = nextTideExtremeText(data.extremes, now);
   $('#tide-normal').textContent = compact.value;
   $('#tide-normal').className = `tide-normal-note ${compact.state}`;
-  setSource('tide', true, `Kartverket for ${forecastLabel(now)} · ${observation ? 'observasjon og tideprognose' : forecast ? 'vannstandsvarsel' : 'astronomisk tideprognose'}`);
+  setSource('tide', true, `Kartverket for ${forecastLabel(now)} · ${tideReferenceName(reference)} · ${observation ? 'observasjon og tideprognose' : forecast ? 'vannstandsvarsel' : 'astronomisk tideprognose'}`);
   return data;
+}
+function renderTide(allXml, tabXml, now = new Date(), reference = 'cd') {
+  return renderTideData(parseTideResponses(allXml, tabXml, reference), now, reference);
 }
 
 function weatherUrl(place, target = new Date()) {
@@ -535,14 +561,17 @@ function windDirectionPoints(data, start, horizonHours, sampleEvery = 6) {
   const times = data?.hourly?.time;
   const directions = data?.hourly?.wind_direction_10m;
   const speeds = data?.hourly?.wind_speed_10m;
+  const gusts = data?.hourly?.wind_gusts_10m;
   if (!Array.isArray(times) || !Array.isArray(directions)) return [];
   const startMs = start instanceof Date ? start.getTime() : new Date(start).getTime();
   const endMs = startMs + horizonHours * 3600000;
   const windUnit = data?.hourly_units?.wind_speed_10m;
+  const gustUnit = data?.hourly_units?.wind_gusts_10m;
   return times.map((time, index) => ({
     time: new Date(time),
     degrees: Number(directions[index]),
-    speed: finite(speeds?.[index]) ? windMs(speeds[index], windUnit) : null
+    speed: finite(speeds?.[index]) ? windMs(speeds[index], windUnit) : null,
+    gust: finite(gusts?.[index]) ? windMs(gusts[index], gustUnit) : null
   }))
     .filter((point) => Number.isFinite(point.time.getTime())
       && point.time.getTime() >= startMs
@@ -590,8 +619,14 @@ function buildDirectionTimeline(points, range = 'hours', mode = 'wind') {
       const travel = current ? degrees : (degrees + 180) % 360;
       const compass = direction(degrees);
       const speed = finite(point.speed) ? `${number(point.speed, current ? 2 : 1)} ${current ? 'kn' : 'm/s'}` : '–';
-      const label = `${formatChartTime.format(point.time)}: ${current ? 'strøm mot' : 'vind fra'} ${compass}, ${speed}`;
-      return `<div class="wind-direction-point" title="${label}" aria-label="${label}"><time datetime="${point.time.toISOString()}">${formatChartTime.format(point.time)}</time><span class="wind-direction-arrow" style="--wind-travel:${travel}deg" aria-hidden="true">↑</span><strong>${compass}</strong><small>${speed}</small></div>`;
+      const gust = !current && finite(point.gust) ? `${number(point.gust, 1)} m/s` : '–';
+      const label = current
+        ? `${formatChartTime.format(point.time)}: strøm mot ${compass}, ${speed}`
+        : `${formatChartTime.format(point.time)}: vind fra ${compass}, middelvind ${speed}, vindkast ${gust}`;
+      const values = current
+        ? `<div class="direction-values"><span><b>Strøm</b><em>${speed}</em></span></div>`
+        : `<div class="direction-values"><span><b>Middel</b><em>${speed}</em></span><span><b>Kast</b><em>${gust}</em></span></div>`;
+      return `<div class="wind-direction-point${current ? ' current-direction-point' : ''}" title="${label}" aria-label="${label}"><time datetime="${point.time.toISOString()}">${formatChartTime.format(point.time)}</time><div class="direction-bearing"><span class="wind-direction-arrow" style="--wind-travel:${travel}deg" aria-hidden="true">↑</span><strong>${compass}</strong></div>${values}</div>`;
     }).join('');
     return `<div class="wind-direction-day"><h4>${group.label}</h4><div class="wind-direction-points">${samples}</div></div>`;
   }).join('');
@@ -646,18 +681,26 @@ function conditionDetailSeries(type, state, start = new Date(), range = 'hours')
     };
   }
   if (type === 'tide' && state?.tide) {
-    const source = state.tide.predictions?.length ? state.tide.predictions : state.tide.forecasts;
     const startMs = start instanceof Date ? start.getTime() : new Date(start).getTime();
     const endMs = startMs + horizonHours * 3600000;
     const interval = range === 'days' ? 6 : 3;
-    const points = (source || [])
+    const tidePoints = (items) => (items || [])
       .filter((item, index) => index % interval === 0 && finite(item?.value))
-      .map((item) => ({ time: new Date(item.time), value: Number(item.value) / 100 }))
+      .map((item) => ({ time: new Date(item.time), value: Number(item.value) }))
+      .filter((point) => Number.isFinite(point.time.getTime()) && point.time.getTime() >= startMs && point.time.getTime() <= endMs);
+    const extremes = (state.tide.extremes || [])
+      .filter((item) => ['high', 'low'].includes(item?.flag) && finite(item?.value))
+      .map((item) => ({ time: new Date(item.time), value: Number(item.value), label: item.flag === 'high' ? 'Flo' : 'Fjære', flag: item.flag }))
       .filter((point) => Number.isFinite(point.time.getTime()) && point.time.getTime() >= startMs && point.time.getTime() <= endMs);
     return {
-      unit: 'm', minZero: false,
-      series: [{ label: 'Astronomisk tide', color: '#64edc8', points }],
-      note: 'Beregnet astronomisk tide fra Kartverket, referert til middelvann. Faktisk vannstand påvirkes også av været.'
+      unit: 'cm', minZero: false,
+      markers: extremes,
+      series: [
+        { label: 'Målt vannstand', color: '#35c6ef', points: tidePoints(state.tide.observations) },
+        { label: 'Vannstandsvarsel', color: '#64edc8', points: tidePoints(state.tide.forecasts) },
+        { label: 'Beregnet tidevann', color: '#ffd76a', points: tidePoints(state.tide.predictions) }
+      ],
+      note: `Kartverket-data i centimeter over ${tideReferenceName(activeTideReference)} for valgt GPS-punkt. Blå viser målinger, grønn viser vannstandsvarsel med værpåvirkning, og gul viser beregnet astronomisk tidevann. Målinger vises bare for tidspunkter der observasjoner finnes.`
     };
   }
   return { unit: '', minZero: false, series: [], note: '' };
@@ -684,7 +727,8 @@ function chartTooltipDetails(model, directionIndex) {
     const candidates = (series.points || []).filter((item) => item?.time instanceof Date && finite(item.value));
     if (!candidates.length) return null;
     const nearest = candidates.reduce((best, item) => Math.abs(item.time.getTime() - timeMs) < Math.abs(best.time.getTime() - timeMs) ? item : best);
-    return { label: series.label, value: `${number(nearest.value, model.unit === 'kn' ? 2 : 1)} ${model.unit}`.trim() };
+    const digits = model.unit === 'kn' ? 2 : model.unit === 'cm' ? 0 : 1;
+    return { label: series.label, value: `${number(nearest.value, digits)} ${model.unit}`.trim() };
   }).filter(Boolean);
   const degrees = ((Number(point.degrees) % 360) + 360) % 360;
   return {
@@ -709,7 +753,7 @@ function buildLineChart(model, range = 'hours') {
   const valueSpan = Math.max(0.0001, bounds.maximum - bounds.minimum);
   const x = (time) => left + ((time.getTime() - firstTime) / timeSpan) * plotWidth;
   const y = (value) => top + ((bounds.maximum - Number(value)) / valueSpan) * plotHeight;
-  const valueLabel = (value) => `${number(value, Math.abs(value) < 10 ? 1 : 0)} ${model.unit}`.trim();
+  const valueLabel = (value) => `${number(value, model.unit === 'cm' ? 0 : Math.abs(value) < 10 ? 1 : 0)} ${model.unit}`.trim();
   const yGrid = Array.from({ length: 5 }, (_, index) => {
     const ratio = index / 4; const value = bounds.maximum - valueSpan * ratio; const yPos = top + plotHeight * ratio;
     return `<g><line class="detail-chart-grid" x1="${left}" y1="${yPos.toFixed(1)}" x2="${width - right}" y2="${yPos.toFixed(1)}"/><text class="detail-chart-axis" x="${left - 10}" y="${(yPos + 4).toFixed(1)}" text-anchor="end">${valueLabel(value)}</text></g>`;
@@ -723,6 +767,11 @@ function buildLineChart(model, range = 'hours') {
     const points = (series.points || []).map((point) => `${x(point.time).toFixed(1)},${y(point.value).toFixed(1)}`).join(' ');
     if (!points) return '';
     return `<polyline class="detail-chart-line" style="--series-color:${series.color}" points="${points}"/>`;
+  }).join('');
+  const markers = (model.markers || []).map((marker) => {
+    if (!(marker?.time instanceof Date) || !finite(marker.value) || marker.time.getTime() < firstTime || marker.time.getTime() > lastTime) return '';
+    const xPos = x(marker.time); const yPos = y(marker.value);
+    return `<g class="detail-chart-extreme"><circle cx="${xPos.toFixed(1)}" cy="${yPos.toFixed(1)}" r="5"/><text x="${xPos.toFixed(1)}" y="${Math.max(top + 12, yPos - 11).toFixed(1)}" text-anchor="middle">${marker.label}</text></g>`;
   }).join('');
   const directionY = height - bottom + 29;
   const visibleDirections = directionPoints
@@ -747,7 +796,7 @@ function buildLineChart(model, range = 'hours') {
   }).join('') : '';
   const directionLabel = hasDirections ? `<text class="detail-chart-direction-label" x="${left - 10}" y="${directionY + 3}" text-anchor="end">Retning</text>` : '';
   const description = hasDirections ? ', med retningspiler langs tidsaksen' : '';
-  return `<svg class="detail-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Prognosegraf for ${range === 'days' ? 'de neste sju døgnene' : 'de neste 48 timene'}${description}">${yGrid}${xGrid}${directionHits}${lines}${directionLabel}${directionArrows}</svg>`;
+  return `<svg class="detail-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Prognosegraf for ${range === 'days' ? 'de neste sju døgnene' : 'de neste 48 timene'}${description}">${yGrid}${xGrid}${directionHits}${lines}${markers}${directionLabel}${directionArrows}</svg>`;
 }
 
 function bindDetailChartInteractions(container, model) {
@@ -797,7 +846,7 @@ function bindDetailChartInteractions(container, model) {
   container.onclick = (event) => { if (!event.target.closest('.detail-chart-hit-area')) hide(); };
 }
 
-function detailSummaryItems(type) {
+function detailSummaryItems(type, state = detailState, start = selectedForecastTime) {
   if (type === 'wind') return [
     ['Middelvind', $('#wind-value')?.textContent || '–'],
     ['Vindkast', $('#gust-value')?.textContent || '–'],
@@ -813,6 +862,19 @@ function detailSummaryItems(type) {
     ['Retning', $('#current-direction')?.textContent || '–'],
     ['Datagrunnlag', 'Modellprognose · knop']
   ];
+  if (type === 'tide' && state?.tide) {
+    const observation = nearestRecord(state.tide.observations, start, 90);
+    const forecast = nearestRecord(state.tide.forecasts, start, 180);
+    const prediction = nearestRecord(state.tide.predictions, start, 180);
+    const primary = observation || forecast || prediction;
+    const low = nextTideExtremeByFlag(state.tide.extremes, 'low', start);
+    const high = nextTideExtremeByFlag(state.tide.extremes, 'high', start);
+    return [
+      ['Vannstand nå', primary ? waterLevelCentimetres(primary.value) : 'Ikke tilgjengelig'],
+      ['Neste fjære', tideExtremeLabel(low, 'Ikke tilgjengelig')],
+      ['Neste flo', tideExtremeLabel(high, 'Ikke tilgjengelig')]
+    ];
+  }
   return [
     ['Vannstand', $('#tide-value')?.textContent || '–'],
     ['Utvikling', $('#tide-trend')?.textContent || '–'],
@@ -830,11 +892,15 @@ function renderConditionDetail() {
   };
   const definition = definitions[activeConditionDetail];
   if (!definition) return;
+  $('#condition-detail-dialog').dataset.detail = activeConditionDetail;
+  const tideControl = $('#tide-reference-control');
+  if (tideControl) tideControl.hidden = activeConditionDetail !== 'tide';
+  if (activeConditionDetail === 'tide') updateTideReferenceControl();
   $('#condition-detail-title').textContent = definition.title;
   $('#condition-detail-context').textContent = `${selectedPlace.name} · ${coordinatesLabel(selectedPlace.lat, selectedPlace.lon)} · fra ${forecastLabel(selectedForecastTime)}`;
   const summary = $('#condition-detail-summary');
   summary.replaceChildren();
-  detailSummaryItems(activeConditionDetail).forEach(([label, value]) => {
+  detailSummaryItems(activeConditionDetail, detailState, selectedForecastTime).forEach(([label, value]) => {
     const item = document.createElement('div');
     const name = document.createElement('span'); const content = document.createElement('strong');
     name.textContent = label; content.textContent = value; item.append(name, content); summary.append(item);
@@ -891,6 +957,29 @@ function bindConditionDetails() {
     });
     renderConditionDetail();
   }));
+  $('#tide-reference')?.addEventListener('change', (event) => {
+    const reference = event.target.value;
+    const data = detailState.tideReferences?.[reference];
+    if (!data) { updateTideReferenceControl(); return; }
+    activeTideReference = reference;
+    detailState.tide = data;
+    renderTideData(data, selectedForecastTime, reference);
+    renderConditionDetail();
+  });
+}
+
+function updateTideReferenceControl() {
+  const select = $('#tide-reference');
+  const status = $('#tide-reference-status');
+  if (!select) return;
+  const nnOption = select.querySelector('option[value="nn2000"]');
+  const hasNn2000 = Boolean(detailState.tideReferences?.nn2000);
+  if (nnOption) { nnOption.disabled = !hasNn2000; nnOption.textContent = hasNn2000 ? 'NN2000' : 'NN2000 – ikke tilgjengelig her'; }
+  if (!detailState.tideReferences?.[activeTideReference]) activeTideReference = detailState.tideReferences?.cd ? 'cd' : 'nn2000';
+  select.value = activeTideReference;
+  if (status) status.textContent = hasNn2000
+    ? `Kartverket har levert stedstilpassede verdier for både sjøkartnull og NN2000. Viser ${tideReferenceName(activeTideReference)}.`
+    : 'NN2000 kan ikke velges fordi Kartverket ikke leverte en dokumentert stedstilpasset omregning for dette GPS-punktet.';
 }
 
 async function loadConditions(place = selectedPlace, target = selectedForecastTime) {
@@ -899,13 +988,16 @@ async function loadConditions(place = selectedPlace, target = selectedForecastTi
   detailState.weather = null;
   detailState.marine = null;
   detailState.tide = null;
+  detailState.tideReferences = { cd: null, nn2000: null };
   detailState.loading = true;
   $('#place-name').textContent = place.name;
   $('#conditions-mode').textContent = Math.abs(selectedForecastTime.getTime() - Date.now()) < 90 * 60000 ? 'AKKURAT NÅ' : 'PLANLAGT DYKK';
   $('#forecast-time-label').textContent = `Alle prognoser gjelder ${forecastLabel(selectedForecastTime)} ved ${place.name}`;
   $('#conditions-updated').textContent = 'Henter og kontrollerer datakilder …';
   const results = await Promise.allSettled([
-    fetchJson(weatherUrl(place, selectedForecastTime)), fetchJson(marineUrl(place, selectedForecastTime)), fetchText(tideUrl(place, 'all', selectedForecastTime)), fetchText(tideUrl(place, 'tab', selectedForecastTime))
+    fetchJson(weatherUrl(place, selectedForecastTime)), fetchJson(marineUrl(place, selectedForecastTime)),
+    fetchText(tideUrl(place, 'all', selectedForecastTime, 'cd')), fetchText(tideUrl(place, 'tab', selectedForecastTime, 'cd')),
+    fetchText(tideUrl(place, 'all', selectedForecastTime, 'nn2000')), fetchText(tideUrl(place, 'tab', selectedForecastTime, 'nn2000'))
   ]);
   let sourcesOk = 0;
   if (results[0].status === 'fulfilled') {
@@ -915,7 +1007,17 @@ async function loadConditions(place = selectedPlace, target = selectedForecastTi
     try { renderMarine(results[1].value, selectedForecastTime); detailState.marine = results[1].value; sourcesOk += 1; } catch (error) { setUnavailable('marine', error.message || 'Havdata kunne ikke valideres'); }
   } else setUnavailable('marine', 'Havkilden svarte ikke for valgt tidspunkt');
   if (results[2].status === 'fulfilled') {
-    try { detailState.tide = renderTide(results[2].value, results[3].status === 'fulfilled' ? results[3].value : null, selectedForecastTime); sourcesOk += 1; } catch (error) { setUnavailable('tide', error.message || 'Kartverkets vannstandsdata kunne ikke valideres'); }
+    try {
+      detailState.tideReferences.cd = parseTideResponses(results[2].value, results[3].status === 'fulfilled' ? results[3].value : null, 'cd');
+      if (results[4].status === 'fulfilled') {
+        try { detailState.tideReferences.nn2000 = parseTideResponses(results[4].value, results[5].status === 'fulfilled' ? results[5].value : null, 'nn2000'); } catch (_) { detailState.tideReferences.nn2000 = null; }
+      }
+      if (!detailState.tideReferences[activeTideReference]) activeTideReference = 'cd';
+      detailState.tide = detailState.tideReferences[activeTideReference];
+      renderTideData(detailState.tide, selectedForecastTime, activeTideReference);
+      updateTideReferenceControl();
+      sourcesOk += 1;
+    } catch (error) { setUnavailable('tide', error.message || 'Kartverkets vannstandsdata kunne ikke valideres'); }
   } else setUnavailable('tide', 'Kartverkets vannstandsdata svarte ikke for valgt tidspunkt');
   detailState.loading = false;
   $('#conditions-updated').textContent = `${sourcesOk}/3 kilder · ${forecastLabel(selectedForecastTime)}`;
@@ -1098,5 +1200,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeText, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, detailForecastDaysFor, seriesFromHourly, windDirectionPoints, currentDirectionPoints, buildDirectionTimeline, buildWindDirectionTimeline, buildCurrentDirectionTimeline, conditionDetailSeries, chartBounds, chartTooltipDetails, buildLineChart, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint, availableSavedPlaces };
+  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeByFlag, tideExtremeLabel, nextTideExtremeText, tideMovement, waterLevelCentimetres, parseTideResponses, tideReferenceName, hourlyIndexAtTime, hourlyValue, forecastDaysFor, detailForecastDaysFor, seriesFromHourly, windDirectionPoints, currentDirectionPoints, buildDirectionTimeline, buildWindDirectionTimeline, buildCurrentDirectionTimeline, conditionDetailSeries, chartBounds, chartTooltipDetails, buildLineChart, detailSummaryItems, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint, availableSavedPlaces };
 }

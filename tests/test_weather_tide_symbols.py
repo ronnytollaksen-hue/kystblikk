@@ -85,13 +85,15 @@ def test_desktop_direction_arrows_have_reserved_space_away_from_values():
     assert ".wind-card .graphic-symbol, .current-card .graphic-symbol { width: 48px; height: 48px;" in styles
 
 
-def test_kartverket_tide_request_uses_mean_sea_level_and_position():
+def test_kartverket_tide_request_uses_selected_reference_and_position():
     url = run_dashboard_expression("dashboard.tideUrl({lat: 59.28354, lon: 5.30671}, 'all', new Date('2026-12-01T12:00:00Z'))")
     assert url.startswith("https://vannstand.kartverket.no/tideapi.php?")
     assert "tide_request=locationdata" in url
     assert "lat=59.28354" in url and "lon=5.30671" in url
     assert "datatype=all" in url
-    assert "refcode=msl" in url
+    assert "refcode=cd" in url
+    nn2000 = run_dashboard_expression("dashboard.tideUrl({lat: 59.28354, lon: 5.30671}, 'all', new Date('2026-12-01T12:00:00Z'), 'nn2000')")
+    assert "refcode=nn2000" in nn2000
 
 
 def test_tide_card_is_compact_and_restores_height_and_direction():
@@ -120,9 +122,13 @@ def test_compact_tide_status_only_reports_higher_lower_or_normal():
     assert run_dashboard_expression("dashboard.compactTideStatus(0)")["value"] == "Som normalt"
 
 
-def test_water_level_is_converted_from_centimetres_to_metres():
-    assert run_dashboard_expression("dashboard.waterLevelMetres(83)") == "0,83 m"
-    assert run_dashboard_expression("dashboard.waterLevelMetres(-12)") == "−0,12 m"
+def test_water_level_is_shown_in_centimetres_everywhere():
+    assert run_dashboard_expression("dashboard.waterLevelCentimetres(83)") == "83 cm"
+    assert run_dashboard_expression("dashboard.waterLevelCentimetres(-12)") == "−12 cm"
+    page = (ROOT / "index.html").read_text(encoding="utf-8")
+    script = (ROOT / "dashboard.js").read_text(encoding="utf-8")
+    assert "vannstand i centimeter" in page
+    assert "$('#tide-value').textContent = primary ? waterLevelCentimetres(primary.value)" in script
 
 
 def test_tide_movement_uses_the_next_flo_or_fjaere():

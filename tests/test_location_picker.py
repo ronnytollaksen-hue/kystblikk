@@ -53,7 +53,8 @@ def test_selected_point_is_used_for_all_forecasts_without_changing_time():
     assert "loadConditions(place, selectedForecastTime)" in script
     assert "weatherUrl(place, selectedForecastTime)" in script
     assert "marineUrl(place, selectedForecastTime)" in script
-    assert "tideUrl(place, 'all', selectedForecastTime)" in script
+    assert "tideUrl(place, 'all', selectedForecastTime, 'cd')" in script
+    assert "tideUrl(place, 'all', selectedForecastTime, 'nn2000')" in script
 
 
 def test_selected_site_can_be_saved_with_existing_mine_steder_storage_key():

@@ -1,3 +1,15 @@
+# Mobil vindkort, vindkast og detaljert tidevann – 2. desember 2026
+
+- Hvert tidskort under «Vindretning de neste 7 døgnene» viser nå klokkeslett, retningspil, himmelretning, middelvind og vindkast.
+- Middelvind og vindkast har egne etiketter og vises alltid i m/s.
+- Kortene har fått reservert plass mellom pil, himmelretning og verdier. På iPhone vises de som store, horisontalt rullbare kort uten overlapping.
+- Vannstand vises i centimeter på både hovedkortet og i detaljvisningen.
+- Detaljert tidevann viser vannstand nå, neste fjære og neste flo med klokkeslett og høyde i centimeter.
+- Tidevannsgrafen skiller mellom målt vannstand, vannstandsvarsel og beregnet tidevann, og markerer flo og fjære.
+- Brukeren kan velge sjøkartnull eller NN2000. Kystblikk henter egne stedstilpassede datasett fra Kartverket for hvert referansenivå og kontrollerer svarets referansekode.
+- NN2000-valget deaktiveres med en tydelig forklaring dersom Kartverket ikke leverer NN2000 for valgt GPS-punkt.
+- Ingen endring er nødvendig i Supabase.
+
 # Kystblikk – vind- og havstrømretning i detaljvisningen
 
 - Vind viser tydelige retningspiler gjennom de neste 48 timene eller 7 døgnene, i tillegg til middelvind og vindkast.
@@ -112,7 +124,7 @@
 
 # Kystblikk – tidehøyde og retning i det kompakte kortet
 
-- Tidevannskortet viser igjen vannstand i meter.
+- Tidevannskortet viser igjen vannstand.
 - Kortet viser om sjøen er på vei mot flo eller fjære.
 - «Høyere enn normalt», «Lavere enn normalt» eller «Som normalt» er beholdt som en liten tekst nederst i kortet.
 - Den kompakte kortstørrelsen beholdes uten graf eller omfattende detaljdata.

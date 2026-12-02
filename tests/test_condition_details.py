@@ -84,6 +84,32 @@ def test_seven_day_wind_detail_shows_direction_changes_as_arrows_and_compass_lab
     assert "Pilen viser hvor vinden blåser" in timeline
 
 
+def test_each_wind_direction_card_shows_labelled_mean_wind_and_gusts():
+    expression = """dashboard.buildWindDirectionTimeline([
+      {time:new Date('2026-12-06T02:00'),degrees:315,speed:4.1,gust:7.3},
+      {time:new Date('2026-12-07T02:00'),degrees:135,speed:2.6,gust:5.2}
+    ], 'days')"""
+    timeline = run_dashboard_expression(expression)
+    assert timeline.count('<b>Middel</b>') == 2
+    assert timeline.count('<b>Kast</b>') == 2
+    assert "4,1 m/s" in timeline and "7,3 m/s" in timeline
+    assert "2,6 m/s" in timeline and "5,2 m/s" in timeline
+    assert "direction-bearing" in timeline
+    assert "direction-values" in timeline
+
+
+def test_wind_direction_points_keep_gusts_in_metres_per_second():
+    expression = """dashboard.windDirectionPoints({hourly:{
+      time:['2026-12-02T00:00','2026-12-02T06:00'],
+      wind_direction_10m:[270,315],wind_speed_10m:[18,21.6],wind_gusts_10m:[28.8,36]
+    },hourly_units:{wind_speed_10m:'km/h',wind_gusts_10m:'km/h'}}, new Date('2026-12-02T00:00'), 48, 1)"""
+    points = run_dashboard_expression(expression)
+    assert points[0]["speed"] == 5
+    assert points[0]["gust"] == 8
+    assert points[1]["speed"] == 6
+    assert points[1]["gust"] == 10
+
+
 def test_current_detail_keeps_knots_and_shows_direction_on_chart_axis():
     model_expression = """dashboard.conditionDetailSeries('current', {marine:{hourly:{
       time:['2026-12-02T00:00','2026-12-02T01:00'],
@@ -146,6 +172,61 @@ def test_direction_panel_is_present_and_hidden_outside_wind_view():
     styles = read("styles.css")
     assert 'id="condition-detail-direction"' in page
     assert ".wind-direction-panel[hidden]" in styles
+
+
+def test_mobile_direction_cards_reserve_space_and_scroll_without_overlap():
+    styles = read("styles.css")
+    assert "grid-auto-columns: minmax(164px, 72vw)" in styles
+    assert "grid-auto-flow: column" in styles
+    assert ".direction-bearing" in styles
+    assert ".direction-values" in styles
+    assert "font-variant-numeric: tabular-nums" in styles
+
+
+def test_detailed_tide_has_three_series_extremes_and_separate_flo_fjaere_summary():
+    expression = """dashboard.conditionDetailSeries('tide', {tide:{
+      observations:[{time:'2026-12-02T00:00',value:91}],
+      forecasts:[{time:'2026-12-02T00:00',value:94},{time:'2026-12-02T03:00',value:70}],
+      predictions:[{time:'2026-12-02T00:00',value:85},{time:'2026-12-02T03:00',value:62}],
+      extremes:[{time:'2026-12-02T03:00',value:62,flag:'low'},{time:'2026-12-02T09:00',value:105,flag:'high'}]
+    }}, new Date('2026-12-02T00:00'), 'hours')"""
+    model = run_dashboard_expression(expression)
+    assert [series["label"] for series in model["series"]] == ["Målt vannstand", "Vannstandsvarsel", "Beregnet tidevann"]
+    assert model["unit"] == "cm"
+    assert model["series"][0]["points"][0]["value"] == 91
+    assert [marker["label"] for marker in model["markers"]] == ["Fjære", "Flo"]
+    chart_expression = """dashboard.buildLineChart({unit:'cm',minZero:false,
+      series:[{label:'Beregnet tidevann',color:'#ffd76a',points:[
+        {time:new Date('2026-12-02T00:00'),value:85},{time:new Date('2026-12-02T09:00'),value:105}
+      ]}],markers:[
+        {time:new Date('2026-12-02T03:00'),value:62,label:'Fjære'},
+        {time:new Date('2026-12-02T09:00'),value:105,label:'Flo'}
+      ]}, 'hours')"""
+    chart = run_dashboard_expression(chart_expression)
+    assert "detail-chart-extreme" in chart
+    assert "Fjære" in chart and "Flo" in chart
+
+    summary_expression = """dashboard.detailSummaryItems('tide', {tide:{
+      observations:[{time:'2026-12-02T00:00',value:91}],forecasts:[],predictions:[],
+      extremes:[{time:'2026-12-02T03:00',value:62,flag:'low'},{time:'2026-12-02T09:00',value:105,flag:'high'}]
+    }}, new Date('2026-12-02T00:00'))"""
+    summary = run_dashboard_expression(summary_expression)
+    assert [row[0] for row in summary] == ["Vannstand nå", "Neste fjære", "Neste flo"]
+    assert summary[0][1] == "91 cm"
+    assert "62 cm" in summary[1][1]
+    assert "105 cm" in summary[2][1]
+
+
+def test_tide_reference_selector_uses_real_kartverket_reference_requests():
+    page = read("index.html")
+    script = read("dashboard.js")
+    assert 'id="tide-reference"' in page
+    assert '<option value="cd">Sjøkartnull</option>' in page
+    assert '<option value="nn2000">NN2000</option>' in page
+    assert "tideUrl(place, 'all', selectedForecastTime, 'cd')" in script
+    assert "tideUrl(place, 'all', selectedForecastTime, 'nn2000')" in script
+    assert "data.reference !== expected" in script
+    assert "NN2000 kan ikke velges" in script
 
 
 def test_chart_renderer_builds_accessible_svg_without_a_library():
