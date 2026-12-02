@@ -6,6 +6,7 @@ const formatTime = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '
 const formatForecastDateTime = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const formatChartTime = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '2-digit' });
 const formatChartDate = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', day: 'numeric', month: 'short' });
+const formatDirectionDay = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', day: 'numeric', month: 'short' });
 let selectedPlace = DEFAULT_PLACE;
 let selectedForecastTime = new Date();
 let locationMap;
@@ -530,6 +531,80 @@ function seriesFromHourly(data, key, start, horizonHours, transform = (value) =>
     .map((point) => ({ time: point.time, value: Number(point.value) }));
 }
 
+function windDirectionPoints(data, start, horizonHours, sampleEvery = 6) {
+  const times = data?.hourly?.time;
+  const directions = data?.hourly?.wind_direction_10m;
+  const speeds = data?.hourly?.wind_speed_10m;
+  if (!Array.isArray(times) || !Array.isArray(directions)) return [];
+  const startMs = start instanceof Date ? start.getTime() : new Date(start).getTime();
+  const endMs = startMs + horizonHours * 3600000;
+  const windUnit = data?.hourly_units?.wind_speed_10m;
+  return times.map((time, index) => ({
+    time: new Date(time),
+    degrees: Number(directions[index]),
+    speed: finite(speeds?.[index]) ? windMs(speeds[index], windUnit) : null
+  }))
+    .filter((point) => Number.isFinite(point.time.getTime())
+      && point.time.getTime() >= startMs
+      && point.time.getTime() <= endMs
+      && finite(point.degrees))
+    .filter((point, index) => index % sampleEvery === 0);
+}
+
+function currentDirectionPoints(data, start, horizonHours, sampleEvery = 6) {
+  const times = data?.hourly?.time;
+  const directions = data?.hourly?.ocean_current_direction;
+  const speeds = data?.hourly?.ocean_current_velocity;
+  if (!Array.isArray(times) || !Array.isArray(directions)) return [];
+  const startMs = start instanceof Date ? start.getTime() : new Date(start).getTime();
+  const endMs = startMs + horizonHours * 3600000;
+  const currentUnit = data?.hourly_units?.ocean_current_velocity;
+  return times.map((time, index) => ({
+    time: new Date(time),
+    degrees: Number(directions[index]),
+    speed: finite(speeds?.[index]) ? currentKnots(speeds[index], currentUnit) : null
+  }))
+    .filter((point) => Number.isFinite(point.time.getTime())
+      && point.time.getTime() >= startMs
+      && point.time.getTime() <= endMs
+      && finite(point.degrees))
+    .filter((point, index) => index % sampleEvery === 0);
+}
+
+function buildDirectionTimeline(points, range = 'hours', mode = 'wind') {
+  if (!Array.isArray(points) || !points.length) return '';
+  const current = mode === 'current';
+  const groups = [];
+  points.forEach((point) => {
+    const key = `${point.time.getFullYear()}-${point.time.getMonth()}-${point.time.getDate()}`;
+    let group = groups[groups.length - 1];
+    if (!group || group.key !== key) {
+      group = { key, label: formatDirectionDay.format(point.time), points: [] };
+      groups.push(group);
+    }
+    group.points.push(point);
+  });
+  const rows = groups.map((group) => {
+    const samples = group.points.map((point) => {
+      const degrees = ((Number(point.degrees) % 360) + 360) % 360;
+      const travel = current ? degrees : (degrees + 180) % 360;
+      const compass = direction(degrees);
+      const speed = finite(point.speed) ? `${number(point.speed, current ? 2 : 1)} ${current ? 'kn' : 'm/s'}` : '–';
+      const label = `${formatChartTime.format(point.time)}: ${current ? 'strøm mot' : 'vind fra'} ${compass}, ${speed}`;
+      return `<div class="wind-direction-point" title="${label}" aria-label="${label}"><time datetime="${point.time.toISOString()}">${formatChartTime.format(point.time)}</time><span class="wind-direction-arrow" style="--wind-travel:${travel}deg" aria-hidden="true">↑</span><strong>${compass}</strong><small>${speed}</small></div>`;
+    }).join('');
+    return `<div class="wind-direction-day"><h4>${group.label}</h4><div class="wind-direction-points">${samples}</div></div>`;
+  }).join('');
+  const heading = `${current ? 'Strømretning' : 'Vindretning'} de neste ${range === 'days' ? '7 døgnene' : '48 timene'}`;
+  const explanation = current
+    ? 'Pilen og bokstavene viser hvilken retning strømmen går mot.'
+    : 'Pilen viser hvor vinden blåser. Bokstavene viser hvor vinden kommer fra.';
+  return `<section aria-labelledby="direction-timeline-title"><div class="wind-direction-heading"><div><p class="eyebrow">RETNING GJENNOM PERIODEN</p><h3 id="direction-timeline-title">${heading}</h3></div><p>${explanation}</p></div><div class="wind-direction-days">${rows}</div></section>`;
+}
+
+function buildWindDirectionTimeline(points, range = 'hours') { return buildDirectionTimeline(points, range, 'wind'); }
+function buildCurrentDirectionTimeline(points, range = 'hours') { return buildDirectionTimeline(points, range, 'current'); }
+
 function conditionDetailSeries(type, state, start = new Date(), range = 'hours') {
   const horizonHours = range === 'days' ? 168 : 48;
   const sampleEvery = range === 'days' ? 3 : 1;
@@ -537,7 +612,8 @@ function conditionDetailSeries(type, state, start = new Date(), range = 'hours')
     const windUnit = state.weather?.hourly_units?.wind_speed_10m;
     const gustUnit = state.weather?.hourly_units?.wind_gusts_10m;
     return {
-      unit: 'm/s', minZero: true,
+      unit: 'm/s', minZero: true, directionMode: 'from',
+      directionPoints: windDirectionPoints(state.weather, start, horizonHours, range === 'days' ? 6 : 3),
       series: [
         { label: 'Middelvind', color: '#64edc8', points: seriesFromHourly(state.weather, 'wind_speed_10m', start, horizonHours, (value) => windMs(value, windUnit), sampleEvery) },
         { label: 'Vindkast', color: '#ffd76a', points: seriesFromHourly(state.weather, 'wind_gusts_10m', start, horizonHours, (value) => windMs(value, gustUnit), sampleEvery) }
@@ -554,6 +630,19 @@ function conditionDetailSeries(type, state, start = new Date(), range = 'hours')
         { label: 'Vindbølger', color: '#ffd76a', points: seriesFromHourly(state.marine, 'wind_wave_height', start, horizonHours, Number, sampleEvery) }
       ],
       note: 'Modellprognose fra nærmeste sjømodellrute. Lokal vind, skjerming og grunne områder kan gi andre forhold.'
+    };
+  }
+  if (type === 'current' && state?.marine) {
+    const currentUnit = state.marine?.hourly_units?.ocean_current_velocity;
+    return {
+      unit: 'kn', minZero: true, directionMode: 'toward',
+      directionPoints: currentDirectionPoints(state.marine, start, horizonHours, range === 'days' ? 6 : 3),
+      series: [{
+        label: 'Strømstyrke',
+        color: '#64edc8',
+        points: seriesFromHourly(state.marine, 'ocean_current_velocity', start, horizonHours, (value) => currentKnots(value, currentUnit), sampleEvery)
+      }],
+      note: 'Modellert havstrøm fra Open-Meteo, vist i knop. Pilene langs tidsaksen og oversikten under grafen viser hvilken retning strømmen går mot.'
     };
   }
   if (type === 'tide' && state?.tide) {
@@ -587,12 +676,32 @@ function chartBounds(model) {
   return { minimum: minimum - (model.minZero && minimum === 0 ? 0 : padding), maximum: maximum + padding };
 }
 
+function chartTooltipDetails(model, directionIndex) {
+  const point = model?.directionPoints?.[directionIndex];
+  if (!point?.time || !finite(point.degrees)) return null;
+  const timeMs = point.time.getTime();
+  const values = (model.series || []).map((series) => {
+    const candidates = (series.points || []).filter((item) => item?.time instanceof Date && finite(item.value));
+    if (!candidates.length) return null;
+    const nearest = candidates.reduce((best, item) => Math.abs(item.time.getTime() - timeMs) < Math.abs(best.time.getTime() - timeMs) ? item : best);
+    return { label: series.label, value: `${number(nearest.value, model.unit === 'kn' ? 2 : 1)} ${model.unit}`.trim() };
+  }).filter(Boolean);
+  const degrees = ((Number(point.degrees) % 360) + 360) % 360;
+  return {
+    time: formatForecastDateTime.format(point.time),
+    direction: `${model.directionMode === 'from' ? 'Fra' : 'Mot'} ${direction(degrees)} (${Math.round(degrees)}°)`,
+    values
+  };
+}
+
 function buildLineChart(model, range = 'hours') {
   const allPoints = (model?.series || []).flatMap((series) => series.points || []);
   const bounds = chartBounds(model);
   if (!bounds || !allPoints.length) return '';
-  const width = 820; const height = 330;
-  const left = 72; const right = 22; const top = 24; const bottom = 54;
+  const directionPoints = Array.isArray(model?.directionPoints) ? model.directionPoints : [];
+  const hasDirections = directionPoints.length > 0;
+  const width = 820; const height = hasDirections ? 370 : 330;
+  const left = 72; const right = 22; const top = 24; const bottom = hasDirections ? 88 : 54;
   const plotWidth = width - left - right; const plotHeight = height - top - bottom;
   const times = allPoints.map((point) => point.time.getTime()).filter(Number.isFinite);
   const firstTime = Math.min(...times); const lastTime = Math.max(...times);
@@ -615,7 +724,77 @@ function buildLineChart(model, range = 'hours') {
     if (!points) return '';
     return `<polyline class="detail-chart-line" style="--series-color:${series.color}" points="${points}"/>`;
   }).join('');
-  return `<svg class="detail-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Prognosegraf for ${range === 'days' ? 'de neste sju døgnene' : 'de neste 48 timene'}">${yGrid}${xGrid}${lines}</svg>`;
+  const directionY = height - bottom + 29;
+  const visibleDirections = directionPoints
+    .map((point, index) => ({ point, index }))
+    .filter(({ point }) => point.time.getTime() >= firstTime && point.time.getTime() <= lastTime);
+  const directionArrows = hasDirections ? visibleDirections
+    .map(({ point }) => {
+      const raw = ((Number(point.degrees) % 360) + 360) % 360;
+      const travel = model.directionMode === 'from' ? (raw + 180) % 360 : raw;
+      const xPos = x(point.time);
+      return `<text class="detail-chart-direction-arrow" x="${xPos.toFixed(1)}" y="${directionY}" text-anchor="middle" transform="rotate(${travel} ${xPos.toFixed(1)} ${directionY})" aria-hidden="true">↑</text>`;
+    }).join('') : '';
+  const directionHits = hasDirections ? visibleDirections.map(({ point, index }, visibleIndex) => {
+    const center = x(point.time);
+    const previous = visibleIndex > 0 ? x(visibleDirections[visibleIndex - 1].point.time) : left;
+    const next = visibleIndex < visibleDirections.length - 1 ? x(visibleDirections[visibleIndex + 1].point.time) : width - right;
+    const xStart = visibleIndex > 0 ? (previous + center) / 2 : left;
+    const xEnd = visibleIndex < visibleDirections.length - 1 ? (center + next) / 2 : width - right;
+    const details = chartTooltipDetails(model, index);
+    const aria = details ? `${details.time}. ${details.values.map((item) => `${item.label} ${item.value}`).join('. ')}. Retning ${details.direction}.` : 'Vis detalj for tidspunkt';
+    return `<rect class="detail-chart-hit-area" x="${xStart.toFixed(1)}" y="${top}" width="${Math.max(2, xEnd - xStart).toFixed(1)}" height="${(directionY - top + 12).toFixed(1)}" data-direction-index="${index}" tabindex="0" role="button" aria-label="${aria}"/>`;
+  }).join('') : '';
+  const directionLabel = hasDirections ? `<text class="detail-chart-direction-label" x="${left - 10}" y="${directionY + 3}" text-anchor="end">Retning</text>` : '';
+  const description = hasDirections ? ', med retningspiler langs tidsaksen' : '';
+  return `<svg class="detail-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Prognosegraf for ${range === 'days' ? 'de neste sju døgnene' : 'de neste 48 timene'}${description}">${yGrid}${xGrid}${directionHits}${lines}${directionLabel}${directionArrows}</svg>`;
+}
+
+function bindDetailChartInteractions(container, model) {
+  const hitAreas = Array.from(container.querySelectorAll('.detail-chart-hit-area'));
+  if (!hitAreas.length) return;
+  const tooltip = document.createElement('div');
+  tooltip.className = 'detail-chart-tooltip';
+  tooltip.setAttribute('role', 'status');
+  tooltip.hidden = true;
+  container.append(tooltip);
+  const hide = () => {
+    tooltip.hidden = true;
+    hitAreas.forEach((area) => area.classList.remove('active'));
+  };
+  const show = (area) => {
+    const details = chartTooltipDetails(model, Number(area.dataset.directionIndex));
+    if (!details) return;
+    hitAreas.forEach((item) => item.classList.toggle('active', item === area));
+    tooltip.replaceChildren();
+    const heading = document.createElement('strong');
+    heading.textContent = details.time;
+    tooltip.append(heading);
+    details.values.forEach((item) => {
+      const row = document.createElement('span');
+      row.textContent = `${item.label}: ${item.value}`;
+      tooltip.append(row);
+    });
+    const directionRow = document.createElement('span');
+    directionRow.textContent = `Retning: ${details.direction}`;
+    tooltip.append(directionRow);
+    tooltip.hidden = false;
+    const containerBox = container.getBoundingClientRect();
+    const areaBox = area.getBoundingClientRect();
+    const anchor = areaBox.left - containerBox.left + areaBox.width / 2;
+    tooltip.style.left = `${Math.max(112, Math.min(container.clientWidth - 112, anchor))}px`;
+  };
+  hitAreas.forEach((area) => {
+    area.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') show(area); });
+    area.addEventListener('focus', () => show(area));
+    area.addEventListener('click', (event) => { event.stopPropagation(); show(area); });
+    area.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); show(area); }
+      if (event.key === 'Escape') hide();
+    });
+  });
+  container.onpointerleave = (event) => { if (event.pointerType !== 'touch') hide(); };
+  container.onclick = (event) => { if (!event.target.closest('.detail-chart-hit-area')) hide(); };
 }
 
 function detailSummaryItems(type) {
@@ -629,6 +808,11 @@ function detailSummaryItems(type) {
     ['Periode og retning', $('#wave-detail')?.textContent || '–'],
     ['Dønning', ($('#swell-detail')?.textContent || '–').replace(/^Dønning:\s*/, '')]
   ];
+  if (type === 'current') return [
+    ['Strømstyrke', $('#current-value')?.textContent || '–'],
+    ['Retning', $('#current-direction')?.textContent || '–'],
+    ['Datagrunnlag', 'Modellprognose · knop']
+  ];
   return [
     ['Vannstand', $('#tide-value')?.textContent || '–'],
     ['Utvikling', $('#tide-trend')?.textContent || '–'],
@@ -641,6 +825,7 @@ function renderConditionDetail() {
   const definitions = {
     wind: { title: 'Vind', source: 'weather' },
     wave: { title: 'Bølger', source: 'marine' },
+    current: { title: 'Havstrøm', source: 'marine' },
     tide: { title: 'Tidevann', source: 'tide' }
   };
   const definition = definitions[activeConditionDetail];
@@ -658,6 +843,15 @@ function renderConditionDetail() {
   const model = conditionDetailSeries(activeConditionDetail, detailState, selectedForecastTime, activeDetailRange);
   const svg = buildLineChart(model, activeDetailRange);
   chart.innerHTML = svg || `<div class="condition-detail-empty"><strong>${detailState.loading ? 'Henter prognosen …' : 'Grafen er ikke tilgjengelig'}</strong><p>${detailState.loading ? 'Vent et øyeblikk mens datakildene oppdateres.' : 'Datakilden mangler verdier for det valgte tidsrommet.'}</p></div>`;
+  bindDetailChartInteractions(chart, model);
+  const directionPanel = $('#condition-detail-direction');
+  const directionTimeline = activeConditionDetail === 'wind'
+    ? buildWindDirectionTimeline(model.directionPoints, activeDetailRange)
+    : activeConditionDetail === 'current'
+      ? buildCurrentDirectionTimeline(model.directionPoints, activeDetailRange)
+      : '';
+  directionPanel.innerHTML = directionTimeline;
+  directionPanel.hidden = !directionTimeline;
   const legend = $('#condition-detail-legend');
   legend.replaceChildren();
   model.series.filter((series) => series.points?.length).forEach((series) => {
@@ -904,5 +1098,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeText, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, detailForecastDaysFor, seriesFromHourly, conditionDetailSeries, chartBounds, buildLineChart, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint, availableSavedPlaces };
+  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeText, tideMovement, waterLevelMetres, hourlyIndexAtTime, hourlyValue, forecastDaysFor, detailForecastDaysFor, seriesFromHourly, windDirectionPoints, currentDirectionPoints, buildDirectionTimeline, buildWindDirectionTimeline, buildCurrentDirectionTimeline, conditionDetailSeries, chartBounds, chartTooltipDetails, buildLineChart, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint, availableSavedPlaces };
 }

@@ -1,4 +1,12 @@
-# Kystblikk – detaljvisning for Vind, Bølger og Tidevann
+# Kystblikk – vind- og havstrømretning i detaljvisningen
+
+- Vind viser tydelige retningspiler gjennom de neste 48 timene eller 7 døgnene, i tillegg til middelvind og vindkast.
+- **Havstrøm** er nå klikkbar og viser strømstyrke i **knop** med retningspiler langs tidsaksen.
+- En diskret markering og informasjonsboks viser dato, klokkeslett, verdi og retning ved peker på PC eller trykk på iPhone.
+- Egen retningstidslinje under grafen gjør større retningsendringer lette å skanne uten å gjøre selve grafen rotete.
+- Løsningen følger valgt GPS-posisjon, dato og klokkeslett og bruker Kystblikks eksisterende design.
+
+# Tidligere: detaljvisning for Vind, Bølger og Tidevann
 
 - Flisene **Vind**, **Bølger** og **Tidevann** på Dykk-siden er klikkbare og kan også åpnes med tastaturet.
 - Et eget, lukkbart detaljvindu viser graf for **neste 48 timer** eller **neste 7 døgn**.
