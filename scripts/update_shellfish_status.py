@@ -1,29 +1,38 @@
 #!/usr/bin/env python3
-"""Fetch the public Mattilsynet shellfish notice and write a validated snapshot."""
+"""Fetch Mattilsynet's public shellfish warning and write a validated snapshot."""
 
 from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
-from html.parser import HTMLParser
+from html import unescape
 import json
 from pathlib import Path
 import re
 from urllib.parse import parse_qs, urlparse
 from urllib.request import Request, urlopen
 
-
 SOURCE_URL = "https://www.mattilsynet.no/mat-og-drikke/forbrukere/blaskjellvarsel"
 USER_AGENT = "Mozilla/5.0 (compatible; Kystblikk shellfish status updater/1.0)"
+REGIONS = {"Østlandet", "Sørlandet", "Vestlandet", "Trøndelag", "Nord-Norge"}
+TOKEN_RE = re.compile(
+    r"""(?is)<summary\b[^>]*>(?P<summary>.*?)</summary>|
+        <a\b(?=[^>]*\bhref\s*=\s*["']\?bId=[^"']+["'])[^>]*>(?P<body>.*?)</a>"""
+)
+PLACE_RE = re.compile(r"(?is)<strong\b[^>]*>(.*?)</strong>")
+DETAIL_RE = re.compile(r"(?is)<small\b[^>]*>(.*?)</small>")
+HREF_RE = re.compile(r"""(?is)\bhref\s*=\s*["']([^"']+)["']""")
+SEASON_RE = re.compile(r"(?is)<h2\b[^>]*>.*?sesongen.*?</h2>.*?<p\b[^>]*>(.*?)</p>")
 
 
 def clean_text(value: str) -> str:
-    return re.sub(r"\s+", " ", value).strip()
+    without_tags = re.sub(r"(?s)<[^>]*>", " ", value)
+    return re.sub(r"\s+", " ", unescape(without_tags)).strip()
 
 
 def normalized_status(text: str) -> str:
     value = text.casefold()
-    if "ikke mÃ¥lt" in value or "ingen er mÃ¥lt" in value:
+    if "ikke målt" in value or "ingen er målt" in value:
         return "not_measured"
     if "ikke spis" in value or "begrens inntaket" in value:
         return "avoid"
@@ -32,84 +41,54 @@ def normalized_status(text: str) -> str:
     return "unknown"
 
 
-class NoticeParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.region = ""
-        self.summary_parts: list[str] = []
-        self.in_summary = False
-        self.heading_parts: list[str] = []
-        self.in_heading = False
-        self.last_heading = ""
-        self.season_parts: list[str] = []
-        self.in_season = False
-        self.current: dict | None = None
-        self.current_field: str | None = None
-        self.locations: list[dict] = []
+def parse_notice(source_html: str) -> tuple[list[dict], str]:
+    region = ""
+    locations: list[dict] = []
+    for token in TOKEN_RE.finditer(source_html):
+        summary = token.group("summary")
+        if summary is not None:
+            candidate = clean_text(summary)
+            if candidate in REGIONS:
+                region = candidate
+            continue
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        attributes = dict(attrs)
-        if tag == "summary":
-            self.in_summary = True
-            self.summary_parts = []
-        elif tag == "h2":
-            self.in_heading = True
-            self.heading_parts = []
-        elif tag == "p" and self.last_heading.casefold().startswith("sesongen"):
-            self.in_season = True
-            self.season_parts = []
-        elif tag == "a":
-            query = parse_qs(urlparse(attributes.get("href") or "").query)
-            source_ids = query.get("bId")
-            if source_ids:
-                self.current = {"source_id": source_ids[0], "place": [], "detail": []}
-        elif self.current is not None and tag in ("strong", "small"):
-            self.current_field = "place" if tag == "strong" else "detail"
+        body = token.group("body") or ""
+        place_match = PLACE_RE.search(body)
+        detail_match = DETAIL_RE.search(body)
+        href_match = HREF_RE.search(token.group(0))
+        if not (region and place_match and detail_match and href_match):
+            continue
 
-    def handle_data(self, data: str) -> None:
-        if self.in_summary:
-            self.summary_parts.append(data)
-        if self.in_heading:
-            self.heading_parts.append(data)
-        if self.in_season:
-            self.season_parts.append(data)
-        if self.current is not None and self.current_field:
-            self.current[self.current_field].append(data)
+        source_ids = parse_qs(urlparse(href_match.group(1)).query).get("bId")
+        if not source_ids:
+            continue
+        place = clean_text(place_match.group(1))
+        detail = clean_text(detail_match.group(1))
+        separator = re.search(r"\s+[–-]\s+", place)
+        if not separator or not detail:
+            continue
 
-    def handle_endtag(self, tag: str) -> None:
-        if tag == "summary" and self.in_summary:
-            self.region = clean_text(" ".join(self.summary_parts))
-            self.in_summary = False
-        elif tag == "h2" and self.in_heading:
-            self.last_heading = clean_text(" ".join(self.heading_parts))
-            self.in_heading = False
-        elif tag == "p" and self.in_season:
-            self.season_message = clean_text(" ".join(self.season_parts))
-            self.in_season = False
-        elif tag in ("strong", "small"):
-            self.current_field = None
-        elif tag == "a" and self.current is not None:
-            place = clean_text(" ".join(self.current["place"]))
-            detail = clean_text(" ".join(self.current["detail"]))
-            separator = re.search(r"\s+[â€“-]\s+", place)
-            if separator and detail and self.region:
-                species = detail.split(":", 1)[0].strip()
-                status_text = detail.split(":", 1)[1].strip() if ":" in detail else detail
-                municipality = place[:separator.start()].strip()
-                station = place[separator.end():].strip()
-                self.locations.append({
-                    "region": self.region,
-                    "municipality": municipality,
-                    "station": station,
-                    "species": species,
-                    "status": normalized_status(status_text),
-                    "status_text": status_text,
-                    "sample_date": None,
-                    "valid_until": None,
-                    "source_id": self.current["source_id"],
-                })
-            self.current = None
-            self.current_field = None
+        species, _, status_text = detail.partition(":")
+        municipality = place[:separator.start()].strip()
+        station = place[separator.end():].strip()
+        if not municipality or not station or not status_text.strip():
+            continue
+        status_text = status_text.strip()
+        locations.append({
+            "region": region,
+            "municipality": municipality,
+            "station": station,
+            "species": species.strip(),
+            "status": normalized_status(status_text),
+            "status_text": status_text,
+            "sample_date": None,
+            "valid_until": None,
+            "source_id": source_ids[0],
+        })
+
+    season_match = SEASON_RE.search(source_html)
+    season_message = clean_text(season_match.group(1)) if season_match else "Se Mattilsynets livevarsel for sesongstatus."
+    return locations, season_message
 
 
 def fetch_data() -> dict:
@@ -120,31 +99,34 @@ def fetch_data() -> dict:
         content_type = response.headers.get_content_type()
         if content_type != "text/html":
             raise RuntimeError(f"Uventet innholdstype fra Mattilsynet: {content_type}")
-        html = response.read().decode("utf-8")
+        encoding = response.headers.get_content_charset() or "utf-8"
+        source_html = response.read().decode(encoding)
 
-    parser = NoticeParser()
-    parser.feed(html)
-    if len(parser.locations) < 20:
-        raise RuntimeError(f"Fant bare {len(parser.locations)} mÃ¥lesteder; avviser ufullstendig svar")
-    if len({location["source_id"] for location in parser.locations}) != len(parser.locations):
-        raise RuntimeError("Mattilsynets svar inneholder dupliserte mÃ¥lesteder")
-    if not all(location["region"] and location["station"] and location["status_text"] for location in parser.locations):
-        raise RuntimeError("Minst ett mÃ¥lested mangler omrÃ¥de, navn eller status")
+    locations, season_message = parse_notice(source_html)
+    if len(locations) < 20:
+        title_match = re.search(r"(?is)<title\b[^>]*>(.*?)</title>", source_html)
+        title = clean_text(title_match.group(1)) if title_match else "ukjent sidetittel"
+        raise RuntimeError(
+            f"Fant bare {len(locations)} målesteder; avviser ufullstendig svar "
+            f"(siden var {title}, {len(source_html)} tegn)"
+        )
+    if len({location["source_id"] for location in locations}) != len(locations):
+        raise RuntimeError("Mattilsynets svar inneholder dupliserte målesteder")
 
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     return {
         "source": {
-            "name": "Mattilsynets blÃ¥skjellvarsel",
+            "name": "Mattilsynets blåskjellvarsel",
             "url": SOURCE_URL,
             "checked_at": now,
-            "season_message": getattr(parser, "season_message", "Se Mattilsynets livevarsel for sesongstatus."),
+            "season_message": season_message,
             "access_test": {
                 "automatic_access_confirmed": True,
-                "result": f"Hentet direkte fra Mattilsynet; {len(parser.locations)} mÃ¥lesteder kontrollert.",
+                "result": f"Hentet direkte fra Mattilsynet; {len(locations)} målesteder kontrollert.",
             },
         },
         "validity_days": 7,
-        "locations": parser.locations,
+        "locations": locations,
     }
 
 
@@ -156,12 +138,11 @@ def main() -> None:
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Hentet {len(snapshot['locations'])} mÃ¥lesteder fra Mattilsynet.")
+    print(f"Hentet {len(snapshot['locations'])} målesteder fra Mattilsynet.")
     print(f"Sesongstatus: {snapshot['source']['season_message']}")
     for location in snapshot["locations"]:
-        print(f"{location['region']}: {location['municipality']} â€“ {location['station']}: {location['status_text']}")
+        print(f"{location['region']}: {location['municipality']} – {location['station']}: {location['status_text']}")
 
 
 if __name__ == "__main__":
     main()
-
