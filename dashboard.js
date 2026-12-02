@@ -7,7 +7,7 @@ const formatForecastDateTime = new Intl.DateTimeFormat('nb-NO', { weekday: 'shor
 const formatChartTime = new Intl.DateTimeFormat('nb-NO', { hour: '2-digit', minute: '2-digit' });
 const formatChartDate = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', day: 'numeric', month: 'short' });
 const formatDirectionDay = new Intl.DateTimeFormat('nb-NO', { weekday: 'short', day: 'numeric', month: 'short' });
-let selectedPlace = DEFAULT_PLACE;
+let selectedPlace = initialPlaceFromUrl();
 let selectedForecastTime = new Date();
 let locationMap;
 let locationMarker;
@@ -1153,6 +1153,11 @@ async function loadConditions(place = selectedPlace, target = selectedForecastTi
   if ($('#condition-detail-dialog')?.hasAttribute('open')) renderConditionDetail();
 }
 
+function initialPlaceFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has('lat') || !params.has('lon')) return DEFAULT_PLACE;
+  return locationFromPoint(params.get('lat'), params.get('lon'), params.get('name')) || DEFAULT_PLACE;
+}
 function locationFromPoint(lat, lon, name = '') {
   if (!validCoordinates(lat, lon)) return null;
   return {
@@ -1322,7 +1327,12 @@ function bindForecastTime() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  bindLocationPicker(); bindLocation(); bindForecastTime(); bindConditionDetails(); loadConditions(selectedPlace, selectedForecastTime);
+  const params = new URLSearchParams(window.location.search);
+  const fromSavedPlace = params.has('lat') && params.has('lon');
+  bindLocationPicker(); bindLocation(); bindForecastTime(); bindConditionDetails();
+  loadConditions(selectedPlace, selectedForecastTime).finally(() => {
+    if (fromSavedPlace) $('#forhold').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 });
 
 if (typeof module !== 'undefined' && module.exports) {
