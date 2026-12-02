@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="apple-touch-icon" sizes="180x180" href="kystblikk-icon-diver-wave-180.png">
+  <link rel="icon" href="kystblikk-icon-diver-wave-192.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#00131f">
+  <meta name="description" content="Logg inn på Kystblikk og lagre profilen din.">
+  <title>Min profil | Kystblikk</title>
+  <link rel="stylesheet" href="styles.css?v=20261202-4">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html" aria-label="Kystblikk forside"><span class="brand-mark" aria-hidden="true"><img src="kystblikk-icon-diver-wave-512.png" alt=""></span><span><strong>Kystblikk</strong><small>Kysten. Dykket. Funnet.</small></span></a>
+    <nav class="main-nav" aria-label="Hovedmeny">
+      <a href="index.html">Dykk</a><a href="sjokart.html">Sjøkart</a><a href="redskapsfunn.html">Redskapsfunn</a><a href="ryddeaksjoner.html">Ryddeaksjoner</a><a href="skjellsanking.html">Skjellsanking</a><a href="mine-steder.html">Mine steder</a>
+    </nav>
+    <div class="header-actions">
+      <span class="data-status" id="profile-status"><i></i><span>Sjekker innlogging</span></span>
+      <a class="update-button account-link active" aria-current="page" href="profil.html">Logg inn</a>
+    </div>
+  </header>
+  <main>
+    <section class="subpage-hero page-hero page-hero--profil wrap" aria-labelledby="page-title"><div><p class="eyebrow">INNLOGGING · PROFIL</p><h1 id="page-title">Min profil</h1><p>Logg inn for å lagre navn, dykkeklubb og hjemmeområde. Bare du kan se og endre profilen din.</p></div></section>
+    <section class="places-layout wrap">
+      <section class="place-form" id="login-panel" aria-labelledby="login-title" hidden>
+        <p class="eyebrow">LOGG INN</p><h2 id="login-title">Logg inn på Kystblikk</h2>
+        <p>Vi henter navn og profilbilde fra kontoen du logger inn med. Du kan endre dem etterpå.</p>
+        <div class="form-actions login-buttons" id="login-buttons"></div>
+        <p class="form-message" id="login-message" aria-live="polite"></p>
+      </section>
+      <form class="place-form" id="profile-form" aria-labelledby="profile-title" hidden>
+        <p class="eyebrow">PROFIL</p><h2 id="profile-title">Opplysninger om deg</h2>
+        <label>Navn<input id="profile-name" name="display_name" maxlength="80" autocomplete="name"></label>
+        <label>Dykkeklubb<input id="profile-club" name="dive_club" maxlength="120" placeholder="For eksempel Karmøy Sportsdykker klubb"></label>
+        <label>Hjemmeområde<input id="profile-area" name="home_area" maxlength="120" placeholder="For eksempel Karmøy"></label>
+        <label>Om deg<textarea id="profile-bio" name="bio" maxlength="500" rows="4" placeholder="Fridykker, sportsdykker, hva du liker å dykke etter …"></textarea></label>
+        <div class="form-actions"><button class="button secondary" type="button" id="sign-out">Logg ut</button><button class="button primary" type="submit">Lagre profil</button></div>
+        <p class="form-message" id="profile-message" aria-live="polite"></p>
+      </form>
+      <section class="saved-places profile-card" id="account-card" aria-labelledby="account-title" hidden>
+        <div class="section-heading"><div><p class="eyebrow">KONTO</p><h2 id="account-title">Innlogget</h2></div></div>
+        <div class="profile-identity"><img id="profile-avatar" alt="" hidden><div><h3 id="account-name"></h3><p id="account-email"></p><small id="account-provider"></small></div></div>
+      </section>
+    </section>
+  </main>
+  <footer class="wrap"><span>Kystblikk</span><span>Profilen lagres i Kystblikks database og vises bare for deg.</span></footer>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin=""></script>
+  <script src="supabase-config.js?v=20261202-1"></script>
+  <script src="profil.js?v=20261202-1" defer></script>
+  <script src="konto.js?v=20261202-1" defer></script>
+</body>
+</html>
