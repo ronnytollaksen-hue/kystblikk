@@ -6,7 +6,7 @@ name: Hent funne reiskap (Tableau)
 # fiskeridir_club_gear_counts (sql/002_fiskeridir_club_gear_counts.sql).
 # Gir summer per klubb, ikke enkeltfunn med posisjon.
 #
-# Krever GitHub Secrets SUPABASE_URL og SUPABASE_SERVICE_ROLE_KEY.
+# Krever SUPABASE_URL (variabel eller secret) og secret SUPABASE_SERVICE_ROLE_KEY.
 
 on:
   schedule:
@@ -36,6 +36,6 @@ jobs:
 
       - name: Hent tabellen fra Tableau og skriv til Supabase
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/hent-funne-reiskap.mjs

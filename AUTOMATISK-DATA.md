@@ -30,9 +30,9 @@ Arbeidsflyten `.github/workflows/hent-funne-reiskap.yml` kjører hver natt (05:2
 ### Oppsett (én gang)
 
 1. Kjør `sql/002_fiskeridir_club_gear_counts.sql` i Supabase SQL Editor. Filen er additiv og kan kjøres på nytt.
-2. Legg inn GitHub Secrets under **Settings → Secrets and variables → Actions**:
-   - `SUPABASE_URL` = `https://bbpogcxacxchpxeqywga.supabase.co`
-   - `SUPABASE_SERVICE_ROLE_KEY` = service role-nøkkelen (eller en `sb_secret_…`-nøkkel) fra **Project Settings → API Keys**. Den skal aldri ligge i nettleserkode eller i repository.
+2. Legg inn under **Settings → Secrets and variables → Actions**:
+   - `SUPABASE_URL` = `https://bbpogcxacxchpxeqywga.supabase.co` (variabel eller secret; adressen er ikke hemmelig)
+   - `SUPABASE_SERVICE_ROLE_KEY` (secret) = service role-nøkkelen (eller en `sb_secret_…`-nøkkel) fra **Project Settings → API Keys**. Den skal aldri ligge i nettleserkode eller i repository.
 3. Start arbeidsflyten for hånd én gang og sjekk at den blir grønn.
 
 ### Tabeller
