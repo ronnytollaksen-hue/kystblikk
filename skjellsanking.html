@@ -25,21 +25,21 @@
 
   <main>
     <section class="subpage-hero shellfish-hero page-hero page-hero--skjellsanking wrap" aria-labelledby="page-title">
-      <div><p class="eyebrow">SKJELLSANKING · OFFISIELLE RÅD</p><h1 id="page-title">Blåskjellvarsel</h1><p>Se målesteder, varselstatus og prøvedato fra den sist kontrollerte oversikten. Kontroller alltid det levende varselet hos Mattilsynet før du sanker.</p></div>
+      <div><p class="eyebrow">SKJELLSANKING · OFFISIELLE RÅD</p><h1 id="page-title">Blåskjellvarsel</h1><p>Se målesteder og varselstatus hentet automatisk fra Mattilsynet. Kontroller alltid originalvarselet før du sanker.</p></div>
       <a class="button primary" href="https://www.mattilsynet.no/mat-og-drikke/forbrukere/blaskjellvarsel" target="_blank" rel="noopener noreferrer">Åpne Mattilsynets livevarsel ↗</a>
     </section>
 
     <section class="shellfish-overview wrap" aria-labelledby="overview-title">
       <article class="notice-card warning-notice">
         <p class="eyebrow">STATUS NÅ</p>
-        <h2 id="overview-title">Ingen gyldige prøver i oversikten</h2>
-        <p id="season-message">Mattilsynet opplyser at sesongen er avsluttet og at det ikke tas prøver i vinterhalvåret.</p>
+        <h2 id="overview-title">Sesongstatus fra Mattilsynet</h2>
+        <p id="season-message">Sesongstatus hentes direkte fra Mattilsynets varsel.</p>
         <div class="notice-meta"><span id="station-count">– målesteder</span><span id="snapshot-date">Kontrollert: –</span></div>
       </article>
       <article class="notice-card access-notice">
-        <p class="eyebrow">DATATILGANG TESTET</p>
-        <h2>Automatisk henting er ikke aktivert</h2>
-        <p>Test fra byggemiljøet fikk HTTP 403, og en stabil, dokumentert nettlesertilgang ble ikke bekreftet. Derfor viser siden en datert, kontrollert reserveoversikt og lenker til originalkilden.</p>
+        <p class="eyebrow">AUTOMATISK OPPDATERING</p>
+        <h2>Hentes direkte fra Mattilsynet</h2>
+        <p>Kystblikk henter målesteder og varselstatus fra Mattilsynets nettside hver lørdag etter den ukentlige oppdateringen. Prøvedato vises bare når kilden oppgir den. Hvis data ikke har blitt hentet på over åtte dager, merkes oversikten som utdatert.</p>
       </article>
     </section>
 
@@ -51,7 +51,7 @@
       </div>
       <div class="station-table-wrap">
         <table class="station-table">
-          <thead><tr><th>Målested</th><th>Område</th><th>Status</th><th>Prøvedato</th><th>Kilde</th></tr></thead>
+          <thead><tr><th>Målested</th><th>Område</th><th>Status</th><th>Prøvedato fra kilden</th><th>Kilde</th></tr></thead>
           <tbody id="station-rows"><tr><td colspan="5">Laster målesteder …</td></tr></tbody>
         </table>
       </div>
@@ -70,7 +70,7 @@
   </main>
 
   <footer class="wrap"><span>Kystblikk</span><span>Kontroller alltid offisielle varsler og lokale forhold før sanking og dykk.</span></footer>
-  <script src="skjellsanking.js?v=20261201-4" defer></script>
+  <script src="skjellsanking.js?v=20261202-1" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>
