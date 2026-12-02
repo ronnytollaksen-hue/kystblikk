@@ -15,7 +15,7 @@ Knappen **Logg inn** / **Min profil** står øverst til høyre på alle sidene.
 1. Gå til [Meta for Developers](https://developers.facebook.com/apps) → **Create app** → bruksområde **Authenticate and request data from users with Facebook Login**.
 2. Under **Facebook Login → Settings**, legg inn som *Valid OAuth Redirect URI*:
    `https://bbpogcxacxchpxeqywga.supabase.co/auth/v1/callback`
-3. Under **App settings → Basic**: kopier **App ID** og **App Secret**. Legg også inn personvernerklæring (Privacy Policy URL) og instruksjoner for sletting av data (User data deletion); Meta krever dem før appen kan gå live.
+3. Under **App settings → Basic**: kopier **App ID** og **App Secret**. Legg også inn personvernerklæring (Privacy Policy URL) og, under **User data deletion → Data deletion instructions URL**, `https://ronnytollaksen-hue.github.io/kystblikk/slett-data.html`. Meta krever begge før appen kan gå live.
 4. I Supabase: **Authentication → Sign In / Providers → Facebook** → slå på, lim inn App ID og App Secret, lagre.
 5. Sett appen i Meta til **Live**. Før det kan bare du og andre med rolle i appen logge inn.
 
@@ -23,6 +23,10 @@ URL-oppsettet i Supabase (**Authentication → URL Configuration**) skal ha:
 
 - Site URL: `https://ronnytollaksen-hue.github.io/kystblikk/`
 - Redirect URLs: `https://ronnytollaksen-hue.github.io/kystblikk/profil.html`
+
+## Sletting av data
+
+`slett-data.html` forklarer hva Kystblikk lagrer og hvordan man sletter det. En innlogget bruker kan slette sin egen konto der; funksjonen `delete_my_account()` (`sql/005_delete_my_account.sql`) sletter brukeren i Supabase Auth, og profilen slettes med den. Sett `contactEmail` i `supabase-config.js` for å vise en e-postadresse til dem som ikke kommer inn på kontoen sin.
 
 ## Flere innloggingsmåter
 
