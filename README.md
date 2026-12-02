@@ -88,10 +88,10 @@ Se `KARTTJENESTE-OG-BRUKSRETTIGHETER.md` for tilgjengelighet og vilkår for flyf
 
 ## Skjellsanking og klorofyll
 
-- `data/shellfish-status.json` inneholder en datert reserveoversikt over Mattilsynets 27 målesteder slik de ble kontrollert 1. desember 2026.
+- `data/shellfish-status.json` oppdateres automatisk fra Mattilsynets blåskjellvarsel hver lørdag etter den ukentlige publiseringen.
 - Alle stedene er tydelig merket **Ikke målt** når en gyldig prøve og prøvedato mangler.
 - JavaScript-logikken viser **Utløpt** dersom en senere oppdatering inneholder en prøvedato som ikke lenger er gyldig.
-- Test fra byggemiljøet fikk HTTP 403 ved direkte maskinell henting. Automatisk oppdatering er derfor ikke aktivert før en stabil, dokumentert datatilgang er verifisert.
+- `.github/workflows/update-shellfish-status.yml` henter målesteder og varselstatus fra Mattilsynets nettside, kontrollerer at svaret inneholder en fullstendig liste og publiserer et datert JSON-øyeblikksbilde. Dersom hentingen feiler, beholdes forrige fil, og Skjellsanking-siden merker data eldre enn åtte dager som utdatert.
 - Havforskningsinstituttets satellittbaserte klorofyllinformasjon er forklart som en indirekte indikator. Den omregnes ikke til sikt i meter.
 - Et automatisk klorofyllkart er ikke aktivert fordi et stabilt, testet kartlag eller API ikke ble bekreftet. Brukeren får i stedet lenke til originalkilden.
 
