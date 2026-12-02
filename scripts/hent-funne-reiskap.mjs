@@ -13,6 +13,7 @@
 
 import { readFile } from 'node:fs/promises';
 import { getFunneReiskap } from './fiskeridir-funne-reiskap.mjs';
+import { supabaseFromEnv } from './supabase-rest.mjs';
 
 const SOURCE = 'https://tableau.fiskeridir.no/t/Internet/views/Funnet_Tapt_Redskap/Funnetredskapkart';
 const BASELINE = 'config/verified_baseline.json';
@@ -30,25 +31,7 @@ const dryRun = !!process.env.DRY_RUN;
 const log = process.env.DEBUG ? (msg) => console.error(msg) : undefined;
 const compact = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); // as fiskeridir_import.compact()
 
-// ---- Supabase REST (service role) ----
-const url = process.env.SUPABASE_URL?.replace(/\/+$/, '');
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!dryRun && (!url || !key)) throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set (or DRY_RUN=1)');
-async function supabase(path, body) {
-  const res = await fetch(`${url}/rest/v1/${path}`, {
-    method: body ? 'POST' : 'GET',
-    headers: {
-      apikey: key,
-      // legacy service_role keys are JWTs and go in Authorization too; new sb_secret_ keys only in apikey
-      ...(key.startsWith('eyJ') && { authorization: `Bearer ${key}` }),
-      'content-type': 'application/json',
-    },
-    body: body && JSON.stringify(body),
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`Supabase ${res.status} ${path}: ${text.slice(0, 500)}`);
-  return JSON.parse(text);
-}
+const supabase = dryRun ? null : supabaseFromEnv();
 
 // ---- fetch every year ----
 // The default call returns the current year and the År choices the server offers.

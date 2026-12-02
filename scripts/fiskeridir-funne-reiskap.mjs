@@ -7,21 +7,27 @@
 //   // { year: '2026', years: ['Alle', '2026', …], clubs: [{ Dykkarklubb, 'Liten teine', 'Stor teine', Line, Garn, Ruse, Anna, Totalt }], total: {...} }
 //   // counts are numbers, null where the table shows nothing
 //
+//   import { getFunneReiskapKart } from './fiskeridir-funne-reiskap.mjs';
+//   const { finds } = await getFunneReiskapKart({ year: 'Alle' });   // every find with its position
+//   // [{ id, found_at, club_name, gear_group, category, latitude, longitude, depth_m, … }]
+//
 // Flow (same as the browser does):
 //   1. GET view  -> HTML. Older servers inline the config in <textarea id="tsConfigContainer">; this one
 //      (2026.2) leaves it empty and PreBootstrap.js gets it from POST .../startSession/viewing (JSON:
 //      sessionid, vizql_root, sheetId, stickySessionKey)
 //   2. POST bootstrapSession              -> session is live, story point ids (flipboardNav)
-//   3. POST tabdoc/set-active-story-point -> full presModel of page 3 ("Funne reiskap")
+//   3. POST tabdoc/set-active-story-point -> full presModel of "Funne reiskap" (table) or
+//      "Reiskap i kart" (map: one mark per find, with ID, position and details)
 //   4. POST tabdoc/set-parameter-value    -> only when year differs from the default
-//   5. Decode presModel (dataDictionary + vizData columns) into rows, pivot Redskap into columns
+//   5. Decode presModel (dataDictionary + vizData columns) into rows; pivot Redskap into columns
+//      (table) or normalise each mark into a find (map)
 // The create-summary-data-table-reader command returns 0 rows on this server
 // (summary data download is disabled), so we read the rendered viz data instead.
 
 const HOST = 'https://tableau.fiskeridir.no';
 const VIEW = '/t/Internet/views/Funnet_Tapt_Redskap/Funnetredskapkart';
-const STORY_POINT = 'Funne reiskap';
 const TABLE = 'Funnet redskap (tabell)';
+const MAP = 'Kart Funnet';
 const GEAR = ['Liten teine', 'Stor teine', 'Line', 'Garn', 'Ruse', 'Anna'];
 // same params the Embedding API v3 uses for the iframe
 const QUERY = '?:embed=y&:showVizHome=no&:toolbar=no&:embed_code_version=3&:loadOrderID=0&:display_count=n&:origin=viz_share_link&:language=nb-NO';
@@ -116,7 +122,9 @@ function decode(root, store) {
       const vals = [];
       (vc.paneIndices ?? []).forEach((p, k) => {
         const pc = pcd.paneColumnsList[p].vizPaneColumns[vc.columnIndices[k]];
-        const idx = pc.aliasIndices?.length ? pc.aliasIndices : pc.valueIndices; // alias: '%null%' -> 'Ukjent'
+        // strings: alias ('%null%' -> 'Ukjent'); numbers: raw value, the alias is the display text ('58,24')
+        const useValue = vc.dataType !== 'cstring' && pc.valueIndices?.length;
+        const idx = useValue ? pc.valueIndices : pc.aliasIndices?.length ? pc.aliasIndices : pc.valueIndices;
         for (const ix of idx ?? [])
           vals.push(ix >= 0 ? store[vc.dataType]?.[ix] : store.cstring?.[-ix - 1]);
       });
@@ -149,15 +157,9 @@ function pivot(rows) {
   return [...byClub.values()];
 }
 
-/**
- * Rows of "Funnet redskap (tabell)" on story point "Funne reiskap".
- * @param {object} [options]
- * @param {string|number} [options.year]  '2026', 2025, ..., 'Alle'; default: the server's default (current year)
- * @param {string} [options.club]          case-insensitive substring filter on Dykkarklubb
- * @param {(msg: string) => void} [options.log]  debug logger
- * @returns {Promise<{ year: string, years: string[], clubs: object[], total: object }>}
- */
-export async function getFunneReiskap({ year, club, log = () => {} } = {}) {
+// Opens one story point (by caption) in a fresh session, optionally sets År, and decodes every
+// worksheet on it. years: every År choice the server offers ('Alle', '2026', …).
+async function openStoryPoint(storyPoint, { year, log = () => {} } = {}) {
   const { req, addSegments, valueStore } = createSession(log);
   const wantedYear = year == null ? undefined : String(year);
 
@@ -227,8 +229,8 @@ export async function getFunneReiskap({ year, club, log = () => {} } = {}) {
   // 3. story point: flipboardNav lists them, flipboard says which is active
   const nav = findAll(boot, 'flipboardNav')[0]?.flipboardNav;
   const flipboard = findAll(boot, 'flipboard')[0]?.flipboard;
-  const sp = nav?.storypointNavItems?.find((p) => (p.storyPointCaption ?? '').includes(STORY_POINT));
-  if (!sp) throw new Error(`story point "${STORY_POINT}" not found. Have: ${nav?.storypointNavItems?.map((p) => p.storyPointCaption).join(', ')}`);
+  const sp = nav?.storypointNavItems?.find((p) => (p.storyPointCaption ?? '').includes(storyPoint));
+  if (!sp) throw new Error(`story point "${storyPoint}" not found. Have: ${nav?.storypointNavItems?.map((p) => p.storyPointCaption).join(', ')}`);
   const storyboard = findAll(boot, 'sheetPath').find((h) => h.sheetPath.storyboard)?.sheetPath.storyboard ?? 'Funnet redskap (kart)';
 
   let root = boot;
@@ -255,14 +257,83 @@ export async function getFunneReiskap({ year, club, log = () => {} } = {}) {
     shownYear = value;
   }
 
-  // 5. decode + pivot
-  const sheets = decode(activePage(root), valueStore());
+  // 5. decode
+  return { year: shownYear, years: yearCtrl?.formattedValues ?? [], sheets: decode(activePage(root), valueStore()) };
+}
+
+/**
+ * Rows of "Funnet redskap (tabell)" on story point "Funne reiskap".
+ * @param {object} [options]
+ * @param {string|number} [options.year]  '2026', 2025, ..., 'Alle'; default: the server's default (current year)
+ * @param {string} [options.club]          case-insensitive substring filter on Dykkarklubb
+ * @param {(msg: string) => void} [options.log]  debug logger
+ * @returns {Promise<{ year: string, years: string[], clubs: object[], total: object }>}
+ */
+export async function getFunneReiskap({ year, club, log } = {}) {
+  const { year: shownYear, years, sheets } = await openStoryPoint('Funne reiskap', { year, log });
   const raw = sheets[TABLE];
   if (!raw) throw new Error(`"${TABLE}" not in the response. Sheets seen: ${Object.keys(sheets).join(', ')}`);
   const rows = pivot(raw);
   const total = rows.find((r) => r.Dykkarklubb === 'Totalt') ?? null;
   let clubs = rows.filter((r) => r !== total);
   if (club) clubs = clubs.filter((r) => r.Dykkarklubb.toLowerCase().includes(club.toLowerCase()));
-  // years: every År choice the server offers ('Alle', '2026', …)
-  return { year: shownYear, years: yearCtrl?.formattedValues ?? [], clubs, total };
+  return { year: shownYear, years, clubs, total };
+}
+
+// Map marks -> finds. Tableau shows a missing value as '%null%' and dates as 'dd.MM.yyyy HH:mm:ss'
+// (Norwegian local time).
+const nullable = (v) => (v == null || v === '%null%' || v === '' ? null : v);
+const integer = (v) => (nullable(v) == null ? null : Math.round(Number(v)));
+const localIso = (v) => {
+  const m = nullable(v)?.match(/^(\d{2})\.(\d{2})\.(\d{4}) (\d{2}:\d{2}:\d{2})$/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}T${m[4]}` : null;
+};
+// Redskap (group) -> the categories of the table: Teine is split by trap size
+const CATEGORY = { Line: 'lines', Garn: 'nets', Ruse: 'fyke_nets', Anna: 'other' };
+const category = (group, size) =>
+  group === 'Teine' ? { Small: 'small_pots', Large: 'large_pots' }[size] ?? null : CATEGORY[group] ?? null;
+
+/**
+ * Every find on story point "Reiskap i kart" (one map mark per find) with its position.
+ * @param {object} [options]
+ * @param {string|number} [options.year]  'Alle' (default: every find), '2026', …
+ * @param {(msg: string) => void} [options.log]  debug logger
+ * @returns {Promise<{ year: string, finds: object[] }>}
+ *   find: { id, found_at ('2026-11-10T11:00:00', Norwegian local time), club_name, gear_group,
+ *           category (small_pots … other, null if unknown), tool_type, lobster_trap_type,
+ *           lobster_trap_size, growth, seabed_conditions, seabed_landscape, location_name,
+ *           depth_m, rope_m, rope_connected_to_buoy, latitude, longitude,
+ *           source_created_at, source_updated_at }
+ */
+export async function getFunneReiskapKart({ year = 'Alle', log } = {}) {
+  const { year: shownYear, sheets } = await openStoryPoint('Reiskap i kart', { year, log });
+  const marks = sheets[MAP];
+  if (!marks) throw new Error(`"${MAP}" not in the response. Sheets seen: ${Object.keys(sheets).join(', ')}`);
+  const finds = marks.map((m) => {
+    const group = nullable(m['Redskap  (group)'] ?? m['Redskap (group)']);
+    const size = nullable(m['ATTR(LobsterTrapSizeType)']);
+    const buoy = nullable(m['ATTR(RopeConnectedToBuoy)']);
+    return {
+      id: m.ID,
+      found_at: localIso(m['ATTR(FoundDate)']),
+      club_name: nullable(m['ATTR(Dykkarklubb)']),
+      gear_group: group,
+      category: category(group, size),
+      tool_type: nullable(m['ATTR(ToolType)']),
+      lobster_trap_type: nullable(m['ATTR(LobsterTrapType)']),
+      lobster_trap_size: size,
+      growth: nullable(m['ATTR(GrowthType)']),
+      seabed_conditions: nullable(m['ATTR(SeaBedConditionsType)']),
+      seabed_landscape: nullable(m['ATTR(SeaBedLandscapeType)']),
+      location_name: nullable(m['ATTR(LocationName)']),
+      depth_m: integer(m['ATTR(Depth)']),
+      rope_m: integer(m['ATTR(Rope)']),
+      rope_connected_to_buoy: buoy == null ? null : buoy === 'True',
+      latitude: m.Latitude,
+      longitude: m.Longitude,
+      source_created_at: localIso(m['ATTR(Created)']),
+      source_updated_at: localIso(m['ATTR(LastUpdated)']),
+    };
+  });
+  return { year: shownYear, finds };
 }

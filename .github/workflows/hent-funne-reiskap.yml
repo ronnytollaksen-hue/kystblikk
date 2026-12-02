@@ -2,9 +2,9 @@ name: Hent funne reiskap (Tableau)
 
 # Henter tabellen "Funnet redskap (tabell)" fra Fiskeridirektoratets Tableau
 # (Tapte og funne reiskap -> Funne reiskap): antall funne reiskap per dykkarklubb og
-# reiskapstype, for hvert år og "Alle". Skriver til Supabase-tabellen
-# fiskeridir_club_gear_counts (sql/002_fiskeridir_club_gear_counts.sql).
-# Gir summer per klubb, ikke enkeltfunn med posisjon.
+# reiskapstype, for hvert år og "Alle", til Supabase-tabellen fiskeridir_club_gear_counts
+# (sql/002_fiskeridir_club_gear_counts.sql). Henter også alle enkeltfunn med posisjon fra
+# "Reiskap i kart" til fiskeridir_gear_finds (sql/003_fiskeridir_gear_finds.sql).
 #
 # Krever SUPABASE_URL (variabel eller secret) og secret SUPABASE_SERVICE_ROLE_KEY.
 
@@ -34,8 +34,15 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Hent tabellen fra Tableau og skriv til Supabase
+      - name: Hent antall per klubb og skriv til Supabase
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/hent-funne-reiskap.mjs
+
+      - name: Hent alle funn med posisjon og skriv til Supabase
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/hent-funne-reiskap-kart.mjs
