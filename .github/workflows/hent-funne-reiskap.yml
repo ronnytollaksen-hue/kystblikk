@@ -2,8 +2,11 @@ name: Hent funne reiskap (Tableau)
 
 # Henter tabellen "Funnet redskap (tabell)" fra Fiskeridirektoratets Tableau
 # (Tapte og funne reiskap -> Funne reiskap): antall funne reiskap per dykkarklubb og
-# reiskapstype, for hvert år og "Alle". Skriver data/funne-reiskap.json og committer
-# den bare når tallene er endret. Gir summer per klubb, ikke enkeltfunn med posisjon.
+# reiskapstype, for hvert år og "Alle". Skriver til Supabase-tabellen
+# fiskeridir_club_gear_counts (sql/002_fiskeridir_club_gear_counts.sql).
+# Gir summer per klubb, ikke enkeltfunn med posisjon.
+#
+# Krever GitHub Secrets SUPABASE_URL og SUPABASE_SERVICE_ROLE_KEY.
 
 on:
   schedule:
@@ -11,10 +14,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: kystblikk-data
+  group: fiskeridir-club-gear-counts
   cancel-in-progress: false
 
 jobs:
@@ -31,20 +34,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Hent tabellen fra Tableau
-        run: node scripts/hent-funne-reiskap.mjs data/funne-reiskap.json
-
-      - name: Publiser bare endrede tall
-        shell: bash
-        run: |
-          set -euo pipefail
-          git add data/funne-reiskap.json
-          if git diff --cached --quiet; then
-            echo "Ingen endringer i funne reiskap."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Oppdater funne reiskap fra Fiskeridirektoratet"
-          git pull --rebase
-          git push
+      - name: Hent tabellen fra Tableau og skriv til Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/hent-funne-reiskap.mjs

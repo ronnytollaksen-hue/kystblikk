@@ -1,5 +1,7 @@
 # Kystblikk – sikker import av «Funne reiskap»
 
+> **Merk:** GitHub Actions-jobben for denne importen (`fiskeridir-full-data-dry-run.yml`) er fjernet fordi den aldri fikk lastet ned Full Data. Antall funne reiskap per klubb hentes nå automatisk til Supabase av `hent-funne-reiskap.yml`; se `AUTOMATISK-DATA.md`. Skriptet under kan fortsatt kjøres lokalt.
+
 Denne pakken henter **komplett Full Data-fil** fra Fiskeridirektoratets Tableau-visning. Den filtrerer først lokalt etter Karmøy Sportsdykkerklubb og inneværende kalenderår. Tableau filtreres ikke på forhånd.
 
 ## Viktige sikkerhetsregler
