@@ -1,0 +1,334 @@
+﻿Unik ID;Dato funnet;Dykkarklubb;Redskapstype;Breddegrad;Lengdegrad;Kommentar
+KSDK-0001;01.01.2026;Karmøy Sportsdykker klubb;Liten teine;59,20100;5,20100;Testfunn 1
+KSDK-0002;02.02.2026;Karmøy Sportsdykker klubb;Liten teine;59,20200;5,20200;Testfunn 2
+KSDK-0003;03.03.2026;Karmøy Sportsdykker klubb;Liten teine;59,20300;5,20300;Testfunn 3
+KSDK-0004;04.04.2026;Karmøy Sportsdykker klubb;Liten teine;59,20400;5,20400;Testfunn 4
+KSDK-0005;05.05.2026;Karmøy Sportsdykker klubb;Liten teine;59,20500;5,20500;Testfunn 5
+KSDK-0006;06.06.2026;Karmøy Sportsdykker klubb;Liten teine;59,20600;5,20600;Testfunn 6
+KSDK-0007;07.07.2026;Karmøy Sportsdykker klubb;Liten teine;59,20700;5,20700;Testfunn 7
+KSDK-0008;08.08.2026;Karmøy Sportsdykker klubb;Liten teine;59,20800;5,20800;Testfunn 8
+KSDK-0009;09.09.2026;Karmøy Sportsdykker klubb;Liten teine;59,20900;5,20900;Testfunn 9
+KSDK-0010;10.10.2026;Karmøy Sportsdykker klubb;Liten teine;59,21000;5,21000;Testfunn 10
+KSDK-0011;11.11.2026;Karmøy Sportsdykker klubb;Liten teine;59,21100;5,21100;Testfunn 11
+KSDK-0012;12.12.2026;Karmøy Sportsdykker klubb;Liten teine;59,21200;5,21200;Testfunn 12
+KSDK-0013;13.01.2021;Karmøy Sportsdykker klubb;Liten teine;59,21300;5,21300;Testfunn 13
+KSDK-0014;14.02.2022;Karmøy Sportsdykker klubb;Liten teine;59,21400;5,21400;Testfunn 14
+KSDK-0015;15.03.2023;Karmøy Sportsdykker klubb;Liten teine;59,21500;5,21500;Testfunn 15
+KSDK-0016;16.04.2024;Karmøy Sportsdykker klubb;Liten teine;59,21600;5,21600;Testfunn 16
+KSDK-0017;17.05.2025;Karmøy Sportsdykker klubb;Liten teine;59,21700;5,21700;Testfunn 17
+KSDK-0018;18.06.2021;Karmøy Sportsdykker klubb;Liten teine;59,21800;5,21800;Testfunn 18
+KSDK-0019;19.07.2022;Karmøy Sportsdykker klubb;Liten teine;59,21900;5,21900;Testfunn 19
+KSDK-0020;20.08.2023;Karmøy Sportsdykker klubb;Liten teine;59,22000;5,22000;Testfunn 20
+KSDK-0021;21.09.2024;Karmøy Sportsdykker klubb;Liten teine;59,22100;5,22100;Testfunn 21
+KSDK-0022;22.10.2025;Karmøy Sportsdykker klubb;Liten teine;59,22200;5,22200;Testfunn 22
+KSDK-0023;23.11.2021;Karmøy Sportsdykker klubb;Liten teine;59,22300;5,22300;Testfunn 23
+KSDK-0024;24.12.2022;Karmøy Sportsdykker klubb;Liten teine;59,22400;5,22400;Testfunn 24
+KSDK-0025;25.01.2023;Karmøy Sportsdykker klubb;Liten teine;59,22500;5,20000;Testfunn 25
+KSDK-0026;26.02.2024;Karmøy Sportsdykker klubb;Liten teine;59,22600;5,20100;Testfunn 26
+KSDK-0027;27.03.2025;Karmøy Sportsdykker klubb;Liten teine;59,22700;5,20200;Testfunn 27
+KSDK-0028;01.04.2021;Karmøy Sportsdykker klubb;Liten teine;59,22800;5,20300;Testfunn 28
+KSDK-0029;02.05.2022;Karmøy Sportsdykker klubb;Liten teine;59,22900;5,20400;Testfunn 29
+KSDK-0030;03.06.2023;Karmøy Sportsdykker klubb;Liten teine;59,20000;5,20500;Testfunn 30
+KSDK-0031;04.07.2024;Karmøy Sportsdykker klubb;Liten teine;59,20100;5,20600;Testfunn 31
+KSDK-0032;05.08.2025;Karmøy Sportsdykker klubb;Liten teine;59,20200;5,20700;Testfunn 32
+KSDK-0033;06.09.2021;Karmøy Sportsdykker klubb;Liten teine;59,20300;5,20800;Testfunn 33
+KSDK-0034;07.10.2022;Karmøy Sportsdykker klubb;Liten teine;59,20400;5,20900;Testfunn 34
+KSDK-0035;08.11.2023;Karmøy Sportsdykker klubb;Liten teine;59,20500;5,21000;Testfunn 35
+KSDK-0036;09.12.2024;Karmøy Sportsdykker klubb;Liten teine;59,20600;5,21100;Testfunn 36
+KSDK-0037;10.01.2025;Karmøy Sportsdykker klubb;Liten teine;59,20700;5,21200;Testfunn 37
+KSDK-0038;11.02.2021;Karmøy Sportsdykker klubb;Liten teine;59,20800;5,21300;Testfunn 38
+KSDK-0039;12.03.2022;Karmøy Sportsdykker klubb;Liten teine;59,20900;5,21400;Testfunn 39
+KSDK-0040;13.04.2023;Karmøy Sportsdykker klubb;Liten teine;59,21000;5,21500;Testfunn 40
+KSDK-0041;14.05.2024;Karmøy Sportsdykker klubb;Liten teine;59,21100;5,21600;Testfunn 41
+KSDK-0042;15.06.2025;Karmøy Sportsdykker klubb;Liten teine;59,21200;5,21700;Testfunn 42
+KSDK-0043;16.07.2021;Karmøy Sportsdykker klubb;Liten teine;59,21300;5,21800;Testfunn 43
+KSDK-0044;17.08.2022;Karmøy Sportsdykker klubb;Liten teine;59,21400;5,21900;Testfunn 44
+KSDK-0045;18.09.2023;Karmøy Sportsdykker klubb;Liten teine;59,21500;5,22000;Testfunn 45
+KSDK-0046;19.10.2024;Karmøy Sportsdykker klubb;Liten teine;59,21600;5,22100;Testfunn 46
+KSDK-0047;20.11.2025;Karmøy Sportsdykker klubb;Liten teine;59,21700;5,22200;Testfunn 47
+KSDK-0048;21.12.2021;Karmøy Sportsdykker klubb;Liten teine;59,21800;5,22300;Testfunn 48
+KSDK-0049;22.01.2022;Karmøy Sportsdykker klubb;Liten teine;59,21900;5,22400;Testfunn 49
+KSDK-0050;23.02.2023;Karmøy Sportsdykker klubb;Liten teine;59,22000;5,20000;Testfunn 50
+KSDK-0051;24.03.2024;Karmøy Sportsdykker klubb;Liten teine;59,22100;5,20100;Testfunn 51
+KSDK-0052;25.04.2025;Karmøy Sportsdykker klubb;Liten teine;59,22200;5,20200;Testfunn 52
+KSDK-0053;26.05.2021;Karmøy Sportsdykker klubb;Liten teine;59,22300;5,20300;Testfunn 53
+KSDK-0054;27.06.2022;Karmøy Sportsdykker klubb;Liten teine;59,22400;5,20400;Testfunn 54
+KSDK-0055;01.07.2023;Karmøy Sportsdykker klubb;Liten teine;59,22500;5,20500;Testfunn 55
+KSDK-0056;02.08.2024;Karmøy Sportsdykker klubb;Liten teine;59,22600;5,20600;Testfunn 56
+KSDK-0057;03.09.2025;Karmøy Sportsdykker klubb;Liten teine;59,22700;5,20700;Testfunn 57
+KSDK-0058;04.10.2021;Karmøy Sportsdykker klubb;Liten teine;59,22800;5,20800;Testfunn 58
+KSDK-0059;05.11.2022;Karmøy Sportsdykker klubb;Liten teine;59,22900;5,20900;Testfunn 59
+KSDK-0060;06.12.2023;Karmøy Sportsdykker klubb;Liten teine;59,20000;5,21000;Testfunn 60
+KSDK-0061;07.01.2024;Karmøy Sportsdykker klubb;Liten teine;59,20100;5,21100;Testfunn 61
+KSDK-0062;08.02.2025;Karmøy Sportsdykker klubb;Liten teine;59,20200;5,21200;Testfunn 62
+KSDK-0063;09.03.2021;Karmøy Sportsdykker klubb;Liten teine;59,20300;5,21300;Testfunn 63
+KSDK-0064;10.04.2022;Karmøy Sportsdykker klubb;Liten teine;59,20400;5,21400;Testfunn 64
+KSDK-0065;11.05.2023;Karmøy Sportsdykker klubb;Liten teine;59,20500;5,21500;Testfunn 65
+KSDK-0066;12.06.2024;Karmøy Sportsdykker klubb;Liten teine;59,20600;5,21600;Testfunn 66
+KSDK-0067;13.07.2025;Karmøy Sportsdykker klubb;Liten teine;59,20700;5,21700;Testfunn 67
+KSDK-0068;14.08.2021;Karmøy Sportsdykker klubb;Liten teine;59,20800;5,21800;Testfunn 68
+KSDK-0069;15.09.2022;Karmøy Sportsdykker klubb;Liten teine;59,20900;5,21900;Testfunn 69
+KSDK-0070;16.10.2023;Karmøy Sportsdykker klubb;Liten teine;59,21000;5,22000;Testfunn 70
+KSDK-0071;17.11.2024;Karmøy Sportsdykker klubb;Liten teine;59,21100;5,22100;Testfunn 71
+KSDK-0072;18.12.2025;Karmøy Sportsdykker klubb;Liten teine;59,21200;5,22200;Testfunn 72
+KSDK-0073;19.01.2021;Karmøy Sportsdykker klubb;Liten teine;59,21300;5,22300;Testfunn 73
+KSDK-0074;20.02.2022;Karmøy Sportsdykker klubb;Liten teine;59,21400;5,22400;Testfunn 74
+KSDK-0075;21.03.2023;Karmøy Sportsdykker klubb;Liten teine;59,21500;5,20000;Testfunn 75
+KSDK-0076;22.04.2024;Karmøy Sportsdykker klubb;Liten teine;59,21600;5,20100;Testfunn 76
+KSDK-0077;23.05.2025;Karmøy Sportsdykker klubb;Liten teine;59,21700;5,20200;Testfunn 77
+KSDK-0078;24.06.2021;Karmøy Sportsdykker klubb;Liten teine;59,21800;5,20300;Testfunn 78
+KSDK-0079;25.07.2022;Karmøy Sportsdykker klubb;Liten teine;59,21900;5,20400;Testfunn 79
+KSDK-0080;26.08.2023;Karmøy Sportsdykker klubb;Liten teine;59,22000;5,20500;Testfunn 80
+KSDK-0081;27.09.2024;Karmøy Sportsdykker klubb;Liten teine;59,22100;5,20600;Testfunn 81
+KSDK-0082;01.10.2025;Karmøy Sportsdykker klubb;Liten teine;59,22200;5,20700;Testfunn 82
+KSDK-0083;02.11.2021;Karmøy Sportsdykker klubb;Liten teine;59,22300;5,20800;Testfunn 83
+KSDK-0084;03.12.2022;Karmøy Sportsdykker klubb;Liten teine;59,22400;5,20900;Testfunn 84
+KSDK-0085;04.01.2023;Karmøy Sportsdykker klubb;Liten teine;59,22500;5,21000;Testfunn 85
+KSDK-0086;05.02.2024;Karmøy Sportsdykker klubb;Liten teine;59,22600;5,21100;Testfunn 86
+KSDK-0087;06.03.2025;Karmøy Sportsdykker klubb;Liten teine;59,22700;5,21200;Testfunn 87
+KSDK-0088;07.04.2021;Karmøy Sportsdykker klubb;Liten teine;59,22800;5,21300;Testfunn 88
+KSDK-0089;08.05.2022;Karmøy Sportsdykker klubb;Liten teine;59,22900;5,21400;Testfunn 89
+KSDK-0090;09.06.2023;Karmøy Sportsdykker klubb;Liten teine;59,20000;5,21500;Testfunn 90
+KSDK-0091;10.07.2024;Karmøy Sportsdykker klubb;Liten teine;59,20100;5,21600;Testfunn 91
+KSDK-0092;11.08.2025;Karmøy Sportsdykker klubb;Liten teine;59,20200;5,21700;Testfunn 92
+KSDK-0093;12.09.2021;Karmøy Sportsdykker klubb;Liten teine;59,20300;5,21800;Testfunn 93
+KSDK-0094;13.10.2022;Karmøy Sportsdykker klubb;Liten teine;59,20400;5,21900;Testfunn 94
+KSDK-0095;14.11.2023;Karmøy Sportsdykker klubb;Liten teine;59,20500;5,22000;Testfunn 95
+KSDK-0096;15.12.2024;Karmøy Sportsdykker klubb;Liten teine;59,20600;5,22100;Testfunn 96
+KSDK-0097;16.01.2025;Karmøy Sportsdykker klubb;Liten teine;59,20700;5,22200;Testfunn 97
+KSDK-0098;17.02.2021;Karmøy Sportsdykker klubb;Liten teine;59,20800;5,22300;Testfunn 98
+KSDK-0099;18.03.2022;Karmøy Sportsdykker klubb;Liten teine;59,20900;5,22400;Testfunn 99
+KSDK-0100;19.04.2023;Karmøy Sportsdykker klubb;Liten teine;59,21000;5,20000;Testfunn 100
+KSDK-0101;20.05.2024;Karmøy Sportsdykker klubb;Liten teine;59,21100;5,20100;Testfunn 101
+KSDK-0102;21.06.2025;Karmøy Sportsdykker klubb;Liten teine;59,21200;5,20200;Testfunn 102
+KSDK-0103;22.07.2021;Karmøy Sportsdykker klubb;Liten teine;59,21300;5,20300;Testfunn 103
+KSDK-0104;23.08.2022;Karmøy Sportsdykker klubb;Liten teine;59,21400;5,20400;Testfunn 104
+KSDK-0105;24.09.2023;Karmøy Sportsdykker klubb;Liten teine;59,21500;5,20500;Testfunn 105
+KSDK-0106;25.10.2024;Karmøy Sportsdykker klubb;Liten teine;59,21600;5,20600;Testfunn 106
+KSDK-0107;26.11.2025;Karmøy Sportsdykker klubb;Liten teine;59,21700;5,20700;Testfunn 107
+KSDK-0108;27.12.2021;Karmøy Sportsdykker klubb;Liten teine;59,21800;5,20800;Testfunn 108
+KSDK-0109;01.01.2022;Karmøy Sportsdykker klubb;Liten teine;59,21900;5,20900;Testfunn 109
+KSDK-0110;02.02.2023;Karmøy Sportsdykker klubb;Liten teine;59,22000;5,21000;Testfunn 110
+KSDK-0111;03.03.2024;Karmøy Sportsdykker klubb;Stor teine;59,22100;5,21100;Testfunn 111
+KSDK-0112;04.04.2025;Karmøy Sportsdykker klubb;Stor teine;59,22200;5,21200;Testfunn 112
+KSDK-0113;05.05.2021;Karmøy Sportsdykker klubb;Stor teine;59,22300;5,21300;Testfunn 113
+KSDK-0114;06.06.2022;Karmøy Sportsdykker klubb;Stor teine;59,22400;5,21400;Testfunn 114
+KSDK-0115;07.07.2023;Karmøy Sportsdykker klubb;Stor teine;59,22500;5,21500;Testfunn 115
+KSDK-0116;08.08.2024;Karmøy Sportsdykker klubb;Stor teine;59,22600;5,21600;Testfunn 116
+KSDK-0117;09.09.2025;Karmøy Sportsdykker klubb;Stor teine;59,22700;5,21700;Testfunn 117
+KSDK-0118;10.10.2021;Karmøy Sportsdykker klubb;Stor teine;59,22800;5,21800;Testfunn 118
+KSDK-0119;11.11.2022;Karmøy Sportsdykker klubb;Stor teine;59,22900;5,21900;Testfunn 119
+KSDK-0120;12.12.2023;Karmøy Sportsdykker klubb;Stor teine;59,20000;5,22000;Testfunn 120
+KSDK-0121;13.01.2024;Karmøy Sportsdykker klubb;Stor teine;59,20100;5,22100;Testfunn 121
+KSDK-0122;14.02.2025;Karmøy Sportsdykker klubb;Stor teine;59,20200;5,22200;Testfunn 122
+KSDK-0123;15.03.2021;Karmøy Sportsdykker klubb;Stor teine;59,20300;5,22300;Testfunn 123
+KSDK-0124;16.04.2022;Karmøy Sportsdykker klubb;Stor teine;59,20400;5,22400;Testfunn 124
+KSDK-0125;17.05.2023;Karmøy Sportsdykker klubb;Stor teine;59,20500;5,20000;Testfunn 125
+KSDK-0126;18.06.2024;Karmøy Sportsdykker klubb;Stor teine;59,20600;5,20100;Testfunn 126
+KSDK-0127;19.07.2025;Karmøy Sportsdykker klubb;Stor teine;59,20700;5,20200;Testfunn 127
+KSDK-0128;20.08.2021;Karmøy Sportsdykker klubb;Stor teine;59,20800;5,20300;Testfunn 128
+KSDK-0129;21.09.2022;Karmøy Sportsdykker klubb;Stor teine;59,20900;5,20400;Testfunn 129
+KSDK-0130;22.10.2023;Karmøy Sportsdykker klubb;Stor teine;59,21000;5,20500;Testfunn 130
+KSDK-0131;23.11.2024;Karmøy Sportsdykker klubb;Stor teine;59,21100;5,20600;Testfunn 131
+KSDK-0132;24.12.2025;Karmøy Sportsdykker klubb;Stor teine;59,21200;5,20700;Testfunn 132
+KSDK-0133;25.01.2021;Karmøy Sportsdykker klubb;Stor teine;59,21300;5,20800;Testfunn 133
+KSDK-0134;26.02.2022;Karmøy Sportsdykker klubb;Stor teine;59,21400;5,20900;Testfunn 134
+KSDK-0135;27.03.2023;Karmøy Sportsdykker klubb;Stor teine;59,21500;5,21000;Testfunn 135
+KSDK-0136;01.04.2024;Karmøy Sportsdykker klubb;Stor teine;59,21600;5,21100;Testfunn 136
+KSDK-0137;02.05.2025;Karmøy Sportsdykker klubb;Stor teine;59,21700;5,21200;Testfunn 137
+KSDK-0138;03.06.2021;Karmøy Sportsdykker klubb;Stor teine;59,21800;5,21300;Testfunn 138
+KSDK-0139;04.07.2022;Karmøy Sportsdykker klubb;Stor teine;59,21900;5,21400;Testfunn 139
+KSDK-0140;05.08.2023;Karmøy Sportsdykker klubb;Stor teine;59,22000;5,21500;Testfunn 140
+KSDK-0141;06.09.2024;Karmøy Sportsdykker klubb;Stor teine;59,22100;5,21600;Testfunn 141
+KSDK-0142;07.10.2025;Karmøy Sportsdykker klubb;Stor teine;59,22200;5,21700;Testfunn 142
+KSDK-0143;08.11.2021;Karmøy Sportsdykker klubb;Stor teine;59,22300;5,21800;Testfunn 143
+KSDK-0144;09.12.2022;Karmøy Sportsdykker klubb;Stor teine;59,22400;5,21900;Testfunn 144
+KSDK-0145;10.01.2023;Karmøy Sportsdykker klubb;Stor teine;59,22500;5,22000;Testfunn 145
+KSDK-0146;11.02.2024;Karmøy Sportsdykker klubb;Stor teine;59,22600;5,22100;Testfunn 146
+KSDK-0147;12.03.2025;Karmøy Sportsdykker klubb;Stor teine;59,22700;5,22200;Testfunn 147
+KSDK-0148;13.04.2021;Karmøy Sportsdykker klubb;Stor teine;59,22800;5,22300;Testfunn 148
+KSDK-0149;14.05.2022;Karmøy Sportsdykker klubb;Stor teine;59,22900;5,22400;Testfunn 149
+KSDK-0150;15.06.2023;Karmøy Sportsdykker klubb;Stor teine;59,20000;5,20000;Testfunn 150
+KSDK-0151;16.07.2024;Karmøy Sportsdykker klubb;Stor teine;59,20100;5,20100;Testfunn 151
+KSDK-0152;17.08.2025;Karmøy Sportsdykker klubb;Stor teine;59,20200;5,20200;Testfunn 152
+KSDK-0153;18.09.2021;Karmøy Sportsdykker klubb;Stor teine;59,20300;5,20300;Testfunn 153
+KSDK-0154;19.10.2022;Karmøy Sportsdykker klubb;Stor teine;59,20400;5,20400;Testfunn 154
+KSDK-0155;20.11.2023;Karmøy Sportsdykker klubb;Stor teine;59,20500;5,20500;Testfunn 155
+KSDK-0156;21.12.2024;Karmøy Sportsdykker klubb;Stor teine;59,20600;5,20600;Testfunn 156
+KSDK-0157;22.01.2025;Karmøy Sportsdykker klubb;Stor teine;59,20700;5,20700;Testfunn 157
+KSDK-0158;23.02.2021;Karmøy Sportsdykker klubb;Stor teine;59,20800;5,20800;Testfunn 158
+KSDK-0159;24.03.2022;Karmøy Sportsdykker klubb;Stor teine;59,20900;5,20900;Testfunn 159
+KSDK-0160;25.04.2023;Karmøy Sportsdykker klubb;Stor teine;59,21000;5,21000;Testfunn 160
+KSDK-0161;26.05.2024;Karmøy Sportsdykker klubb;Stor teine;59,21100;5,21100;Testfunn 161
+KSDK-0162;27.06.2025;Karmøy Sportsdykker klubb;Stor teine;59,21200;5,21200;Testfunn 162
+KSDK-0163;01.07.2021;Karmøy Sportsdykker klubb;Stor teine;59,21300;5,21300;Testfunn 163
+KSDK-0164;02.08.2022;Karmøy Sportsdykker klubb;Stor teine;59,21400;5,21400;Testfunn 164
+KSDK-0165;03.09.2023;Karmøy Sportsdykker klubb;Stor teine;59,21500;5,21500;Testfunn 165
+KSDK-0166;04.10.2024;Karmøy Sportsdykker klubb;Stor teine;59,21600;5,21600;Testfunn 166
+KSDK-0167;05.11.2025;Karmøy Sportsdykker klubb;Stor teine;59,21700;5,21700;Testfunn 167
+KSDK-0168;06.12.2021;Karmøy Sportsdykker klubb;Stor teine;59,21800;5,21800;Testfunn 168
+KSDK-0169;07.01.2022;Karmøy Sportsdykker klubb;Stor teine;59,21900;5,21900;Testfunn 169
+KSDK-0170;08.02.2023;Karmøy Sportsdykker klubb;Stor teine;59,22000;5,22000;Testfunn 170
+KSDK-0171;09.03.2024;Karmøy Sportsdykker klubb;Stor teine;59,22100;5,22100;Testfunn 171
+KSDK-0172;10.04.2025;Karmøy Sportsdykker klubb;Stor teine;59,22200;5,22200;Testfunn 172
+KSDK-0173;11.05.2021;Karmøy Sportsdykker klubb;Stor teine;59,22300;5,22300;Testfunn 173
+KSDK-0174;12.06.2022;Karmøy Sportsdykker klubb;Stor teine;59,22400;5,22400;Testfunn 174
+KSDK-0175;13.07.2023;Karmøy Sportsdykker klubb;Stor teine;59,22500;5,20000;Testfunn 175
+KSDK-0176;14.08.2024;Karmøy Sportsdykker klubb;Stor teine;59,22600;5,20100;Testfunn 176
+KSDK-0177;15.09.2025;Karmøy Sportsdykker klubb;Stor teine;59,22700;5,20200;Testfunn 177
+KSDK-0178;16.10.2021;Karmøy Sportsdykker klubb;Stor teine;59,22800;5,20300;Testfunn 178
+KSDK-0179;17.11.2022;Karmøy Sportsdykker klubb;Stor teine;59,22900;5,20400;Testfunn 179
+KSDK-0180;18.12.2023;Karmøy Sportsdykker klubb;Stor teine;59,20000;5,20500;Testfunn 180
+KSDK-0181;19.01.2024;Karmøy Sportsdykker klubb;Stor teine;59,20100;5,20600;Testfunn 181
+KSDK-0182;20.02.2025;Karmøy Sportsdykker klubb;Stor teine;59,20200;5,20700;Testfunn 182
+KSDK-0183;21.03.2021;Karmøy Sportsdykker klubb;Stor teine;59,20300;5,20800;Testfunn 183
+KSDK-0184;22.04.2022;Karmøy Sportsdykker klubb;Stor teine;59,20400;5,20900;Testfunn 184
+KSDK-0185;23.05.2023;Karmøy Sportsdykker klubb;Stor teine;59,20500;5,21000;Testfunn 185
+KSDK-0186;24.06.2024;Karmøy Sportsdykker klubb;Stor teine;59,20600;5,21100;Testfunn 186
+KSDK-0187;25.07.2025;Karmøy Sportsdykker klubb;Stor teine;59,20700;5,21200;Testfunn 187
+KSDK-0188;26.08.2021;Karmøy Sportsdykker klubb;Stor teine;59,20800;5,21300;Testfunn 188
+KSDK-0189;27.09.2022;Karmøy Sportsdykker klubb;Stor teine;59,20900;5,21400;Testfunn 189
+KSDK-0190;01.10.2023;Karmøy Sportsdykker klubb;Stor teine;59,21000;5,21500;Testfunn 190
+KSDK-0191;02.11.2024;Karmøy Sportsdykker klubb;Stor teine;59,21100;5,21600;Testfunn 191
+KSDK-0192;03.12.2025;Karmøy Sportsdykker klubb;Stor teine;59,21200;5,21700;Testfunn 192
+KSDK-0193;04.01.2021;Karmøy Sportsdykker klubb;Stor teine;59,21300;5,21800;Testfunn 193
+KSDK-0194;05.02.2022;Karmøy Sportsdykker klubb;Stor teine;59,21400;5,21900;Testfunn 194
+KSDK-0195;06.03.2023;Karmøy Sportsdykker klubb;Stor teine;59,21500;5,22000;Testfunn 195
+KSDK-0196;07.04.2024;Karmøy Sportsdykker klubb;Stor teine;59,21600;5,22100;Testfunn 196
+KSDK-0197;08.05.2025;Karmøy Sportsdykker klubb;Stor teine;59,21700;5,22200;Testfunn 197
+KSDK-0198;09.06.2021;Karmøy Sportsdykker klubb;Stor teine;59,21800;5,22300;Testfunn 198
+KSDK-0199;10.07.2022;Karmøy Sportsdykker klubb;Stor teine;59,21900;5,22400;Testfunn 199
+KSDK-0200;11.08.2023;Karmøy Sportsdykker klubb;Stor teine;59,22000;5,20000;Testfunn 200
+KSDK-0201;12.09.2024;Karmøy Sportsdykker klubb;Stor teine;59,22100;5,20100;Testfunn 201
+KSDK-0202;13.10.2025;Karmøy Sportsdykker klubb;Stor teine;59,22200;5,20200;Testfunn 202
+KSDK-0203;14.11.2021;Karmøy Sportsdykker klubb;Stor teine;59,22300;5,20300;Testfunn 203
+KSDK-0204;15.12.2022;Karmøy Sportsdykker klubb;Stor teine;59,22400;5,20400;Testfunn 204
+KSDK-0205;16.01.2023;Karmøy Sportsdykker klubb;Stor teine;59,22500;5,20500;Testfunn 205
+KSDK-0206;17.02.2024;Karmøy Sportsdykker klubb;Stor teine;59,22600;5,20600;Testfunn 206
+KSDK-0207;18.03.2025;Karmøy Sportsdykker klubb;Stor teine;59,22700;5,20700;Testfunn 207
+KSDK-0208;19.04.2021;Karmøy Sportsdykker klubb;Stor teine;59,22800;5,20800;Testfunn 208
+KSDK-0209;20.05.2022;Karmøy Sportsdykker klubb;Stor teine;59,22900;5,20900;Testfunn 209
+KSDK-0210;21.06.2023;Karmøy Sportsdykker klubb;Stor teine;59,20000;5,21000;Testfunn 210
+KSDK-0211;22.07.2024;Karmøy Sportsdykker klubb;Stor teine;59,20100;5,21100;Testfunn 211
+KSDK-0212;23.08.2025;Karmøy Sportsdykker klubb;Stor teine;59,20200;5,21200;Testfunn 212
+KSDK-0213;24.09.2021;Karmøy Sportsdykker klubb;Stor teine;59,20300;5,21300;Testfunn 213
+KSDK-0214;25.10.2022;Karmøy Sportsdykker klubb;Stor teine;59,20400;5,21400;Testfunn 214
+KSDK-0215;26.11.2023;Karmøy Sportsdykker klubb;Stor teine;59,20500;5,21500;Testfunn 215
+KSDK-0216;27.12.2024;Karmøy Sportsdykker klubb;Stor teine;59,20600;5,21600;Testfunn 216
+KSDK-0217;01.01.2025;Karmøy Sportsdykker klubb;Stor teine;59,20700;5,21700;Testfunn 217
+KSDK-0218;02.02.2021;Karmøy Sportsdykker klubb;Stor teine;59,20800;5,21800;Testfunn 218
+KSDK-0219;03.03.2022;Karmøy Sportsdykker klubb;Stor teine;59,20900;5,21900;Testfunn 219
+KSDK-0220;04.04.2023;Karmøy Sportsdykker klubb;Stor teine;59,21000;5,22000;Testfunn 220
+KSDK-0221;05.05.2024;Karmøy Sportsdykker klubb;Stor teine;59,21100;5,22100;Testfunn 221
+KSDK-0222;06.06.2025;Karmøy Sportsdykker klubb;Stor teine;59,21200;5,22200;Testfunn 222
+KSDK-0223;07.07.2021;Karmøy Sportsdykker klubb;Stor teine;59,21300;5,22300;Testfunn 223
+KSDK-0224;08.08.2022;Karmøy Sportsdykker klubb;Stor teine;59,21400;5,22400;Testfunn 224
+KSDK-0225;09.09.2023;Karmøy Sportsdykker klubb;Stor teine;59,21500;5,20000;Testfunn 225
+KSDK-0226;10.10.2024;Karmøy Sportsdykker klubb;Stor teine;59,21600;5,20100;Testfunn 226
+KSDK-0227;11.11.2025;Karmøy Sportsdykker klubb;Stor teine;59,21700;5,20200;Testfunn 227
+KSDK-0228;12.12.2021;Karmøy Sportsdykker klubb;Stor teine;59,21800;5,20300;Testfunn 228
+KSDK-0229;13.01.2022;Karmøy Sportsdykker klubb;Stor teine;59,21900;5,20400;Testfunn 229
+KSDK-0230;14.02.2023;Karmøy Sportsdykker klubb;Stor teine;59,22000;5,20500;Testfunn 230
+KSDK-0231;15.03.2024;Karmøy Sportsdykker klubb;Stor teine;59,22100;5,20600;Testfunn 231
+KSDK-0232;16.04.2025;Karmøy Sportsdykker klubb;Stor teine;59,22200;5,20700;Testfunn 232
+KSDK-0233;17.05.2021;Karmøy Sportsdykker klubb;Stor teine;59,22300;5,20800;Testfunn 233
+KSDK-0234;18.06.2022;Karmøy Sportsdykker klubb;Stor teine;59,22400;5,20900;Testfunn 234
+KSDK-0235;19.07.2023;Karmøy Sportsdykker klubb;Stor teine;59,22500;5,21000;Testfunn 235
+KSDK-0236;20.08.2024;Karmøy Sportsdykker klubb;Stor teine;59,22600;5,21100;Testfunn 236
+KSDK-0237;21.09.2025;Karmøy Sportsdykker klubb;Stor teine;59,22700;5,21200;Testfunn 237
+KSDK-0238;22.10.2021;Karmøy Sportsdykker klubb;Stor teine;59,22800;5,21300;Testfunn 238
+KSDK-0239;23.11.2022;Karmøy Sportsdykker klubb;Stor teine;59,22900;5,21400;Testfunn 239
+KSDK-0240;24.12.2023;Karmøy Sportsdykker klubb;Stor teine;59,20000;5,21500;Testfunn 240
+KSDK-0241;25.01.2024;Karmøy Sportsdykker klubb;Stor teine;59,20100;5,21600;Testfunn 241
+KSDK-0242;26.02.2025;Karmøy Sportsdykker klubb;Stor teine;59,20200;5,21700;Testfunn 242
+KSDK-0243;27.03.2021;Karmøy Sportsdykker klubb;Stor teine;59,20300;5,21800;Testfunn 243
+KSDK-0244;01.04.2022;Karmøy Sportsdykker klubb;Stor teine;59,20400;5,21900;Testfunn 244
+KSDK-0245;02.05.2023;Karmøy Sportsdykker klubb;Stor teine;59,20500;5,22000;Testfunn 245
+KSDK-0246;03.06.2024;Karmøy Sportsdykker klubb;Stor teine;59,20600;5,22100;Testfunn 246
+KSDK-0247;04.07.2025;Karmøy Sportsdykker klubb;Stor teine;59,20700;5,22200;Testfunn 247
+KSDK-0248;05.08.2021;Karmøy Sportsdykker klubb;Stor teine;59,20800;5,22300;Testfunn 248
+KSDK-0249;06.09.2022;Karmøy Sportsdykker klubb;Stor teine;59,20900;5,22400;Testfunn 249
+KSDK-0250;07.10.2023;Karmøy Sportsdykker klubb;Stor teine;59,21000;5,20000;Testfunn 250
+KSDK-0251;08.11.2024;Karmøy Sportsdykker klubb;Stor teine;59,21100;5,20100;Testfunn 251
+KSDK-0252;09.12.2025;Karmøy Sportsdykker klubb;Stor teine;59,21200;5,20200;Testfunn 252
+KSDK-0253;10.01.2021;Karmøy Sportsdykker klubb;Stor teine;59,21300;5,20300;Testfunn 253
+KSDK-0254;11.02.2022;Karmøy Sportsdykker klubb;Stor teine;59,21400;5,20400;Testfunn 254
+KSDK-0255;12.03.2023;Karmøy Sportsdykker klubb;Stor teine;59,21500;5,20500;Testfunn 255
+KSDK-0256;13.04.2024;Karmøy Sportsdykker klubb;Stor teine;59,21600;5,20600;Testfunn 256
+KSDK-0257;14.05.2025;Karmøy Sportsdykker klubb;Stor teine;59,21700;5,20700;Testfunn 257
+KSDK-0258;15.06.2021;Karmøy Sportsdykker klubb;Stor teine;59,21800;5,20800;Testfunn 258
+KSDK-0259;16.07.2022;Karmøy Sportsdykker klubb;Stor teine;59,21900;5,20900;Testfunn 259
+KSDK-0260;17.08.2023;Karmøy Sportsdykker klubb;Stor teine;59,22000;5,21000;Testfunn 260
+KSDK-0261;18.09.2024;Karmøy Sportsdykker klubb;Stor teine;59,22100;5,21100;Testfunn 261
+KSDK-0262;19.10.2025;Karmøy Sportsdykker klubb;Stor teine;59,22200;5,21200;Testfunn 262
+KSDK-0263;20.11.2021;Karmøy Sportsdykker klubb;Stor teine;59,22300;5,21300;Testfunn 263
+KSDK-0264;21.12.2022;Karmøy Sportsdykker klubb;Garn;59,22400;5,21400;Testfunn 264
+KSDK-0265;22.01.2023;Karmøy Sportsdykker klubb;Garn;59,22500;5,21500;Testfunn 265
+KSDK-0266;23.02.2024;Karmøy Sportsdykker klubb;Garn;59,22600;5,21600;Testfunn 266
+KSDK-0267;24.03.2025;Karmøy Sportsdykker klubb;Garn;59,22700;5,21700;Testfunn 267
+KSDK-0268;25.04.2021;Karmøy Sportsdykker klubb;Garn;59,22800;5,21800;Testfunn 268
+KSDK-0269;26.05.2022;Karmøy Sportsdykker klubb;Garn;59,22900;5,21900;Testfunn 269
+KSDK-0270;27.06.2023;Karmøy Sportsdykker klubb;Garn;59,20000;5,22000;Testfunn 270
+KSDK-0271;01.07.2024;Karmøy Sportsdykker klubb;Garn;59,20100;5,22100;Testfunn 271
+KSDK-0272;02.08.2025;Karmøy Sportsdykker klubb;Garn;59,20200;5,22200;Testfunn 272
+KSDK-0273;03.09.2021;Karmøy Sportsdykker klubb;Garn;59,20300;5,22300;Testfunn 273
+KSDK-0274;04.10.2022;Karmøy Sportsdykker klubb;Garn;59,20400;5,22400;Testfunn 274
+KSDK-0275;05.11.2023;Karmøy Sportsdykker klubb;Garn;59,20500;5,20000;Testfunn 275
+KSDK-0276;06.12.2024;Karmøy Sportsdykker klubb;Garn;59,20600;5,20100;Testfunn 276
+KSDK-0277;07.01.2025;Karmøy Sportsdykker klubb;Garn;59,20700;5,20200;Testfunn 277
+KSDK-0278;08.02.2021;Karmøy Sportsdykker klubb;Garn;59,20800;5,20300;Testfunn 278
+KSDK-0279;09.03.2022;Karmøy Sportsdykker klubb;Garn;59,20900;5,20400;Testfunn 279
+KSDK-0280;10.04.2023;Karmøy Sportsdykker klubb;Garn;59,21000;5,20500;Testfunn 280
+KSDK-0281;11.05.2024;Karmøy Sportsdykker klubb;Garn;59,21100;5,20600;Testfunn 281
+KSDK-0282;12.06.2025;Karmøy Sportsdykker klubb;Garn;59,21200;5,20700;Testfunn 282
+KSDK-0283;13.07.2021;Karmøy Sportsdykker klubb;Garn;59,21300;5,20800;Testfunn 283
+KSDK-0284;14.08.2022;Karmøy Sportsdykker klubb;Garn;59,21400;5,20900;Testfunn 284
+KSDK-0285;15.09.2023;Karmøy Sportsdykker klubb;Garn;59,21500;5,21000;Testfunn 285
+KSDK-0286;16.10.2024;Karmøy Sportsdykker klubb;Garn;59,21600;5,21100;Testfunn 286
+KSDK-0287;17.11.2025;Karmøy Sportsdykker klubb;Garn;59,21700;5,21200;Testfunn 287
+KSDK-0288;18.12.2021;Karmøy Sportsdykker klubb;Garn;59,21800;5,21300;Testfunn 288
+KSDK-0289;19.01.2022;Karmøy Sportsdykker klubb;Garn;59,21900;5,21400;Testfunn 289
+KSDK-0290;20.02.2023;Karmøy Sportsdykker klubb;Ruse;59,22000;5,21500;Testfunn 290
+KSDK-0291;21.03.2024;Karmøy Sportsdykker klubb;Ruse;59,22100;5,21600;Testfunn 291
+KSDK-0292;22.04.2025;Karmøy Sportsdykker klubb;Ruse;59,22200;5,21700;Testfunn 292
+KSDK-0293;23.05.2021;Karmøy Sportsdykker klubb;Ruse;59,22300;5,21800;Testfunn 293
+KSDK-0294;24.06.2022;Karmøy Sportsdykker klubb;Ruse;59,22400;5,21900;Testfunn 294
+KSDK-0295;25.07.2023;Karmøy Sportsdykker klubb;Ruse;59,22500;5,22000;Testfunn 295
+KSDK-0296;26.08.2024;Karmøy Sportsdykker klubb;Ruse;59,22600;5,22100;Testfunn 296
+KSDK-0297;27.09.2025;Karmøy Sportsdykker klubb;Ruse;59,22700;5,22200;Testfunn 297
+KSDK-0298;01.10.2021;Karmøy Sportsdykker klubb;Ruse;59,22800;5,22300;Testfunn 298
+KSDK-0299;02.11.2022;Karmøy Sportsdykker klubb;Ruse;59,22900;5,22400;Testfunn 299
+KSDK-0300;03.12.2023;Karmøy Sportsdykker klubb;Ruse;59,20000;5,20000;Testfunn 300
+KSDK-0301;04.01.2024;Karmøy Sportsdykker klubb;Ruse;59,20100;5,20100;Testfunn 301
+KSDK-0302;05.02.2025;Karmøy Sportsdykker klubb;Ruse;59,20200;5,20200;Testfunn 302
+KSDK-0303;06.03.2021;Karmøy Sportsdykker klubb;Ruse;59,20300;5,20300;Testfunn 303
+KSDK-0304;07.04.2022;Karmøy Sportsdykker klubb;Ruse;59,20400;5,20400;Testfunn 304
+KSDK-0305;08.05.2023;Karmøy Sportsdykker klubb;Ruse;59,20500;5,20500;Testfunn 305
+KSDK-0306;09.06.2024;Karmøy Sportsdykker klubb;Ruse;59,20600;5,20600;Testfunn 306
+KSDK-0307;10.07.2025;Karmøy Sportsdykker klubb;Ruse;59,20700;5,20700;Testfunn 307
+KSDK-0308;11.08.2021;Karmøy Sportsdykker klubb;Ruse;59,20800;5,20800;Testfunn 308
+KSDK-0309;12.09.2022;Karmøy Sportsdykker klubb;Ruse;59,20900;5,20900;Testfunn 309
+KSDK-0310;13.10.2023;Karmøy Sportsdykker klubb;Ruse;59,21000;5,21000;Testfunn 310
+KSDK-0311;14.11.2024;Karmøy Sportsdykker klubb;Ruse;59,21100;5,21100;Testfunn 311
+KSDK-0312;15.12.2025;Karmøy Sportsdykker klubb;Ruse;59,21200;5,21200;Testfunn 312
+KSDK-0313;16.01.2021;Karmøy Sportsdykker klubb;Ruse;59,21300;5,21300;Testfunn 313
+KSDK-0314;17.02.2022;Karmøy Sportsdykker klubb;Ruse;59,21400;5,21400;Testfunn 314
+KSDK-0315;18.03.2023;Karmøy Sportsdykker klubb;Ruse;59,21500;5,21500;Testfunn 315
+KSDK-0316;19.04.2024;Karmøy Sportsdykker klubb;Ruse;59,21600;5,21600;Testfunn 316
+KSDK-0317;20.05.2025;Karmøy Sportsdykker klubb;Ruse;59,21700;5,21700;Testfunn 317
+KSDK-0318;21.06.2021;Karmøy Sportsdykker klubb;Ruse;59,21800;5,21800;Testfunn 318
+KSDK-0319;22.07.2022;Karmøy Sportsdykker klubb;Ruse;59,21900;5,21900;Testfunn 319
+KSDK-0320;23.08.2023;Karmøy Sportsdykker klubb;Ruse;59,22000;5,22000;Testfunn 320
+KSDK-0321;24.09.2024;Karmøy Sportsdykker klubb;Ruse;59,22100;5,22100;Testfunn 321
+KSDK-0322;25.10.2025;Karmøy Sportsdykker klubb;Ruse;59,22200;5,22200;Testfunn 322
+KSDK-0323;26.11.2021;Karmøy Sportsdykker klubb;Ruse;59,22300;5,22300;Testfunn 323
+KSDK-0324;27.12.2022;Karmøy Sportsdykker klubb;Ruse;59,22400;5,22400;Testfunn 324
+KSDK-0325;01.01.2023;Karmøy Sportsdykker klubb;Ruse;59,22500;5,20000;Testfunn 325
+KSDK-0326;02.02.2024;Karmøy Sportsdykker klubb;Ruse;59,22600;5,20100;Testfunn 326
+KSDK-0327;03.03.2025;Karmøy Sportsdykker klubb;Ruse;59,22700;5,20200;Testfunn 327
+KSDK-0328;04.04.2021;Karmøy Sportsdykker klubb;Anna;59,22800;5,20300;Testfunn 328
+KSDK-0329;05.05.2022;Karmøy Sportsdykker klubb;Anna;59,22900;5,20400;Testfunn 329
+KSDK-0330;06.06.2023;Karmøy Sportsdykker klubb;Anna;59,20000;5,20500;Testfunn 330
+KSDK-0001;01.01.2026;Karmøy Sportsdykker klubb;Liten teine;59,20100;5,20100;Testfunn 1
+OTHER-1;01.11.2026;Haugesund Sportsdykkere;Garn;59,40;5,30;Skal filtreres bort
+OTHER-2;02.11.2025;Søgne Dykkerklubb;Ruse;58,10;7,90;Skal filtreres bort
