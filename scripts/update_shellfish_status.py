@@ -16,7 +16,7 @@ SOURCE_URL = "https://www.mattilsynet.no/mat-og-drikke/forbrukere/blaskjellvarse
 USER_AGENT = "Mozilla/5.0 (compatible; Kystblikk shellfish status updater/1.0)"
 REGIONS = {"Østlandet", "Sørlandet", "Vestlandet", "Trøndelag", "Nord-Norge"}
 TOKEN_RE = re.compile(
-    r"""(?is)<summary\b[^>]*>(?P<summary>.*?)</summary>|
+    r"""(?isx)<summary\b[^>]*>(?P<summary>.*?)</summary>|
         <a\b(?=[^>]*\bhref\s*=\s*["']\?bId=[^"']+["'])[^>]*>(?P<body>.*?)</a>"""
 )
 PLACE_RE = re.compile(r"(?is)<strong\b[^>]*>(.*?)</strong>")
