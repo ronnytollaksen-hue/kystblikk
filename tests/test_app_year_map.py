@@ -42,8 +42,8 @@ def test_bodycount_supports_multiple_years_and_unique_ids():
     assert "Totalt antall redskaper funnet" in page
     assert "BODYCOUNT" not in page
     assert "selectedCountYears: new Set()" in app
-    assert "state.selectedCountYears.has(Number(feature.properties.year))" in app
-    assert ".map((feature) => feature.id || feature.properties?.id)" in app
+    assert "state.yearCounts.get(Number(year))" in app
+    assert "reduce((sum, year)" in app
     assert "new Set(years)" in app
     assert "updateBodycount();" in app
 
@@ -70,6 +70,6 @@ def test_index_uses_a_new_script_url_to_bypass_stale_browser_cache():
     canonical = (ROOT / "app.js").read_text(encoding="utf-8")
     deployed = (ROOT / "app-redskapsfunn-v2.js").read_text(encoding="utf-8")
 
-    assert 'src="app-redskapsfunn-v2.js?v=20261201-6"' in page
+    assert 'src="app-redskapsfunn-v2.js?v=20261202-1"' in page
     assert 'src="app.js"' not in page
     assert deployed == canonical

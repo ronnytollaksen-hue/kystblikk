@@ -303,3 +303,12 @@ Pakken er klar til å legges i roten av `ronnytollaksen-hue/kystblikk`. Reposito
 - Værkortet har fått en egen tekstlig værbeskrivelse basert på faktisk værkode.
 - Tidevannskortet viser klokkeslett for neste høyvann eller lavvann, samtidig som vannstand, retning og høyere/lavere enn normalt er beholdt.
 - Alle eksisterende KSDK-data, kart, lag, prognoser, Mine steder og oppdateringsflyt er beholdt.
+
+## 02.12.2026 – Redskapsfunn leser Supabase automatisk
+
+- Redskapsfunn henter kartpunkter fra `fiskeridir_gear_finds`.
+- Årstellinger hentes fra `fiskeridir_club_gear_counts`.
+- Den manuelle knappen «Oppdater data» er fjernet.
+- Årfilter, årsfarger, kartzoom, siste funn og eksisterende kartlag er beholdt.
+- En egen offentlig lesefunksjon holder Supabase-service-nøkkelen på serveren.
+- Ryddeaksjoner er ikke endret.

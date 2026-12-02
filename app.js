@@ -10,7 +10,8 @@ const state = {
   markers: new Map(),
   filter: 'Alle',
   yearColors: new Map(),
-  selectedCountYears: new Set()
+  selectedCountYears: new Set(),
+  yearCounts: new Map()
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -59,10 +60,10 @@ function currentYearFeatures() {
 }
 
 function availableYears() {
-  return [...new Set(state.features
-    .map((feature) => Number(feature.properties.year))
-    .filter(Number.isInteger))]
-    .sort((a, b) => b - a);
+  return [...new Set([
+    ...state.features.map((feature) => Number(feature.properties.year)),
+    ...state.yearCounts.keys()
+  ].filter(Number.isInteger))].sort((a, b) => b - a);
 }
 
 function buildYearColors() {
@@ -77,23 +78,19 @@ function yearColor(value) {
 function updateSummary() {
   const current = currentYearFeatures();
   const year = state.status?.current_year || new Date().getFullYear();
-  $('#year-count').textContent = formatNumber.format(current.length);
+  const currentCount = state.yearCounts.get(Number(year)) ?? current.length;
+  $('#year-count').textContent = formatNumber.format(currentCount);
   $('#year-label').textContent = `Redskaper funnet i ${year}`;
   const latest = current.map((f) => asDate(f.properties.foundDate)).filter(Boolean).sort((a,b) => b-a)[0];
   $('#latest-date').textContent = latest ? formatDate.format(latest) : 'Ikke oppgitt';
   const generated = asDate(state.status?.generated_at);
-  $('#updated-at').textContent = generated ? `Data bygget ${formatDate.format(generated)}` : 'Oppdatering: ukjent';
+  $('#updated-at').textContent = generated ? `Data hentet ${formatDate.format(generated)}` : 'Oppdatering: ukjent';
 }
 
 function updateBodycount() {
-  const uniqueIds = new Set(
-    state.features
-      .filter((feature) => state.selectedCountYears.has(Number(feature.properties.year)))
-      .map((feature) => feature.id || feature.properties?.id)
-      .filter(Boolean)
-      .map(String)
-  );
-  $('#bodycount-count').textContent = formatNumber.format(uniqueIds.size);
+  const total = [...state.selectedCountYears]
+    .reduce((sum, year) => sum + Number(state.yearCounts.get(Number(year)) || 0), 0);
+  $('#bodycount-count').textContent = formatNumber.format(total);
 }
 
 function renderBodycount() {
@@ -339,17 +336,46 @@ function bindLatest() {
   });
 }
 
+function gearConfigurationValid(config) {
+  return Boolean(
+    config?.enabled === true
+    && /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(String(config.supabaseUrl || ''))
+    && /^[a-z0-9-]+$/i.test(String(config.functionName || ''))
+  );
+}
+
+function gearEndpoint(config) {
+  return `${config.supabaseUrl}/functions/v1/${config.functionName}`;
+}
+
+async function fetchGearData(config, fetcher = fetch) {
+  if (!gearConfigurationValid(config)) throw new Error('Supabase-oppsettet for Redskapsfunn er ugyldig');
+  const response = await fetcher(gearEndpoint(config), {
+    method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'omit'
+  });
+  const text = await response.text();
+  let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch (_) { throw new Error('Supabase svarte med ugyldige data'); }
+  if (!response.ok) throw new Error(data.message || `HTTP ${response.status}`);
+  if (!Array.isArray(data.features) || !Array.isArray(data.year_counts)) {
+    throw new Error('Supabase-svaret mangler kartfunn eller årstellinger');
+  }
+  return data;
+}
+
 async function load() {
   bindLatest();
   try {
-    const [statusResponse, geoResponse] = await Promise.all([
-      fetch('data/status.json', { cache: 'no-store' }),
-      fetch('data/gear.geojson', { cache: 'no-store' })
-    ]);
-    if (!statusResponse.ok || !geoResponse.ok) throw new Error('Datafilene svarte ikke');
-    state.status = await statusResponse.json();
-    const collection = await geoResponse.json();
-    state.features = uniqueFeatures(collection.features || []);
+    const data = await fetchGearData(window.KYSTBLIKK_GEAR_CONFIG);
+    state.status = {
+      current_year: Number(data.current_year) || new Date().getFullYear(),
+      generated_at: data.generated_at || null
+    };
+    state.features = uniqueFeatures(data.features);
+    state.yearCounts = new Map(data.year_counts
+      .map((row) => [Number(row.year), Number(row.total)])
+      .filter(([year, total]) => Number.isInteger(year) && Number.isFinite(total) && total >= 0));
+    if (!state.features.length || !state.yearCounts.size) throw new Error('Supabase returnerte ingen KSDK-data');
     buildYearColors();
     updateSummary();
     renderBodycount();
