@@ -1,0 +1,50 @@
+name: Hent funne reiskap (Tableau)
+
+# Henter tabellen "Funnet redskap (tabell)" fra Fiskeridirektoratets Tableau
+# (Tapte og funne reiskap -> Funne reiskap): antall funne reiskap per dykkarklubb og
+# reiskapstype, for hvert år og "Alle". Skriver data/funne-reiskap.json og committer
+# den bare når tallene er endret. Gir summer per klubb, ikke enkeltfunn med posisjon.
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kystblikk-data
+  cancel-in-progress: false
+
+jobs:
+  hent-funne-reiskap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Hent prosjektet
+        uses: actions/checkout@v7
+
+      - name: Sett opp Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Hent tabellen fra Tableau
+        run: node scripts/hent-funne-reiskap.mjs data/funne-reiskap.json
+
+      - name: Publiser bare endrede tall
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add data/funne-reiskap.json
+          if git diff --cached --quiet; then
+            echo "Ingen endringer i funne reiskap."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Oppdater funne reiskap fra Fiskeridirektoratet"
+          git pull --rebase
+          git push

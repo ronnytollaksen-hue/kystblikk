@@ -1,0 +1,5024 @@
+{
+  "source": "https://tableau.fiskeridir.no/t/Internet/views/Funnet_Tapt_Redskap/Funnetredskapkart",
+  "updatedAt": "2026-12-02T19:52:37.269Z",
+  "years": {
+    "2021": {
+      "clubs": [
+        {
+          "Dykkarklubb": "Arendal Undervannsklubb",
+          "Liten teine": 20,
+          "Stor teine": 40,
+          "Line": null,
+          "Garn": 9,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 69
+        },
+        {
+          "Dykkarklubb": "Askøy Sportdykkerklubb",
+          "Liten teine": 27,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 46
+        },
+        {
+          "Dykkarklubb": "Bergen Dykkeklubb",
+          "Liten teine": 46,
+          "Stor teine": 22,
+          "Line": 1,
+          "Garn": 3,
+          "Ruse": 5,
+          "Anna": null,
+          "Totalt": 77
+        },
+        {
+          "Dykkarklubb": "Bergen og Omegn Fridykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "BSI - SUB - Dykking",
+          "Liten teine": 1,
+          "Stor teine": 5,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 8
+        },
+        {
+          "Dykkarklubb": "Bømlo Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": 1,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Drammen Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Drøbak Undervannsklubb",
+          "Liten teine": 13,
+          "Stor teine": 61,
+          "Line": 1,
+          "Garn": 3,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 81
+        },
+        {
+          "Dykkarklubb": "Dykkerklubben Øyadykk",
+          "Liten teine": 12,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": 2,
+          "Totalt": 15
+        },
+        {
+          "Dykkarklubb": "Egersund Undervannsklubb",
+          "Liten teine": 16,
+          "Stor teine": 46,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 67
+        },
+        {
+          "Dykkarklubb": "Farsund Undervannsklubb",
+          "Liten teine": 13,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 5,
+          "Anna": null,
+          "Totalt": 29
+        },
+        {
+          "Dykkarklubb": "Feistein Dykkerklubb",
+          "Liten teine": 5,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 7
+        },
+        {
+          "Dykkarklubb": "Flekkefjord Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 7,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 7
+        },
+        {
+          "Dykkarklubb": "Fredrikstad Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": 5,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Giske Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Gjesdal Dykkeklubb",
+          "Liten teine": 17,
+          "Stor teine": 38,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 11,
+          "Anna": null,
+          "Totalt": 67
+        },
+        {
+          "Dykkarklubb": "Grenland Dykkerklubb",
+          "Liten teine": 4,
+          "Stor teine": 17,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 24
+        },
+        {
+          "Dykkarklubb": "Havhesten Undervannsklubb",
+          "Liten teine": 76,
+          "Stor teine": 59,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 5,
+          "Anna": null,
+          "Totalt": 140
+        },
+        {
+          "Dykkarklubb": "Hemne Dykkerklubb",
+          "Liten teine": 6,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 9
+        },
+        {
+          "Dykkarklubb": "Herøy Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Holmestrand Dykkerklubb",
+          "Liten teine": 5,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 16
+        },
+        {
+          "Dykkarklubb": "Horten Undervannsklubb",
+          "Liten teine": 2,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Karmøy Sportsdykker klubb",
+          "Liten teine": 5,
+          "Stor teine": 5,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Kragerø Dykkeklubb",
+          "Liten teine": 5,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 7
+        },
+        {
+          "Dykkarklubb": "Kristiansand Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 7,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 8
+        },
+        {
+          "Dykkarklubb": "Kristiansund Dykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Kvinnherad Undervannsklubb",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": 1,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Kvitsøy Dykkerklubb",
+          "Liten teine": 6,
+          "Stor teine": 23,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 33
+        },
+        {
+          "Dykkarklubb": "Lillehammer Froskemanssklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Lillesand Snorkle og Dykkeklubb",
+          "Liten teine": 27,
+          "Stor teine": 36,
+          "Line": null,
+          "Garn": 9,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 72
+        },
+        {
+          "Dykkarklubb": "Lyngdal Dykkeklubb",
+          "Liten teine": 33,
+          "Stor teine": 32,
+          "Line": null,
+          "Garn": 7,
+          "Ruse": 7,
+          "Anna": null,
+          "Totalt": 79
+        },
+        {
+          "Dykkarklubb": "Lysøysund Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Mandal Dykkerklubb",
+          "Liten teine": 239,
+          "Stor teine": 231,
+          "Line": 4,
+          "Garn": 86,
+          "Ruse": 62,
+          "Anna": 3,
+          "Totalt": 625
+        },
+        {
+          "Dykkarklubb": "Moss Undervannsklubb",
+          "Liten teine": 2,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Njord/Tysnes, Båtlaget",
+          "Liten teine": 2,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Nord Salten Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Nordhordland Dykkerklubb",
+          "Liten teine": 4,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": 1,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Notodden Dykkeklubb",
+          "Liten teine": null,
+          "Stor teine": 6,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "NTNUI - Dykkergruppa",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Os Dykkeklubb",
+          "Liten teine": 16,
+          "Stor teine": 3,
+          "Line": 1,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 21
+        },
+        {
+          "Dykkarklubb": "Oslo Dykkeklubb",
+          "Liten teine": 6,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Risør Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Sandefjord Dykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": 7,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Sandnes og Jæren Dykkerklubb",
+          "Liten teine": 20,
+          "Stor teine": 29,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 7,
+          "Anna": null,
+          "Totalt": 57
+        },
+        {
+          "Dykkarklubb": "Sirevåg Dykkeklubb",
+          "Liten teine": 31,
+          "Stor teine": 39,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 71
+        },
+        {
+          "Dykkarklubb": "Slettaa Dykkerklubb",
+          "Liten teine": 63,
+          "Stor teine": 31,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 97
+        },
+        {
+          "Dykkarklubb": "Sogndal Dykkarklubb",
+          "Liten teine": 3,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 7
+        },
+        {
+          "Dykkarklubb": "Sola fridykkeklubb",
+          "Liten teine": 7,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 7
+        },
+        {
+          "Dykkarklubb": "Sotra Sportsdykkerklubb",
+          "Liten teine": 7,
+          "Stor teine": 9,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 20
+        },
+        {
+          "Dykkarklubb": "Stavanger Dykkerklubb",
+          "Liten teine": 11,
+          "Stor teine": 32,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 49
+        },
+        {
+          "Dykkarklubb": "Steinkjer Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Stord Undervannsklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Søgne Dykkerklubb",
+          "Liten teine": 313,
+          "Stor teine": 647,
+          "Line": 6,
+          "Garn": 109,
+          "Ruse": 98,
+          "Anna": 37,
+          "Totalt": 1210
+        },
+        {
+          "Dykkarklubb": "Tromsøstudentenes IL",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Tønsberg Dykkeklubb",
+          "Liten teine": 13,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 24
+        },
+        {
+          "Dykkarklubb": "Ukjent",
+          "Liten teine": 385,
+          "Stor teine": 48,
+          "Line": 10,
+          "Garn": 47,
+          "Ruse": 41,
+          "Anna": 345,
+          "Totalt": 876
+        },
+        {
+          "Dykkarklubb": "Undervannsklubben Triton",
+          "Liten teine": 50,
+          "Stor teine": 70,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 6,
+          "Anna": null,
+          "Totalt": 127
+        },
+        {
+          "Dykkarklubb": "Veterandykk - Molde",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Ørland Froskemannsklubb",
+          "Liten teine": 13,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": 1,
+          "Totalt": 14
+        },
+        {
+          "Dykkarklubb": "Åfjord Froskemannsklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Ålesund Sportsdykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Åros Undervannsklubb",
+          "Liten teine": 5,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        }
+      ],
+      "total": {
+        "Dykkarklubb": "Totalt",
+        "Liten teine": 1542,
+        "Stor teine": 1626,
+        "Line": 23,
+        "Garn": 293,
+        "Ruse": 281,
+        "Anna": 391,
+        "Totalt": 4156
+      }
+    },
+    "2022": {
+      "clubs": [
+        {
+          "Dykkarklubb": "Arendal Undervannsklubb",
+          "Liten teine": 35,
+          "Stor teine": 55,
+          "Line": 1,
+          "Garn": 14,
+          "Ruse": 17,
+          "Anna": null,
+          "Totalt": 122
+        },
+        {
+          "Dykkarklubb": "Askøy Sportdykkerklubb",
+          "Liten teine": 6,
+          "Stor teine": 5,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 5,
+          "Anna": null,
+          "Totalt": 17
+        },
+        {
+          "Dykkarklubb": "Bergen Dykkeklubb",
+          "Liten teine": 30,
+          "Stor teine": 26,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 59
+        },
+        {
+          "Dykkarklubb": "Bergen og Omegn Fridykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "BSI - SUB - Dykking",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Bømlo Sportsdykkere",
+          "Liten teine": 1,
+          "Stor teine": 9,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Drammen Sportsdykkere",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Draugen Sportsdykkere",
+          "Liten teine": 2,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Drøbak Undervannsklubb",
+          "Liten teine": 7,
+          "Stor teine": 63,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": null,
+          "Anna": 1,
+          "Totalt": 74
+        },
+        {
+          "Dykkarklubb": "Egersund Undervannsklubb",
+          "Liten teine": 8,
+          "Stor teine": 48,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 60
+        },
+        {
+          "Dykkarklubb": "Farsund Undervannsklubb",
+          "Liten teine": 2,
+          "Stor teine": 15,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 20
+        },
+        {
+          "Dykkarklubb": "Feistein Dykkerklubb",
+          "Liten teine": 7,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 8
+        },
+        {
+          "Dykkarklubb": "Flekkefjord Dykkerklubb",
+          "Liten teine": 19,
+          "Stor teine": 11,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 32
+        },
+        {
+          "Dykkarklubb": "Fredrikstad Sportsdykkere",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Giske Dykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": 9,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 11
+        },
+        {
+          "Dykkarklubb": "Gjesdal Dykkeklubb",
+          "Liten teine": 24,
+          "Stor teine": 79,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 14,
+          "Anna": null,
+          "Totalt": 123
+        },
+        {
+          "Dykkarklubb": "Grenland Dykkerklubb",
+          "Liten teine": 10,
+          "Stor teine": 12,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 29
+        },
+        {
+          "Dykkarklubb": "Havhesten Undervannsklubb",
+          "Liten teine": 27,
+          "Stor teine": 65,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 6,
+          "Anna": 1,
+          "Totalt": 100
+        },
+        {
+          "Dykkarklubb": "Hemne Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Herøy Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Holmestrand Dykkerklubb",
+          "Liten teine": 10,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 21
+        },
+        {
+          "Dykkarklubb": "Høvåg Fridykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Karmøy Sportsdykker klubb",
+          "Liten teine": 2,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Kragerø Dykkeklubb",
+          "Liten teine": 4,
+          "Stor teine": 6,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Kristiansand Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Kvitsøy Dykkerklubb",
+          "Liten teine": 8,
+          "Stor teine": 26,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 6,
+          "Anna": null,
+          "Totalt": 41
+        },
+        {
+          "Dykkarklubb": "Larvik Dykkeklubb",
+          "Liten teine": 9,
+          "Stor teine": 18,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 3,
+          "Anna": 1,
+          "Totalt": 37
+        },
+        {
+          "Dykkarklubb": "Lillesand Snorkle og Dykkeklubb",
+          "Liten teine": 38,
+          "Stor teine": 51,
+          "Line": null,
+          "Garn": 16,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 105
+        },
+        {
+          "Dykkarklubb": "Lyngdal Dykkeklubb",
+          "Liten teine": 65,
+          "Stor teine": 77,
+          "Line": null,
+          "Garn": 10,
+          "Ruse": 10,
+          "Anna": null,
+          "Totalt": 162
+        },
+        {
+          "Dykkarklubb": "Mandal Dykkerklubb",
+          "Liten teine": 147,
+          "Stor teine": 148,
+          "Line": 1,
+          "Garn": 53,
+          "Ruse": 34,
+          "Anna": null,
+          "Totalt": 383
+        },
+        {
+          "Dykkarklubb": "Moss Undervannsklubb",
+          "Liten teine": 2,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Njord/Tysnes, Båtlaget",
+          "Liten teine": 4,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Notodden Dykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": 8,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 9
+        },
+        {
+          "Dykkarklubb": "NTNUI - Dykkergruppa",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Octopus Dykkerklubb",
+          "Liten teine": 5,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Os Dykkeklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Oslofjord Undervannsjakt klubb",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Oslostudentenes IK",
+          "Liten teine": 3,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Risør Undervannsklubb",
+          "Liten teine": 3,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Sandefjord Dykkerklubb",
+          "Liten teine": 8,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 12
+        },
+        {
+          "Dykkarklubb": "Sandnes og Jæren Dykkerklubb",
+          "Liten teine": 11,
+          "Stor teine": 6,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 18
+        },
+        {
+          "Dykkarklubb": "Sirevåg Dykkeklubb",
+          "Liten teine": 2,
+          "Stor teine": 20,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 22
+        },
+        {
+          "Dykkarklubb": "Slettaa Dykkerklubb",
+          "Liten teine": 11,
+          "Stor teine": 29,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 7,
+          "Anna": null,
+          "Totalt": 48
+        },
+        {
+          "Dykkarklubb": "Sola fridykkeklubb",
+          "Liten teine": 6,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 8
+        },
+        {
+          "Dykkarklubb": "Sotra Sportsdykkerklubb",
+          "Liten teine": 4,
+          "Stor teine": 14,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 20
+        },
+        {
+          "Dykkarklubb": "Stavanger Dykkerklubb",
+          "Liten teine": 14,
+          "Stor teine": 20,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 3,
+          "Anna": 1,
+          "Totalt": 38
+        },
+        {
+          "Dykkarklubb": "Stavern Dykkeklubb",
+          "Liten teine": 3,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Steinkjer Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Søgne Dykkerklubb",
+          "Liten teine": 389,
+          "Stor teine": 722,
+          "Line": 5,
+          "Garn": 141,
+          "Ruse": 80,
+          "Anna": 22,
+          "Totalt": 1359
+        },
+        {
+          "Dykkarklubb": "Tønsberg Dykkeklubb",
+          "Liten teine": null,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 7
+        },
+        {
+          "Dykkarklubb": "Ukjent",
+          "Liten teine": 391,
+          "Stor teine": 47,
+          "Line": 11,
+          "Garn": 39,
+          "Ruse": 39,
+          "Anna": 351,
+          "Totalt": 878
+        },
+        {
+          "Dykkarklubb": "Undervannsklubben Triton",
+          "Liten teine": 6,
+          "Stor teine": 12,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 21
+        },
+        {
+          "Dykkarklubb": "Veterandykk - Molde",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Vippetangen Dykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 7,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Vollen Dykkeklubb",
+          "Liten teine": 9,
+          "Stor teine": 6,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 7,
+          "Anna": 1,
+          "Totalt": 24
+        },
+        {
+          "Dykkarklubb": "Ægir Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Ørland Froskemannsklubb",
+          "Liten teine": 6,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 7
+        },
+        {
+          "Dykkarklubb": "Ålesund Sportsdykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Åros Undervannsklubb",
+          "Liten teine": 2,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 4
+        }
+      ],
+      "total": {
+        "Dykkarklubb": "Totalt",
+        "Liten teine": 1351,
+        "Stor teine": 1665,
+        "Line": 18,
+        "Garn": 313,
+        "Ruse": 253,
+        "Anna": 378,
+        "Totalt": 3978
+      }
+    },
+    "2023": {
+      "clubs": [
+        {
+          "Dykkarklubb": "Arendal Undervannsklubb",
+          "Liten teine": 59,
+          "Stor teine": 65,
+          "Line": 2,
+          "Garn": 30,
+          "Ruse": 30,
+          "Anna": null,
+          "Totalt": 186
+        },
+        {
+          "Dykkarklubb": "Askøy Sportdykkerklubb",
+          "Liten teine": 26,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 37
+        },
+        {
+          "Dykkarklubb": "Bergen Dykkeklubb",
+          "Liten teine": 14,
+          "Stor teine": 18,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 5,
+          "Anna": null,
+          "Totalt": 38
+        },
+        {
+          "Dykkarklubb": "Bergen og Omegn Fridykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "BSI - SUB - Dykking",
+          "Liten teine": 14,
+          "Stor teine": 33,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 12,
+          "Anna": null,
+          "Totalt": 65
+        },
+        {
+          "Dykkarklubb": "Bømlo Sportsdykkere",
+          "Liten teine": 3,
+          "Stor teine": 6,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 9
+        },
+        {
+          "Dykkarklubb": "Draugen Sportsdykkere",
+          "Liten teine": 1,
+          "Stor teine": 6,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 7
+        },
+        {
+          "Dykkarklubb": "Drøbak Undervannsklubb",
+          "Liten teine": 2,
+          "Stor teine": 68,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 4,
+          "Anna": 1,
+          "Totalt": 77
+        },
+        {
+          "Dykkarklubb": "Egersund Undervannsklubb",
+          "Liten teine": null,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Eidsvoll Dykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Farsund Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": 8,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Flekkefjord Dykkerklubb",
+          "Liten teine": 16,
+          "Stor teine": 16,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 7,
+          "Anna": 2,
+          "Totalt": 43
+        },
+        {
+          "Dykkarklubb": "Giske Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Gjesdal Dykkeklubb",
+          "Liten teine": 9,
+          "Stor teine": 44,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 55
+        },
+        {
+          "Dykkarklubb": "Grenland Dykkerklubb",
+          "Liten teine": 4,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Havhesten Undervannsklubb",
+          "Liten teine": 35,
+          "Stor teine": 56,
+          "Line": null,
+          "Garn": 4,
+          "Ruse": 5,
+          "Anna": 1,
+          "Totalt": 101
+        },
+        {
+          "Dykkarklubb": "Holmestrand Dykkerklubb",
+          "Liten teine": 5,
+          "Stor teine": 17,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 24
+        },
+        {
+          "Dykkarklubb": "Høvåg Fridykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Karmøy Sportsdykker klubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Kragerø Dykkeklubb",
+          "Liten teine": 2,
+          "Stor teine": 11,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 13
+        },
+        {
+          "Dykkarklubb": "Kristiansand Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Kvinnherad Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Kvitsøy Dykkerklubb",
+          "Liten teine": 11,
+          "Stor teine": 38,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 50
+        },
+        {
+          "Dykkarklubb": "Larvik Dykkeklubb",
+          "Liten teine": 3,
+          "Stor teine": 7,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 12
+        },
+        {
+          "Dykkarklubb": "Lillesand Snorkle og Dykkeklubb",
+          "Liten teine": 44,
+          "Stor teine": 71,
+          "Line": null,
+          "Garn": 15,
+          "Ruse": 17,
+          "Anna": null,
+          "Totalt": 147
+        },
+        {
+          "Dykkarklubb": "Lyngdal Dykkeklubb",
+          "Liten teine": 9,
+          "Stor teine": 48,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 14,
+          "Anna": null,
+          "Totalt": 73
+        },
+        {
+          "Dykkarklubb": "Lysøysund Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Mandal Dykkerklubb",
+          "Liten teine": 214,
+          "Stor teine": 253,
+          "Line": 5,
+          "Garn": 110,
+          "Ruse": 56,
+          "Anna": 2,
+          "Totalt": 640
+        },
+        {
+          "Dykkarklubb": "Moss Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Njord Dykkerklubb Sveio",
+          "Liten teine": 7,
+          "Stor teine": 13,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 21
+        },
+        {
+          "Dykkarklubb": "Nordhordland Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "NTNUI - Dykkergruppa",
+          "Liten teine": 2,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Orkla Undervannsklubb",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Os Dykkeklubb",
+          "Liten teine": 4,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Oslostudentenes IK",
+          "Liten teine": 2,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Risør Undervannsklubb",
+          "Liten teine": 36,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 11,
+          "Anna": 1,
+          "Totalt": 52
+        },
+        {
+          "Dykkarklubb": "Sandefjord Dykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 9,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 13
+        },
+        {
+          "Dykkarklubb": "Sandnes og Jæren Dykkerklubb",
+          "Liten teine": 5,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 9
+        },
+        {
+          "Dykkarklubb": "Sirevåg Dykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Slettaa Dykkerklubb",
+          "Liten teine": 20,
+          "Stor teine": 75,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 9,
+          "Anna": 3,
+          "Totalt": 109
+        },
+        {
+          "Dykkarklubb": "Sogndal Dykkarklubb",
+          "Liten teine": 14,
+          "Stor teine": 9,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 28
+        },
+        {
+          "Dykkarklubb": "Sola fridykkeklubb",
+          "Liten teine": 6,
+          "Stor teine": 7,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 14
+        },
+        {
+          "Dykkarklubb": "Sotra Sportsdykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Stavanger Dykkerklubb",
+          "Liten teine": 16,
+          "Stor teine": 23,
+          "Line": null,
+          "Garn": 12,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 53
+        },
+        {
+          "Dykkarklubb": "Steinkjer Sportsdykkere",
+          "Liten teine": 4,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Straumen Dykkeklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Søgne Dykkerklubb",
+          "Liten teine": 617,
+          "Stor teine": 817,
+          "Line": 15,
+          "Garn": 270,
+          "Ruse": 156,
+          "Anna": 28,
+          "Totalt": 1903
+        },
+        {
+          "Dykkarklubb": "Tønsberg Dykkeklubb",
+          "Liten teine": 10,
+          "Stor teine": 8,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 8,
+          "Anna": null,
+          "Totalt": 27
+        },
+        {
+          "Dykkarklubb": "Ukjent",
+          "Liten teine": 358,
+          "Stor teine": 338,
+          "Line": 11,
+          "Garn": 64,
+          "Ruse": 52,
+          "Anna": 271,
+          "Totalt": 1094
+        },
+        {
+          "Dykkarklubb": "Undervannsklubben Triton",
+          "Liten teine": 30,
+          "Stor teine": 59,
+          "Line": null,
+          "Garn": 12,
+          "Ruse": 18,
+          "Anna": 2,
+          "Totalt": 121
+        },
+        {
+          "Dykkarklubb": "Vollen Dykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Ørland Froskemannsklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Øygarden Sportsdykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Åros Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        }
+      ],
+      "total": {
+        "Dykkarklubb": "Totalt",
+        "Liten teine": 1617,
+        "Stor teine": 2165,
+        "Line": 33,
+        "Garn": 545,
+        "Ruse": 428,
+        "Anna": 311,
+        "Totalt": 5099
+      }
+    },
+    "2024": {
+      "clubs": [
+        {
+          "Dykkarklubb": "Akkaren Sportsdykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Alta Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Arendal Undervannsklubb",
+          "Liten teine": 204,
+          "Stor teine": 157,
+          "Line": 7,
+          "Garn": 77,
+          "Ruse": 65,
+          "Anna": 3,
+          "Totalt": 513
+        },
+        {
+          "Dykkarklubb": "Askøy Sportdykkerklubb",
+          "Liten teine": 20,
+          "Stor teine": 12,
+          "Line": null,
+          "Garn": 8,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 40
+        },
+        {
+          "Dykkarklubb": "Bergen Dykkeklubb",
+          "Liten teine": 20,
+          "Stor teine": 19,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 8,
+          "Anna": null,
+          "Totalt": 49
+        },
+        {
+          "Dykkarklubb": "Bergen og Omegn Fridykkerklubb",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Brønnøysund Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "BSI - SUB - Dykking",
+          "Liten teine": 20,
+          "Stor teine": 16,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": 15,
+          "Anna": 1,
+          "Totalt": 55
+        },
+        {
+          "Dykkarklubb": "Bømlo Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Drammen Sportsdykkere",
+          "Liten teine": 2,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Draugen Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Drøbak Undervannsklubb",
+          "Liten teine": 3,
+          "Stor teine": 48,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 53
+        },
+        {
+          "Dykkarklubb": "Dykkerklubben Øyadykk",
+          "Liten teine": 2,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Egersund Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": 14,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 15
+        },
+        {
+          "Dykkarklubb": "Farsund Undervannsklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Flekkefjord Dykkerklubb",
+          "Liten teine": 23,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 35
+        },
+        {
+          "Dykkarklubb": "Fredrikstad Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Gjesdal Dykkeklubb",
+          "Liten teine": 6,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 7,
+          "Anna": null,
+          "Totalt": 16
+        },
+        {
+          "Dykkarklubb": "Grenland Dykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Halden Sportsdykkere",
+          "Liten teine": 12,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 15
+        },
+        {
+          "Dykkarklubb": "Haram sportsdykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 11,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 14
+        },
+        {
+          "Dykkarklubb": "Havhesten Undervannsklubb",
+          "Liten teine": 140,
+          "Stor teine": 124,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 18,
+          "Anna": 1,
+          "Totalt": 285
+        },
+        {
+          "Dykkarklubb": "Hemne Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Herøy Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Holmestrand Dykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Horten Undervannsklubb",
+          "Liten teine": 9,
+          "Stor teine": 8,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 18
+        },
+        {
+          "Dykkarklubb": "Høvåg Fridykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 7,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 8
+        },
+        {
+          "Dykkarklubb": "Ikornnes Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Karmøy Sportsdykker klubb",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Kragerø Dykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": 13,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 14
+        },
+        {
+          "Dykkarklubb": "Kristiansand Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Kristiansund Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Kvinnherad Undervannsklubb",
+          "Liten teine": 7,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 7
+        },
+        {
+          "Dykkarklubb": "Kvitsøy Dykkerklubb",
+          "Liten teine": 13,
+          "Stor teine": 40,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 53
+        },
+        {
+          "Dykkarklubb": "Larvik Dykkeklubb",
+          "Liten teine": 6,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 12
+        },
+        {
+          "Dykkarklubb": "Lillesand Snorkle og Dykkeklubb",
+          "Liten teine": 43,
+          "Stor teine": 68,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 33,
+          "Anna": 5,
+          "Totalt": 151
+        },
+        {
+          "Dykkarklubb": "Lyngdal Dykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": 18,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 19
+        },
+        {
+          "Dykkarklubb": "Mandal Dykkerklubb",
+          "Liten teine": 176,
+          "Stor teine": 276,
+          "Line": 5,
+          "Garn": 92,
+          "Ruse": 56,
+          "Anna": 5,
+          "Totalt": 610
+        },
+        {
+          "Dykkarklubb": "Moss Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 6,
+          "Anna": null,
+          "Totalt": 11
+        },
+        {
+          "Dykkarklubb": "Njord Dykkerklubb Sveio",
+          "Liten teine": 8,
+          "Stor teine": 9,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 19
+        },
+        {
+          "Dykkarklubb": "Nordhordland Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Oceanfront",
+          "Liten teine": 2,
+          "Stor teine": 19,
+          "Line": 3,
+          "Garn": 2,
+          "Ruse": 8,
+          "Anna": null,
+          "Totalt": 34
+        },
+        {
+          "Dykkarklubb": "Os Dykkeklubb",
+          "Liten teine": 8,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Risør Undervannsklubb",
+          "Liten teine": 12,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 17
+        },
+        {
+          "Dykkarklubb": "Sandefjord Dykkerklubb",
+          "Liten teine": 7,
+          "Stor teine": 12,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 3,
+          "Anna": 1,
+          "Totalt": 25
+        },
+        {
+          "Dykkarklubb": "Sandnes og Jæren Dykkerklubb",
+          "Liten teine": 8,
+          "Stor teine": 7,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 19
+        },
+        {
+          "Dykkarklubb": "Sirevåg Dykkeklubb",
+          "Liten teine": 51,
+          "Stor teine": 103,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 155
+        },
+        {
+          "Dykkarklubb": "Sjøspretten IL",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Slettaa Dykkerklubb",
+          "Liten teine": 42,
+          "Stor teine": 72,
+          "Line": null,
+          "Garn": 8,
+          "Ruse": 14,
+          "Anna": null,
+          "Totalt": 136
+        },
+        {
+          "Dykkarklubb": "Sogndal Dykkarklubb",
+          "Liten teine": 8,
+          "Stor teine": 12,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 20
+        },
+        {
+          "Dykkarklubb": "Sola fridykkeklubb",
+          "Liten teine": 8,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Sotra Sportsdykkerklubb",
+          "Liten teine": 20,
+          "Stor teine": 28,
+          "Line": null,
+          "Garn": 4,
+          "Ruse": 13,
+          "Anna": 1,
+          "Totalt": 66
+        },
+        {
+          "Dykkarklubb": "Stavanger Dykkerklubb",
+          "Liten teine": 129,
+          "Stor teine": 201,
+          "Line": 6,
+          "Garn": 31,
+          "Ruse": 37,
+          "Anna": 24,
+          "Totalt": 428
+        },
+        {
+          "Dykkarklubb": "Stavern Dykkeklubb",
+          "Liten teine": null,
+          "Stor teine": 5,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Steinkjer Sportsdykkere",
+          "Liten teine": 3,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Stord Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Søgne Dykkerklubb",
+          "Liten teine": 663,
+          "Stor teine": 929,
+          "Line": 23,
+          "Garn": 433,
+          "Ruse": 262,
+          "Anna": 40,
+          "Totalt": 2350
+        },
+        {
+          "Dykkarklubb": "Tromsøstudentenes IL",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Tønsberg Dykkeklubb",
+          "Liten teine": 23,
+          "Stor teine": 17,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 9,
+          "Anna": null,
+          "Totalt": 49
+        },
+        {
+          "Dykkarklubb": "Ukjent",
+          "Liten teine": 532,
+          "Stor teine": 529,
+          "Line": 8,
+          "Garn": 95,
+          "Ruse": 43,
+          "Anna": 226,
+          "Totalt": 1433
+        },
+        {
+          "Dykkarklubb": "Undervannsklubben Triton",
+          "Liten teine": 31,
+          "Stor teine": 67,
+          "Line": null,
+          "Garn": 29,
+          "Ruse": 36,
+          "Anna": 1,
+          "Totalt": 164
+        },
+        {
+          "Dykkarklubb": "Veterandykk - Molde",
+          "Liten teine": 2,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Volda Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Ægir Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Ørland Froskemannsklubb",
+          "Liten teine": 8,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 8
+        },
+        {
+          "Dykkarklubb": "Ålesund Sportsdykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Åros Undervannsklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        }
+      ],
+      "total": {
+        "Dykkarklubb": "Totalt",
+        "Liten teine": 2294,
+        "Stor teine": 2901,
+        "Line": 52,
+        "Garn": 806,
+        "Ruse": 646,
+        "Anna": 308,
+        "Totalt": 7007
+      }
+    },
+    "2025": {
+      "clubs": [
+        {
+          "Dykkarklubb": "Alta Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Arendal Undervannsklubb",
+          "Liten teine": 252,
+          "Stor teine": 125,
+          "Line": 2,
+          "Garn": 128,
+          "Ruse": 90,
+          "Anna": 7,
+          "Totalt": 604
+        },
+        {
+          "Dykkarklubb": "Askøy Sportdykkerklubb",
+          "Liten teine": 22,
+          "Stor teine": 13,
+          "Line": null,
+          "Garn": 9,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 47
+        },
+        {
+          "Dykkarklubb": "Bergen Dykkeklubb",
+          "Liten teine": 20,
+          "Stor teine": 26,
+          "Line": null,
+          "Garn": 14,
+          "Ruse": 15,
+          "Anna": null,
+          "Totalt": 75
+        },
+        {
+          "Dykkarklubb": "Bodø Sportsdykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "BSI - SUB - Dykking",
+          "Liten teine": 2,
+          "Stor teine": 12,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 16
+        },
+        {
+          "Dykkarklubb": "Bømlo Sportsdykkere",
+          "Liten teine": 3,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Drammen Sportsdykkere",
+          "Liten teine": 2,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Draugen Sportsdykkere",
+          "Liten teine": 2,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Drøbak Undervannsklubb",
+          "Liten teine": 6,
+          "Stor teine": 25,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 35
+        },
+        {
+          "Dykkarklubb": "Egersund Undervannsklubb",
+          "Liten teine": 15,
+          "Stor teine": 90,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 5,
+          "Anna": null,
+          "Totalt": 116
+        },
+        {
+          "Dykkarklubb": "Eidsvoll Dykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Farsund Undervannsklubb",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Flekkefjord Dykkerklubb",
+          "Liten teine": 19,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 30
+        },
+        {
+          "Dykkarklubb": "For Havet",
+          "Liten teine": 663,
+          "Stor teine": 933,
+          "Line": 5,
+          "Garn": 46,
+          "Ruse": 97,
+          "Anna": 1,
+          "Totalt": 1745
+        },
+        {
+          "Dykkarklubb": "Fredrikstad Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Frøya Sportsdykkerklubb",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": 1,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Giske Dykkerklubb",
+          "Liten teine": 88,
+          "Stor teine": 136,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 5,
+          "Anna": null,
+          "Totalt": 229
+        },
+        {
+          "Dykkarklubb": "Gjesdal Dykkeklubb",
+          "Liten teine": 17,
+          "Stor teine": 21,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 13,
+          "Anna": null,
+          "Totalt": 51
+        },
+        {
+          "Dykkarklubb": "Grenland Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Halden Sportsdykkere",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Haugesund Sportsdykkere",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Havhesten Undervannsklubb",
+          "Liten teine": 160,
+          "Stor teine": 201,
+          "Line": 2,
+          "Garn": 19,
+          "Ruse": 35,
+          "Anna": 15,
+          "Totalt": 432
+        },
+        {
+          "Dykkarklubb": "Hemne Dykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": 7,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Holmestrand Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Horten Undervannsklubb",
+          "Liten teine": 5,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 11
+        },
+        {
+          "Dykkarklubb": "Høvåg Fridykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Jørpeland Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Karmøy Sportsdykker klubb",
+          "Liten teine": 29,
+          "Stor teine": 61,
+          "Line": null,
+          "Garn": 4,
+          "Ruse": 7,
+          "Anna": null,
+          "Totalt": 101
+        },
+        {
+          "Dykkarklubb": "Kristiansand Dykkerklubb",
+          "Liten teine": 10,
+          "Stor teine": 15,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 26
+        },
+        {
+          "Dykkarklubb": "Kvinnherad Undervannsklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Kvitsøy Dykkerklubb",
+          "Liten teine": 5,
+          "Stor teine": 34,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 43
+        },
+        {
+          "Dykkarklubb": "Larvik Dykkeklubb",
+          "Liten teine": 6,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Lillesand Snorkle og Dykkeklubb",
+          "Liten teine": 48,
+          "Stor teine": 93,
+          "Line": null,
+          "Garn": 8,
+          "Ruse": 24,
+          "Anna": 10,
+          "Totalt": 183
+        },
+        {
+          "Dykkarklubb": "Lofoten undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Lyngdal Dykkeklubb",
+          "Liten teine": 3,
+          "Stor teine": 15,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 18
+        },
+        {
+          "Dykkarklubb": "Mandal Dykkerklubb",
+          "Liten teine": 183,
+          "Stor teine": 320,
+          "Line": 2,
+          "Garn": 77,
+          "Ruse": 66,
+          "Anna": 1,
+          "Totalt": 649
+        },
+        {
+          "Dykkarklubb": "Moss Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Njord Dykkerklubb Sveio",
+          "Liten teine": null,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "NTNUI - Dykkergruppa",
+          "Liten teine": 12,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 13
+        },
+        {
+          "Dykkarklubb": "Octopus Dykkerklubb",
+          "Liten teine": 18,
+          "Stor teine": 9,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 29
+        },
+        {
+          "Dykkarklubb": "Orkla Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Pingvin Sportsdykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Risør Undervannsklubb",
+          "Liten teine": 13,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 17
+        },
+        {
+          "Dykkarklubb": "Sande Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Sandefjord Dykkerklubb",
+          "Liten teine": 14,
+          "Stor teine": 21,
+          "Line": 1,
+          "Garn": 1,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 41
+        },
+        {
+          "Dykkarklubb": "Sandnes og Jæren Dykkerklubb",
+          "Liten teine": 6,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 22
+        },
+        {
+          "Dykkarklubb": "Sirevåg Dykkeklubb",
+          "Liten teine": 356,
+          "Stor teine": 304,
+          "Line": null,
+          "Garn": 94,
+          "Ruse": 106,
+          "Anna": 50,
+          "Totalt": 910
+        },
+        {
+          "Dykkarklubb": "Slettaa Dykkerklubb",
+          "Liten teine": 146,
+          "Stor teine": 129,
+          "Line": null,
+          "Garn": 28,
+          "Ruse": 58,
+          "Anna": 7,
+          "Totalt": 368
+        },
+        {
+          "Dykkarklubb": "Sogndal Dykkarklubb",
+          "Liten teine": 39,
+          "Stor teine": 26,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": 8,
+          "Anna": null,
+          "Totalt": 76
+        },
+        {
+          "Dykkarklubb": "Sokndal Dykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": 6,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 8
+        },
+        {
+          "Dykkarklubb": "Sola fridykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Sotra Sportsdykkerklubb",
+          "Liten teine": 13,
+          "Stor teine": 15,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 32
+        },
+        {
+          "Dykkarklubb": "Stavanger Dykkerklubb",
+          "Liten teine": 57,
+          "Stor teine": 77,
+          "Line": 1,
+          "Garn": 4,
+          "Ruse": 9,
+          "Anna": 5,
+          "Totalt": 153
+        },
+        {
+          "Dykkarklubb": "Stavern Dykkeklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Steinkjer Sportsdykkere",
+          "Liten teine": 4,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Søgne Dykkerklubb",
+          "Liten teine": 746,
+          "Stor teine": 1042,
+          "Line": 30,
+          "Garn": 381,
+          "Ruse": 273,
+          "Anna": 39,
+          "Totalt": 2511
+        },
+        {
+          "Dykkarklubb": "Tønsberg Dykkeklubb",
+          "Liten teine": 2,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Ukjent",
+          "Liten teine": 458,
+          "Stor teine": 223,
+          "Line": 11,
+          "Garn": 56,
+          "Ruse": 32,
+          "Anna": 208,
+          "Totalt": 988
+        },
+        {
+          "Dykkarklubb": "Undervannsklubben Triton",
+          "Liten teine": 30,
+          "Stor teine": 54,
+          "Line": 2,
+          "Garn": 38,
+          "Ruse": 28,
+          "Anna": 3,
+          "Totalt": 155
+        },
+        {
+          "Dykkarklubb": "Veterandykk - Molde",
+          "Liten teine": 2,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Viking dykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Vippetangen Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Volda Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Ægir Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Ørland Froskemannsklubb",
+          "Liten teine": 3,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 10
+        },
+        {
+          "Dykkarklubb": "Åros Undervannsklubb",
+          "Liten teine": null,
+          "Stor teine": 5,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        }
+      ],
+      "total": {
+        "Dykkarklubb": "Totalt",
+        "Liten teine": 3499,
+        "Stor teine": 4108,
+        "Line": 56,
+        "Garn": 943,
+        "Ruse": 896,
+        "Anna": 347,
+        "Totalt": 9849
+      }
+    },
+    "2026": {
+      "clubs": [
+        {
+          "Dykkarklubb": "Alta Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Andøya Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Aqua-Vita Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Arendal Undervannsklubb",
+          "Liten teine": 92,
+          "Stor teine": 55,
+          "Line": 1,
+          "Garn": 50,
+          "Ruse": 30,
+          "Anna": 4,
+          "Totalt": 232
+        },
+        {
+          "Dykkarklubb": "Askøy Sportdykkerklubb",
+          "Liten teine": 21,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 37
+        },
+        {
+          "Dykkarklubb": "Aurland IL",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Bergen Dykkeklubb",
+          "Liten teine": 37,
+          "Stor teine": 43,
+          "Line": null,
+          "Garn": 10,
+          "Ruse": 13,
+          "Anna": null,
+          "Totalt": 103
+        },
+        {
+          "Dykkarklubb": "Bjørnafjorden Dykkeklubb",
+          "Liten teine": 69,
+          "Stor teine": 70,
+          "Line": 1,
+          "Garn": 22,
+          "Ruse": 10,
+          "Anna": 1,
+          "Totalt": 173
+        },
+        {
+          "Dykkarklubb": "BSI - SUB - Dykking",
+          "Liten teine": 69,
+          "Stor teine": 35,
+          "Line": null,
+          "Garn": 26,
+          "Ruse": 10,
+          "Anna": null,
+          "Totalt": 140
+        },
+        {
+          "Dykkarklubb": "Draugen Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Drøbak Undervannsklubb",
+          "Liten teine": 2,
+          "Stor teine": 29,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 32
+        },
+        {
+          "Dykkarklubb": "Egersund Undervannsklubb",
+          "Liten teine": 5,
+          "Stor teine": 61,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 66
+        },
+        {
+          "Dykkarklubb": "Farsund Undervannsklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Flekkefjord Dykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 7
+        },
+        {
+          "Dykkarklubb": "Florø Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "For Havet",
+          "Liten teine": 540,
+          "Stor teine": 1099,
+          "Line": 2,
+          "Garn": 84,
+          "Ruse": 111,
+          "Anna": 4,
+          "Totalt": 1840
+        },
+        {
+          "Dykkarklubb": "Fredrikstad Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Frøya Sportsdykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Giske Dykkerklubb",
+          "Liten teine": 41,
+          "Stor teine": 17,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 60
+        },
+        {
+          "Dykkarklubb": "Gjesdal Dykkeklubb",
+          "Liten teine": 29,
+          "Stor teine": 38,
+          "Line": null,
+          "Garn": 11,
+          "Ruse": 9,
+          "Anna": null,
+          "Totalt": 87
+        },
+        {
+          "Dykkarklubb": "Grenland Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Halden Sportsdykkere",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Havhesten Undervannsklubb",
+          "Liten teine": 141,
+          "Stor teine": 127,
+          "Line": null,
+          "Garn": 8,
+          "Ruse": 24,
+          "Anna": 5,
+          "Totalt": 305
+        },
+        {
+          "Dykkarklubb": "Hemne Dykkerklubb",
+          "Liten teine": 4,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Høvåg Fridykkerklubb",
+          "Liten teine": 4,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Jørpeland Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Karmøy Sportsdykker klubb",
+          "Liten teine": 73,
+          "Stor teine": 84,
+          "Line": null,
+          "Garn": 22,
+          "Ruse": 31,
+          "Anna": 3,
+          "Totalt": 213
+        },
+        {
+          "Dykkarklubb": "Kragerø Dykkeklubb",
+          "Liten teine": 3,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Kristiansand Dykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 5,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 9
+        },
+        {
+          "Dykkarklubb": "Kristiansund Dykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Kvinnherad Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Kvitsøy Dykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": 9,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 1,
+          "Anna": 12,
+          "Totalt": 26
+        },
+        {
+          "Dykkarklubb": "Larvik Dykkeklubb",
+          "Liten teine": 20,
+          "Stor teine": 41,
+          "Line": 1,
+          "Garn": 1,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 65
+        },
+        {
+          "Dykkarklubb": "Lillesand Snorkle og Dykkeklubb",
+          "Liten teine": 23,
+          "Stor teine": 40,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 11,
+          "Anna": 1,
+          "Totalt": 76
+        },
+        {
+          "Dykkarklubb": "Lindesnes Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Lister Friluftsråd",
+          "Liten teine": 32,
+          "Stor teine": 98,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 133
+        },
+        {
+          "Dykkarklubb": "Lyngdal Dykkeklubb",
+          "Liten teine": null,
+          "Stor teine": 21,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 21
+        },
+        {
+          "Dykkarklubb": "Lysøysund Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Mandal Dykkerklubb",
+          "Liten teine": 146,
+          "Stor teine": 285,
+          "Line": 8,
+          "Garn": 86,
+          "Ruse": 68,
+          "Anna": 3,
+          "Totalt": 596
+        },
+        {
+          "Dykkarklubb": "Moss Undervannsklubb",
+          "Liten teine": 4,
+          "Stor teine": 14,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 22
+        },
+        {
+          "Dykkarklubb": "Njord Dykkerklubb Sveio",
+          "Liten teine": 1,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Nordhordland Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Norwegian ROV Service AS",
+          "Liten teine": null,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Octopus Dykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 5,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 8
+        },
+        {
+          "Dykkarklubb": "Oslo Dykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": 7,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 8
+        },
+        {
+          "Dykkarklubb": "Oslo Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Oslostudentenes IK",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Pingvin Sportsdykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Risør Undervannsklubb",
+          "Liten teine": 12,
+          "Stor teine": 8,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 3,
+          "Anna": 1,
+          "Totalt": 24
+        },
+        {
+          "Dykkarklubb": "Ryfylke Dykkerklubb",
+          "Liten teine": 69,
+          "Stor teine": 71,
+          "Line": null,
+          "Garn": 9,
+          "Ruse": 27,
+          "Anna": null,
+          "Totalt": 176
+        },
+        {
+          "Dykkarklubb": "Sandefjord Dykkerklubb",
+          "Liten teine": 9,
+          "Stor teine": 30,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 49
+        },
+        {
+          "Dykkarklubb": "Sandnes og Jæren Dykkerklubb",
+          "Liten teine": 10,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 11
+        },
+        {
+          "Dykkarklubb": "Sarpsborg Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Sirevåg Dykkeklubb",
+          "Liten teine": 111,
+          "Stor teine": 101,
+          "Line": null,
+          "Garn": 33,
+          "Ruse": 19,
+          "Anna": 8,
+          "Totalt": 272
+        },
+        {
+          "Dykkarklubb": "Slettaa Dykkerklubb",
+          "Liten teine": 64,
+          "Stor teine": 62,
+          "Line": null,
+          "Garn": 7,
+          "Ruse": 17,
+          "Anna": 3,
+          "Totalt": 153
+        },
+        {
+          "Dykkarklubb": "Sogndal Dykkarklubb",
+          "Liten teine": 36,
+          "Stor teine": 20,
+          "Line": null,
+          "Garn": 5,
+          "Ruse": 6,
+          "Anna": 1,
+          "Totalt": 68
+        },
+        {
+          "Dykkarklubb": "Sokndal Dykkeklubb",
+          "Liten teine": 6,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 11
+        },
+        {
+          "Dykkarklubb": "Sola fridykkeklubb",
+          "Liten teine": 6,
+          "Stor teine": 8,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 15
+        },
+        {
+          "Dykkarklubb": "Sotra Sportsdykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": 9,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 6,
+          "Anna": null,
+          "Totalt": 17
+        },
+        {
+          "Dykkarklubb": "Stavanger Dykkerklubb",
+          "Liten teine": 10,
+          "Stor teine": 13,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 8,
+          "Anna": null,
+          "Totalt": 32
+        },
+        {
+          "Dykkarklubb": "Stavern Dykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Steinkjer Sportsdykkere",
+          "Liten teine": 5,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 8
+        },
+        {
+          "Dykkarklubb": "Søgne Dykkerklubb",
+          "Liten teine": 309,
+          "Stor teine": 671,
+          "Line": 7,
+          "Garn": 182,
+          "Ruse": 103,
+          "Anna": 25,
+          "Totalt": 1297
+        },
+        {
+          "Dykkarklubb": "Testklubb IR",
+          "Liten teine": 2,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Tromsøstudentenes IL",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Tønsberg Dykkeklubb",
+          "Liten teine": 13,
+          "Stor teine": 11,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 26
+        },
+        {
+          "Dykkarklubb": "Ukjent",
+          "Liten teine": 187,
+          "Stor teine": 217,
+          "Line": 5,
+          "Garn": 55,
+          "Ruse": 45,
+          "Anna": 252,
+          "Totalt": 761
+        },
+        {
+          "Dykkarklubb": "Undervannsklubben Triton",
+          "Liten teine": 16,
+          "Stor teine": 40,
+          "Line": null,
+          "Garn": 9,
+          "Ruse": 7,
+          "Anna": 2,
+          "Totalt": 74
+        },
+        {
+          "Dykkarklubb": "Veterandykk - Molde",
+          "Liten teine": 10,
+          "Stor teine": null,
+          "Line": 1,
+          "Garn": 1,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 16
+        },
+        {
+          "Dykkarklubb": "Viking dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Volda Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Ægir Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Ørland Froskemannsklubb",
+          "Liten teine": 3,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 5
+        },
+        {
+          "Dykkarklubb": "Øygarden Sportsdykkerklubb",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Åros Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 12
+        }
+      ],
+      "total": {
+        "Dykkarklubb": "Totalt",
+        "Liten teine": 2262,
+        "Stor teine": 3511,
+        "Line": 26,
+        "Garn": 641,
+        "Ruse": 594,
+        "Anna": 325,
+        "Totalt": 7359
+      }
+    },
+    "Alle": {
+      "clubs": [
+        {
+          "Dykkarklubb": "Akkaren Sportsdykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Alta Dykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Andøya Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Aqua-Vita Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Arendal Undervannsklubb",
+          "Liten teine": 683,
+          "Stor teine": 521,
+          "Line": 14,
+          "Garn": 320,
+          "Ruse": 240,
+          "Anna": 14,
+          "Totalt": 1792
+        },
+        {
+          "Dykkarklubb": "Askøy Sportdykkerklubb",
+          "Liten teine": 124,
+          "Stor teine": 55,
+          "Line": null,
+          "Garn": 30,
+          "Ruse": 20,
+          "Anna": null,
+          "Totalt": 229
+        },
+        {
+          "Dykkarklubb": "Aurland IL",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Bergen Dykkeklubb",
+          "Liten teine": 168,
+          "Stor teine": 154,
+          "Line": 3,
+          "Garn": 30,
+          "Ruse": 50,
+          "Anna": null,
+          "Totalt": 405
+        },
+        {
+          "Dykkarklubb": "Bergen og Omegn Fridykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Bjørnafjorden Dykkeklubb",
+          "Liten teine": 69,
+          "Stor teine": 70,
+          "Line": 1,
+          "Garn": 22,
+          "Ruse": 10,
+          "Anna": 1,
+          "Totalt": 173
+        },
+        {
+          "Dykkarklubb": "Bodø Sportsdykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Brønnøysund Dykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "BSI - SUB - Dykking",
+          "Liten teine": 106,
+          "Stor teine": 103,
+          "Line": null,
+          "Garn": 36,
+          "Ruse": 42,
+          "Anna": 1,
+          "Totalt": 288
+        },
+        {
+          "Dykkarklubb": "Bømlo Sportsdykkere",
+          "Liten teine": 7,
+          "Stor teine": 17,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": 2,
+          "Totalt": 28
+        },
+        {
+          "Dykkarklubb": "Drammen Sportsdykkere",
+          "Liten teine": 5,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 9
+        },
+        {
+          "Dykkarklubb": "Draugen Sportsdykkere",
+          "Liten teine": 5,
+          "Stor teine": 13,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 19
+        },
+        {
+          "Dykkarklubb": "Drøbak Undervannsklubb",
+          "Liten teine": 33,
+          "Stor teine": 294,
+          "Line": 1,
+          "Garn": 10,
+          "Ruse": 12,
+          "Anna": 2,
+          "Totalt": 352
+        },
+        {
+          "Dykkarklubb": "Dykkerklubben Øyadykk",
+          "Liten teine": 14,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": 2,
+          "Totalt": 17
+        },
+        {
+          "Dykkarklubb": "Egersund Undervannsklubb",
+          "Liten teine": 45,
+          "Stor teine": 262,
+          "Line": null,
+          "Garn": 10,
+          "Ruse": 10,
+          "Anna": null,
+          "Totalt": 327
+        },
+        {
+          "Dykkarklubb": "Eidsvoll Dykkeklubb",
+          "Liten teine": 2,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Farsund Undervannsklubb",
+          "Liten teine": 16,
+          "Stor teine": 35,
+          "Line": null,
+          "Garn": 4,
+          "Ruse": 7,
+          "Anna": null,
+          "Totalt": 62
+        },
+        {
+          "Dykkarklubb": "Feistein Dykkerklubb",
+          "Liten teine": 12,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 15
+        },
+        {
+          "Dykkarklubb": "Flekkefjord Dykkerklubb",
+          "Liten teine": 81,
+          "Stor teine": 57,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 9,
+          "Anna": 2,
+          "Totalt": 155
+        },
+        {
+          "Dykkarklubb": "Florø Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "For Havet",
+          "Liten teine": 1203,
+          "Stor teine": 2032,
+          "Line": 7,
+          "Garn": 130,
+          "Ruse": 208,
+          "Anna": 5,
+          "Totalt": 3585
+        },
+        {
+          "Dykkarklubb": "Fredrikstad Sportsdykkere",
+          "Liten teine": 2,
+          "Stor teine": 17,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 19
+        },
+        {
+          "Dykkarklubb": "Frøya Sportsdykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": 1,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Giske Dykkerklubb",
+          "Liten teine": 133,
+          "Stor teine": 167,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 5,
+          "Anna": null,
+          "Totalt": 307
+        },
+        {
+          "Dykkarklubb": "Gjesdal Dykkeklubb",
+          "Liten teine": 102,
+          "Stor teine": 222,
+          "Line": null,
+          "Garn": 19,
+          "Ruse": 56,
+          "Anna": null,
+          "Totalt": 399
+        },
+        {
+          "Dykkarklubb": "Grenland Dykkerklubb",
+          "Liten teine": 21,
+          "Stor teine": 33,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 64
+        },
+        {
+          "Dykkarklubb": "Halden Sportsdykkere",
+          "Liten teine": 13,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 18
+        },
+        {
+          "Dykkarklubb": "Haram sportsdykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 11,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 14
+        },
+        {
+          "Dykkarklubb": "Haugesund Sportsdykkere",
+          "Liten teine": 2,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Havhesten Undervannsklubb",
+          "Liten teine": 579,
+          "Stor teine": 632,
+          "Line": 2,
+          "Garn": 34,
+          "Ruse": 93,
+          "Anna": 23,
+          "Totalt": 1363
+        },
+        {
+          "Dykkarklubb": "Hemne Dykkerklubb",
+          "Liten teine": 13,
+          "Stor teine": 18,
+          "Line": null,
+          "Garn": 4,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 36
+        },
+        {
+          "Dykkarklubb": "Herøy Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Holmestrand Dykkerklubb",
+          "Liten teine": 24,
+          "Stor teine": 38,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 69
+        },
+        {
+          "Dykkarklubb": "Horten Undervannsklubb",
+          "Liten teine": 16,
+          "Stor teine": 13,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 32
+        },
+        {
+          "Dykkarklubb": "Høvåg Fridykkerklubb",
+          "Liten teine": 8,
+          "Stor teine": 14,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 22
+        },
+        {
+          "Dykkarklubb": "Ikornnes Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Jørpeland Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Karmøy Sportsdykker klubb",
+          "Liten teine": 110,
+          "Stor teine": 153,
+          "Line": null,
+          "Garn": 26,
+          "Ruse": 38,
+          "Anna": 3,
+          "Totalt": 330
+        },
+        {
+          "Dykkarklubb": "Kragerø Dykkeklubb",
+          "Liten teine": 15,
+          "Stor teine": 32,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 49
+        },
+        {
+          "Dykkarklubb": "Kristiansand Dykkerklubb",
+          "Liten teine": 15,
+          "Stor teine": 35,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 53
+        },
+        {
+          "Dykkarklubb": "Kristiansund Dykkerklubb",
+          "Liten teine": 7,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 11
+        },
+        {
+          "Dykkarklubb": "Kvinnherad Undervannsklubb",
+          "Liten teine": 9,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": null,
+          "Anna": 1,
+          "Totalt": 14
+        },
+        {
+          "Dykkarklubb": "Kvitsøy Dykkerklubb",
+          "Liten teine": 45,
+          "Stor teine": 170,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 13,
+          "Anna": 12,
+          "Totalt": 246
+        },
+        {
+          "Dykkarklubb": "Larvik Dykkeklubb",
+          "Liten teine": 44,
+          "Stor teine": 69,
+          "Line": 1,
+          "Garn": 8,
+          "Ruse": 9,
+          "Anna": 1,
+          "Totalt": 132
+        },
+        {
+          "Dykkarklubb": "Lillehammer Froskemanssklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Lillesand Snorkle og Dykkeklubb",
+          "Liten teine": 223,
+          "Stor teine": 359,
+          "Line": null,
+          "Garn": 51,
+          "Ruse": 85,
+          "Anna": 16,
+          "Totalt": 734
+        },
+        {
+          "Dykkarklubb": "Lindesnes Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Lister Friluftsråd",
+          "Liten teine": 32,
+          "Stor teine": 98,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 133
+        },
+        {
+          "Dykkarklubb": "Lofoten undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Lyngdal Dykkeklubb",
+          "Liten teine": 111,
+          "Stor teine": 211,
+          "Line": null,
+          "Garn": 19,
+          "Ruse": 31,
+          "Anna": null,
+          "Totalt": 372
+        },
+        {
+          "Dykkarklubb": "Lysøysund Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Mandal Dykkerklubb",
+          "Liten teine": 1212,
+          "Stor teine": 1609,
+          "Line": 26,
+          "Garn": 529,
+          "Ruse": 369,
+          "Anna": 19,
+          "Totalt": 3764
+        },
+        {
+          "Dykkarklubb": "Moss Undervannsklubb",
+          "Liten teine": 11,
+          "Stor teine": 24,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": 11,
+          "Anna": null,
+          "Totalt": 49
+        },
+        {
+          "Dykkarklubb": "Njord Dykkerklubb Sveio",
+          "Liten teine": 16,
+          "Stor teine": 30,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 50
+        },
+        {
+          "Dykkarklubb": "Njord/Tysnes, Båtlaget",
+          "Liten teine": 6,
+          "Stor teine": 5,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 11
+        },
+        {
+          "Dykkarklubb": "Nord Salten Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Nordhordland Dykkerklubb",
+          "Liten teine": 5,
+          "Stor teine": 6,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": 2,
+          "Anna": 1,
+          "Totalt": 17
+        },
+        {
+          "Dykkarklubb": "Norwegian ROV Service AS",
+          "Liten teine": null,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Notodden Dykkeklubb",
+          "Liten teine": 1,
+          "Stor teine": 14,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 15
+        },
+        {
+          "Dykkarklubb": "NTNUI - Dykkergruppa",
+          "Liten teine": 15,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 20
+        },
+        {
+          "Dykkarklubb": "Oceanfront",
+          "Liten teine": 2,
+          "Stor teine": 19,
+          "Line": 3,
+          "Garn": 2,
+          "Ruse": 8,
+          "Anna": null,
+          "Totalt": 34
+        },
+        {
+          "Dykkarklubb": "Octopus Dykkerklubb",
+          "Liten teine": 26,
+          "Stor teine": 18,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 47
+        },
+        {
+          "Dykkarklubb": "Orkla Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Os Dykkeklubb",
+          "Liten teine": 28,
+          "Stor teine": 6,
+          "Line": 1,
+          "Garn": 3,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 38
+        },
+        {
+          "Dykkarklubb": "Oslo Dykkeklubb",
+          "Liten teine": 7,
+          "Stor teine": 7,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 14
+        },
+        {
+          "Dykkarklubb": "Oslo Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Oslofjord Undervannsjakt klubb",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Oslostudentenes IK",
+          "Liten teine": 5,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Pingvin Sportsdykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Risør Undervannsklubb",
+          "Liten teine": 77,
+          "Stor teine": 19,
+          "Line": null,
+          "Garn": 4,
+          "Ruse": 15,
+          "Anna": 2,
+          "Totalt": 117
+        },
+        {
+          "Dykkarklubb": "Ryfylke Dykkerklubb",
+          "Liten teine": 69,
+          "Stor teine": 71,
+          "Line": null,
+          "Garn": 9,
+          "Ruse": 27,
+          "Anna": null,
+          "Totalt": 176
+        },
+        {
+          "Dykkarklubb": "Sande Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Sandefjord Dykkerklubb",
+          "Liten teine": 45,
+          "Stor teine": 85,
+          "Line": 1,
+          "Garn": 9,
+          "Ruse": 15,
+          "Anna": 1,
+          "Totalt": 156
+        },
+        {
+          "Dykkarklubb": "Sandnes og Jæren Dykkerklubb",
+          "Liten teine": 64,
+          "Stor teine": 55,
+          "Line": null,
+          "Garn": 3,
+          "Ruse": 18,
+          "Anna": null,
+          "Totalt": 140
+        },
+        {
+          "Dykkarklubb": "Sarpsborg Dykkerklubb",
+          "Liten teine": null,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Sirevåg Dykkeklubb",
+          "Liten teine": 552,
+          "Stor teine": 568,
+          "Line": null,
+          "Garn": 128,
+          "Ruse": 126,
+          "Anna": 58,
+          "Totalt": 1432
+        },
+        {
+          "Dykkarklubb": "Sjøspretten IL",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Slettaa Dykkerklubb",
+          "Liten teine": 346,
+          "Stor teine": 399,
+          "Line": null,
+          "Garn": 46,
+          "Ruse": 108,
+          "Anna": 13,
+          "Totalt": 912
+        },
+        {
+          "Dykkarklubb": "Sogndal Dykkarklubb",
+          "Liten teine": 100,
+          "Stor teine": 71,
+          "Line": null,
+          "Garn": 9,
+          "Ruse": 18,
+          "Anna": 1,
+          "Totalt": 199
+        },
+        {
+          "Dykkarklubb": "Sokndal Dykkeklubb",
+          "Liten teine": 7,
+          "Stor teine": 10,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 19
+        },
+        {
+          "Dykkarklubb": "Sola fridykkeklubb",
+          "Liten teine": 34,
+          "Stor teine": 22,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 3,
+          "Anna": null,
+          "Totalt": 60
+        },
+        {
+          "Dykkarklubb": "Sotra Sportsdykkerklubb",
+          "Liten teine": 46,
+          "Stor teine": 85,
+          "Line": null,
+          "Garn": 6,
+          "Ruse": 27,
+          "Anna": 1,
+          "Totalt": 165
+        },
+        {
+          "Dykkarklubb": "Stavanger Dykkerklubb",
+          "Liten teine": 238,
+          "Stor teine": 366,
+          "Line": 7,
+          "Garn": 50,
+          "Ruse": 63,
+          "Anna": 30,
+          "Totalt": 754
+        },
+        {
+          "Dykkarklubb": "Stavern Dykkeklubb",
+          "Liten teine": 4,
+          "Stor teine": 8,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 12
+        },
+        {
+          "Dykkarklubb": "Steinkjer Sportsdykkere",
+          "Liten teine": 16,
+          "Stor teine": 6,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 25
+        },
+        {
+          "Dykkarklubb": "Stord Undervannsklubb",
+          "Liten teine": 1,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Straumen Dykkeklubb",
+          "Liten teine": null,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Søgne Dykkerklubb",
+          "Liten teine": 3236,
+          "Stor teine": 5212,
+          "Line": 94,
+          "Garn": 1612,
+          "Ruse": 1013,
+          "Anna": 193,
+          "Totalt": 11360
+        },
+        {
+          "Dykkarklubb": "Testklubb IR",
+          "Liten teine": 2,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 2
+        },
+        {
+          "Dykkarklubb": "Tromsøstudentenes IL",
+          "Liten teine": 2,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Tønsberg Dykkeklubb",
+          "Liten teine": 64,
+          "Stor teine": 52,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 23,
+          "Anna": null,
+          "Totalt": 141
+        },
+        {
+          "Dykkarklubb": "Ukjent",
+          "Liten teine": 2436,
+          "Stor teine": 1423,
+          "Line": 58,
+          "Garn": 387,
+          "Ruse": 262,
+          "Anna": 1780,
+          "Totalt": 6346
+        },
+        {
+          "Dykkarklubb": "Undervannsklubben Triton",
+          "Liten teine": 167,
+          "Stor teine": 326,
+          "Line": 2,
+          "Garn": 89,
+          "Ruse": 101,
+          "Anna": 8,
+          "Totalt": 693
+        },
+        {
+          "Dykkarklubb": "Veterandykk - Molde",
+          "Liten teine": 16,
+          "Stor teine": 4,
+          "Line": 1,
+          "Garn": 1,
+          "Ruse": 4,
+          "Anna": null,
+          "Totalt": 26
+        },
+        {
+          "Dykkarklubb": "Viking dykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Vippetangen Dykkerklubb",
+          "Liten teine": 3,
+          "Stor teine": 11,
+          "Line": null,
+          "Garn": null,
+          "Ruse": 1,
+          "Anna": null,
+          "Totalt": 15
+        },
+        {
+          "Dykkarklubb": "Volda Dykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 3,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 4
+        },
+        {
+          "Dykkarklubb": "Vollen Dykkeklubb",
+          "Liten teine": 10,
+          "Stor teine": 8,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": 9,
+          "Anna": 1,
+          "Totalt": 29
+        },
+        {
+          "Dykkarklubb": "Ægir Dykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": 4,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 6
+        },
+        {
+          "Dykkarklubb": "Ørland Froskemannsklubb",
+          "Liten teine": 34,
+          "Stor teine": 6,
+          "Line": null,
+          "Garn": 4,
+          "Ruse": null,
+          "Anna": 1,
+          "Totalt": 45
+        },
+        {
+          "Dykkarklubb": "Øygarden Sportsdykkerklubb",
+          "Liten teine": 2,
+          "Stor teine": null,
+          "Line": null,
+          "Garn": 1,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Åfjord Froskemannsklubb",
+          "Liten teine": null,
+          "Stor teine": 1,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 1
+        },
+        {
+          "Dykkarklubb": "Ålesund Sportsdykkerklubb",
+          "Liten teine": 1,
+          "Stor teine": 2,
+          "Line": null,
+          "Garn": null,
+          "Ruse": null,
+          "Anna": null,
+          "Totalt": 3
+        },
+        {
+          "Dykkarklubb": "Åros Undervannsklubb",
+          "Liten teine": 9,
+          "Stor teine": 21,
+          "Line": null,
+          "Garn": 2,
+          "Ruse": 2,
+          "Anna": null,
+          "Totalt": 34
+        }
+      ],
+      "total": {
+        "Dykkarklubb": "Totalt",
+        "Liten teine": 13044,
+        "Stor teine": 16537,
+        "Line": 222,
+        "Garn": 3707,
+        "Ruse": 3191,
+        "Anna": 2195,
+        "Totalt": 38896
+      }
+    }
+  }
+}
