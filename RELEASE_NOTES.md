@@ -1,5 +1,6 @@
 # Ryddige vind-, bølge- og havstrømkort og ren tidevannsgraf – 2. desember 2026
 
+- De synlige «Se graf»/«Se detaljer»-etikettene er fjernet fra forholdsflisene for å gi bedre plass på telefon. Hele flisen er fortsatt trykkbar og kan åpnes med tastaturet.
 - Tidskortene i detaljert vindvisning har fått større minimumsbredde og et responsivt rutenett som bryter om på smalere PC-skjermer.
 - Middelvind og vindkast står på hver sin tydelige rad. Enheten `m/s` er bundet til tallet og kan ikke havne på egen linje.
 - Mobilkortene er litt bredere og kan fortsatt rulles vannrett uten at pil, himmelretning eller verdier overlapper.

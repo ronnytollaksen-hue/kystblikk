@@ -3,6 +3,7 @@
 ## Dette er nytt
 
 - Trykk på **Vær**, **Vind**, **Bølger**, **Havstrøm**, **Sjøtemperatur** eller **Tidevann**.
+- Flisene åpnes direkte uten ekstra «Se graf» eller «Se detaljer»-tekst, slik at mobilvisningen blir ryddigere.
 - Velg graf for **Neste 48 timer** eller **Neste 7 døgn**.
 - Vind viser middelvind, vindkast og hvordan retningen endrer seg gjennom perioden.
 - Hver tidsboks holder `m/s` direkte etter verdien for både middelvind og vindkast, med ryddig avstand på PC og mobil.

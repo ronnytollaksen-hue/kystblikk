@@ -2,8 +2,9 @@ Kystblikk – kontroll av detaljerte visninger
 Dato: 2. desember 2026
 
 Resultat
-- 124 automatiske tester bestått.
+- 125 automatiske tester bestått.
 - JavaScript-syntaks kontrollert med node --check.
+- Flisene viser ikke lenger «Se graf», «Se detaljer» eller tilsvarende ekstra tekst, men er fortsatt trykkbare og tastaturtilgjengelige.
 - Vindkort viser middelvind og vindkast med m/s bundet til hver verdi.
 - Havstrømkort viser strømstyrke med kn bundet til verdien.
 - Bølgekort viser retningspil, himmelretning, bølgehøyde og periode når data finnes.

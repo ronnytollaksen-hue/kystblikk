@@ -35,6 +35,18 @@ def test_wave_wind_current_and_tide_cards_open_the_shared_detail_dialog():
     assert "Neste 7 døgn" in page
 
 
+def test_condition_cards_do_not_show_redundant_action_labels():
+    page = read("index.html")
+    styles = read("styles.css")
+    assert "condition-card-hint" not in page
+    assert "condition-card-hint" not in styles
+    assert "Se graf" not in page
+    assert "Se tabell" not in page
+    for detail in ["weather", "wind", "wave", "current", "sea-temperature", "tide"]:
+        marker = f'data-detail="{detail}" role="button" tabindex="0" aria-haspopup="dialog"'
+        assert marker in page
+
+
 def test_detail_dialog_reuses_the_selected_place_and_time():
     script = read("dashboard.js")
     assert "selectedPlace.name" in script

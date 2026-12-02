@@ -757,10 +757,9 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 
 
 /* Clickable condition cards and detailed forecast charts */
-.condition-card--interactive { padding-bottom: 42px; cursor: pointer; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.condition-card--interactive { cursor: pointer; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .condition-card--interactive:hover { border-color: rgba(100,237,200,.72); transform: translateY(-2px); box-shadow: 0 16px 35px rgba(0,0,0,.2); }
 .condition-card--interactive:focus-visible { border-color: var(--mint); outline: 3px solid rgba(100,237,200,.24); outline-offset: 3px; }
-.condition-card-hint { position: absolute; z-index: 3; right: 14px; bottom: 12px; display: inline-flex; align-items: center; min-height: 24px; padding: 3px 9px; border: 1px solid rgba(100,237,200,.35); border-radius: 999px; color: var(--mint); background: rgba(0,19,31,.82); font-size: .68rem; font-weight: 850; letter-spacing: .02em; }
 .condition-detail-dialog { width: min(960px, calc(100vw - 28px)); max-height: min(94vh, 940px); padding: 0; border: 1px solid var(--line); border-radius: 24px; color: var(--ink); background: linear-gradient(145deg, #082b3d, #031b28); box-shadow: 0 30px 90px rgba(0,0,0,.62); overflow: auto; }
 .condition-detail-dialog::backdrop { background: rgba(0,12,20,.82); backdrop-filter: blur(6px); }
 .condition-detail-shell { display: grid; gap: 18px; padding: 26px; }
@@ -834,8 +833,6 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .weather-timeline-symbol .weather-svg { width: 42px; height: 42px; }
 .weather-timeline-point .direction-values em { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 600px) {
-  .condition-card--interactive { padding-bottom: 38px; }
-  .condition-card-hint { right: 10px; bottom: 9px; }
   .condition-detail-dialog { width: calc(100vw - 12px); max-height: calc(100vh - 12px); border-radius: 17px; }
   .condition-detail-shell { gap: 13px; padding: 15px; }
   .condition-detail-heading { gap: 10px; }
