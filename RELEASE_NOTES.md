@@ -1,3 +1,12 @@
+# Kystblikk – detaljvisning for Vind, Bølger og Tidevann
+
+- Flisene **Vind**, **Bølger** og **Tidevann** på Dykk-siden er klikkbare og kan også åpnes med tastaturet.
+- Et eget, lukkbart detaljvindu viser graf for **neste 48 timer** eller **neste 7 døgn**.
+- Vindgrafen viser middelvind og vindkast. Bølgegrafen viser samlet bølgehøyde, dønning og vindbølger. Tidevannsgrafen viser beregnet astronomisk tide.
+- Detaljene følger samme valgte GPS-posisjon, dato og klokkeslett som den kompakte hovedoversikten.
+- Løsningen bruker innebygde SVG-grafer uten et nytt eksternt JavaScript-bibliotek og er tilpasset PC og iPhone.
+- Eksisterende menyer, kart, Mine steder, ryddeaksjoner, Supabase-registrering og KSDK-data er beholdt.
+
 # Kystblikk – aktiv Supabase-registrering
 
 - Ryddeaksjoner er koblet til det aktive Kystblikk-prosjektet i Supabase.

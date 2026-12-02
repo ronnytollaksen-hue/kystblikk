@@ -1,0 +1,19 @@
+Kystblikk – detaljvisning for Vind, Bølger og Tidevann
+Kontrollert: 2. desember 2026
+
+RESULTAT
+- 106 automatiske tester bestått
+- JavaScript-syntaks kontrollert med node --check
+- Alle HTML-filer lest uten parserfeil
+- 330 KSDK-funn beholdt i data/status.json og data/gear.geojson
+- Ingen firesifret PIN lagt inn i offentlig nettsidekode
+
+NY FUNKSJON
+- Klikkbar og tastaturtilgjengelig detaljvisning for Vind, Bølger og Tidevann
+- Graf for neste 48 timer
+- Graf for neste 7 døgn
+- Samme valgte GPS-posisjon, dato og klokkeslett som hovedoversikten
+- Tilpasset PC og iPhone
+
+MERKNAD
+Eksterne prognoser avhenger fortsatt av tilgjengelighet hos Open-Meteo og Kartverket. Direkte nettverkskontroll fra byggemiljøet ble blokkert med HTTP 403, men URL-format, databehandling, grafgenerering og feilvisning er kontrollert automatisk. Open-Meteos dokumentasjon oppgir støtte for opptil 16 prognosedager.

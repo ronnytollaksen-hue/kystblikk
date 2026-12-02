@@ -11,7 +11,7 @@
   <title>Dykk | Kystblikk</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgqL5xjMZgYjX8vZ7aTs=" crossorigin="">
   <link rel="stylesheet" href="leaflet-fallback.css?v=20261201-3">
-  <link rel="stylesheet" href="styles.css?v=20261201-20">
+  <link rel="stylesheet" href="styles.css?v=20261202-1">
 </head>
 <body>
   <header class="site-header wrap">
@@ -47,13 +47,13 @@
       <p class="forecast-context" id="forecast-time-label">Alle prognoser bruker samme valgte tidspunkt.</p>
       <div class="conditions-grid" aria-live="polite">
         <article class="condition-card weather-card" data-source="weather"><div class="graphic-symbol weather-symbol" id="weather-symbol" aria-label="Værsymbol lastes"></div><p>Vær</p><strong id="weather-value">–</strong><small id="weather-detail">Tester værkilden</small><b class="weather-description" id="weather-description">Henter værbeskrivelse</b></article>
-        <article class="condition-card wind-card" data-source="weather"><div class="graphic-symbol direction-symbol" id="wind-symbol" aria-label="Vindretning lastes"></div><p>Vind</p><div class="condition-values"><div><span>Middelvind</span><strong id="wind-value">–</strong></div><div><span>Vindkast</span><b id="gust-value">–</b></div></div><small id="wind-detail">Tester værkilden</small></article>
-        <article class="condition-card wave-card" data-source="marine"><div class="graphic-symbol direction-symbol" id="wave-symbol" aria-label="Bølgeretning lastes"></div><p>Bølger</p><strong id="wave-value">–</strong><small id="wave-detail">Tester havkilden</small><div class="wave-components" aria-label="Detaljert bølgeprognose"><small id="swell-detail">Dønning: –</small><small id="wind-wave-detail">Vindbølger: –</small></div></article>
+        <article class="condition-card condition-card--interactive wind-card" data-source="weather" data-detail="wind" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Åpne detaljert vindprognose"><div class="graphic-symbol direction-symbol" id="wind-symbol" aria-label="Vindretning lastes"></div><p>Vind</p><div class="condition-values"><div><span>Middelvind</span><strong id="wind-value">–</strong></div><div><span>Vindkast</span><b id="gust-value">–</b></div></div><small id="wind-detail">Tester værkilden</small><span class="condition-card-hint" aria-hidden="true">Se graf →</span></article>
+        <article class="condition-card condition-card--interactive wave-card" data-source="marine" data-detail="wave" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Åpne detaljert bølgeprognose"><div class="graphic-symbol direction-symbol" id="wave-symbol" aria-label="Bølgeretning lastes"></div><p>Bølger</p><strong id="wave-value">–</strong><small id="wave-detail">Tester havkilden</small><div class="wave-components" aria-label="Detaljert bølgeprognose"><small id="swell-detail">Dønning: –</small><small id="wind-wave-detail">Vindbølger: –</small></div><span class="condition-card-hint" aria-hidden="true">Se graf →</span></article>
         <article class="condition-card current-card" data-source="marine"><div class="graphic-symbol direction-symbol" id="current-symbol" aria-label="Strømretning lastes"></div><p>Havstrøm</p><div class="condition-values"><div><span>Strømstyrke</span><strong id="current-value">–</strong></div><div><span>Strømretning</span><b id="current-direction">–</b></div></div><small id="current-detail">Tester havkilden</small></article>
         <article class="condition-card" data-source="marine"><span class="condition-icon" aria-hidden="true">°</span><p>Sjøtemperatur</p><strong id="sea-temp-value">–</strong><small id="sea-temp-detail">Tester havkilden</small></article>
-        <article class="condition-card tide-card" data-source="tide"><span class="condition-icon tide-icon" aria-hidden="true">↕</span><p>Tidevann og sjø</p><strong id="tide-value">–</strong><small class="tide-trend" id="tide-trend">Tester Kartverket</small><small class="tide-next-extreme" id="tide-next-extreme">Neste høy- eller lavvann lastes</small><small class="tide-normal-note missing" id="tide-normal">–</small></article>
+        <article class="condition-card condition-card--interactive tide-card" data-source="tide" data-detail="tide" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Åpne detaljert tidevannsprognose"><span class="condition-icon tide-icon" aria-hidden="true">↕</span><p>Tidevann og sjø</p><strong id="tide-value">–</strong><small class="tide-trend" id="tide-trend">Tester Kartverket</small><small class="tide-next-extreme" id="tide-next-extreme">Neste høy- eller lavvann lastes</small><small class="tide-normal-note missing" id="tide-normal">–</small><span class="condition-card-hint" aria-hidden="true">Se graf →</span></article>
       </div>
-      <p class="source-note">Vær, bølger og havstrøm er prognoser. Bølgekortet bruker nærmeste sjømodellrute og viser høyde, retning, periode, dønning og vindbølger når data finnes. Nedbør viser forventet mengde og tidsperiode når regn er varslet. Tidevannskortet viser vannstand i meter, om sjøen er på vei mot flo eller fjære, og en kort sammenligning med beregnet astronomisk tide. Prognoser må alltid vurderes sammen med lokale forhold.</p>
+      <p class="source-note">Trykk på Vind, Bølger eller Tidevann for å åpne grafer for de neste timene og dagene. Vær, bølger og havstrøm er prognoser. Bølgekortet bruker nærmeste sjømodellrute og viser høyde, retning, periode, dønning og vindbølger når data finnes. Nedbør viser forventet mengde og tidsperiode når regn er varslet. Tidevannskortet viser vannstand i meter, om sjøen er på vei mot flo eller fjære, og en kort sammenligning med beregnet astronomisk tide. Prognoser må alltid vurderes sammen med lokale forhold.</p>
     </section>
 
     <section class="planning-links wrap" aria-labelledby="planning-title">
@@ -136,9 +136,30 @@
     </form>
   </dialog>
 
+  <dialog class="condition-detail-dialog" id="condition-detail-dialog" aria-labelledby="condition-detail-title">
+    <div class="condition-detail-shell">
+      <header class="condition-detail-heading">
+        <div>
+          <p class="eyebrow" id="condition-detail-kicker">DETALJERT PROGNOSE</p>
+          <h2 id="condition-detail-title">Prognose</h2>
+          <p id="condition-detail-context">Valgt sted og tidspunkt</p>
+        </div>
+        <button class="dialog-close" id="close-condition-detail" type="button" aria-label="Lukk detaljvisning">×</button>
+      </header>
+      <div class="condition-detail-summary" id="condition-detail-summary" aria-live="polite"></div>
+      <div class="condition-detail-toolbar" role="group" aria-label="Velg tidsrom for grafen">
+        <button class="detail-range-button active" type="button" data-detail-range="hours" aria-pressed="true">Neste 48 timer</button>
+        <button class="detail-range-button" type="button" data-detail-range="days" aria-pressed="false">Neste 7 døgn</button>
+      </div>
+      <div class="condition-detail-chart" id="condition-detail-chart" aria-live="polite"></div>
+      <div class="condition-detail-legend" id="condition-detail-legend"></div>
+      <p class="condition-detail-note" id="condition-detail-note">Prognoser må vurderes sammen med lokale forhold.</p>
+    </div>
+  </dialog>
+
   <footer class="wrap"><span>Kystblikk</span><span>Planlegging erstatter ikke lokal risikovurdering og dykkeledelse.</span></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="map-layers.js?v=20261201-8" defer></script>
-  <script src="dashboard.js?v=20261201-11" defer></script>
+  <script src="dashboard.js?v=20261202-1" defer></script>
 </body>
 </html>
