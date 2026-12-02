@@ -23,7 +23,7 @@ def run_dashboard_expression(expression: str):
 
 def test_wave_wind_current_and_tide_cards_open_the_shared_detail_dialog():
     page = read("index.html")
-    for detail in ["wind", "wave", "current", "tide"]:
+    for detail in ["weather", "wind", "wave", "current", "sea-temperature", "tide"]:
         assert f'data-detail="{detail}"' in page
         assert 'role="button"' in page
         assert 'aria-haspopup="dialog"' in page
@@ -60,6 +60,65 @@ def test_requests_include_enough_data_for_hour_and_day_graphs():
     assert "swell_wave_height" in marine and "wind_wave_height" in marine
 
 
+def test_weather_detail_uses_real_hourly_symbol_temperature_and_precipitation_data():
+    points_expression = """dashboard.weatherDetailPoints({hourly:{
+      time:['2026-12-02T00:00','2026-12-02T03:00'],weather_code:[3,61],
+      temperature_2m:[4.2,3.8],precipitation:[0,0.4]
+    },hourly_units:{precipitation:'mm'}}, new Date('2026-12-02T00:00'), 48, 1)"""
+    points = run_dashboard_expression(points_expression)
+    assert points[0]["code"] == 3
+    assert points[0]["temperature"] == 4.2
+    assert points[1]["precipitation"] == 0.4
+
+    timeline_expression = """dashboard.buildWeatherTimeline([
+      {time:new Date('2026-12-02T00:00'),code:3,temperature:4.2,precipitation:0},
+      {time:new Date('2026-12-02T03:00'),code:61,temperature:3.8,precipitation:0.4}
+    ], 'hours')"""
+    timeline = run_dashboard_expression(timeline_expression)
+    assert "Værutvikling de neste 48 timene" in timeline
+    assert "Overskyet" in timeline and "Lett regn" in timeline
+    assert "4,2\u00a0°C" in timeline
+    assert "0,4\u00a0mm / 1\u00a0t" in timeline
+    assert "weather-svg" in timeline
+    assert "weather-timeline-point" in timeline
+
+
+def test_weather_detail_series_and_summary_show_temperature_and_clear_rain_period():
+    state = """{weather:{hourly:{
+      time:['2026-12-02T00:00','2026-12-02T01:00'],weather_code:[61,63],
+      temperature_2m:[4.2,3.9],precipitation:[0.4,0.6]
+    },hourly_units:{precipitation:'mm'}}}"""
+    model = run_dashboard_expression(
+        f"dashboard.conditionDetailSeries('weather', {state}, new Date('2026-12-02T00:00'), 'hours')"
+    )
+    assert model["unit"] == "°C"
+    assert model["series"][0]["label"] == "Lufttemperatur"
+    assert model["series"][0]["points"][0]["value"] == 4.2
+    summary = run_dashboard_expression(
+        f"dashboard.detailSummaryItems('weather', {state}, new Date('2026-12-02T00:00'))"
+    )
+    assert summary[0] == ["Værtype", "Lett regn"]
+    assert summary[1] == ["Temperatur", "4,2 °C"]
+    assert summary[2] == ["Nedbør neste 2 timer", "1,0 mm"]
+
+
+def test_sea_temperature_detail_uses_only_available_time_series_values():
+    model_expression = """dashboard.conditionDetailSeries('sea-temperature', {marine:{hourly:{
+      time:['2026-12-02T00:00','2026-12-02T03:00'],sea_surface_temperature:[8.4,8.2]
+    }}}, new Date('2026-12-02T00:00'), 'hours')"""
+    model = run_dashboard_expression(model_expression)
+    assert model["unit"] == "°C"
+    assert model["series"][0]["label"] == "Sjøtemperatur"
+    assert [point["value"] for point in model["series"][0]["points"]] == [8.4, 8.2]
+
+    missing_expression = """dashboard.conditionDetailSeries('sea-temperature', {marine:{hourly:{
+      time:['2026-12-02T00:00','2026-12-02T03:00']
+    }}}, new Date('2026-12-02T00:00'), 'hours')"""
+    missing = run_dashboard_expression(missing_expression)
+    assert missing["series"][0]["points"] == []
+    assert "manglende timer fylles ikke inn" in missing["note"]
+
+
 def test_wind_detail_series_contains_mean_wind_and_gusts():
     expression = """dashboard.conditionDetailSeries('wind', {weather:{hourly:{time:['2026-12-02T00:00','2026-12-02T01:00'],wind_speed_10m:[4,5],wind_gusts_10m:[7,8],wind_direction_10m:[225,270]},hourly_units:{wind_speed_10m:'m/s',wind_gusts_10m:'m/s'}}}, new Date('2026-12-02T00:00'), 'hours')"""
     model = run_dashboard_expression(expression)
@@ -67,6 +126,20 @@ def test_wind_detail_series_contains_mean_wind_and_gusts():
     assert [item["label"] for item in model["series"]] == ["Middelvind", "Vindkast"]
     assert [point["value"] for point in model["series"][0]["points"]] == [4, 5]
     assert model["directionPoints"][0]["degrees"] == 225
+
+
+def test_wave_detail_series_includes_direction_height_and_period_timeline_data():
+    expression = """dashboard.conditionDetailSeries('wave', {marine:{hourly:{
+      time:['2026-12-02T00:00','2026-12-02T03:00'],
+      wave_height:[1.2,1.6],wave_direction:[225,270],wave_period:[7.5,8.1],
+      swell_wave_height:[0.8,1.0],wind_wave_height:[0.5,0.7]
+    }}}, new Date('2026-12-02T00:00'), 'hours')"""
+    model = run_dashboard_expression(expression)
+    assert model["directionMode"] == "from"
+    assert model["directionPoints"][0]["degrees"] == 225
+    assert model["directionPoints"][0]["height"] == 1.2
+    assert model["directionPoints"][0]["period"] == 7.5
+    assert [item["label"] for item in model["series"]] == ["Bølgehøyde", "Dønning", "Vindbølger"]
 
 
 def test_seven_day_wind_detail_shows_direction_changes_as_arrows_and_compass_labels():
@@ -92,8 +165,8 @@ def test_each_wind_direction_card_shows_labelled_mean_wind_and_gusts():
     timeline = run_dashboard_expression(expression)
     assert timeline.count('<b>Middel</b>') == 2
     assert timeline.count('<b>Kast</b>') == 2
-    assert "4,1 m/s" in timeline and "7,3 m/s" in timeline
-    assert "2,6 m/s" in timeline and "5,2 m/s" in timeline
+    assert "4,1\u00a0m/s" in timeline and "7,3\u00a0m/s" in timeline
+    assert "2,6\u00a0m/s" in timeline and "5,2\u00a0m/s" in timeline
     assert "direction-bearing" in timeline
     assert "direction-values" in timeline
 
@@ -163,8 +236,34 @@ def test_current_direction_timeline_uses_toward_direction_and_knots():
     timeline = run_dashboard_expression(expression)
     assert "Strømretning de neste 7 døgnene" in timeline
     assert "strøm mot Ø" in timeline
-    assert "0,42 kn" in timeline
+    assert "0,42\u00a0kn" in timeline
     assert "--wind-travel:90deg" in timeline
+
+
+def test_wave_direction_points_keep_height_period_and_direction():
+    expression = """dashboard.waveDirectionPoints({hourly:{
+      time:['2026-12-02T00:00','2026-12-02T06:00'],
+      wave_direction:[225,270],wave_height:[1.2,1.6],wave_period:[7.5,8.1]
+    }}, new Date('2026-12-02T00:00'), 48, 1)"""
+    points = run_dashboard_expression(expression)
+    assert points[0] == {"time": "2026-12-02T00:00:00.000Z", "degrees": 225, "height": 1.2, "period": 7.5}
+    assert points[1]["degrees"] == 270
+
+
+def test_wave_direction_timeline_shows_responsive_cards_with_optional_period():
+    expression = """dashboard.buildWaveDirectionTimeline([
+      {time:new Date('2026-12-02T00:00'),degrees:225,height:1.2,period:7.5},
+      {time:new Date('2026-12-02T06:00'),degrees:270,height:1.6,period:null}
+    ], 'days')"""
+    timeline = run_dashboard_expression(expression)
+    assert "Bølgeretning de neste 7 døgnene" in timeline
+    assert "bølger fra SV" in timeline
+    assert "1,2\u00a0m" in timeline
+    assert "7,5\u00a0s" in timeline
+    assert timeline.count('<b>Høyde</b>') == 2
+    assert timeline.count('<b>Periode</b>') == 1
+    assert "wave-direction-point" in timeline
+    assert "--wind-travel:45deg" in timeline
 
 
 def test_direction_panel_is_present_and_hidden_outside_wind_view():
@@ -176,14 +275,37 @@ def test_direction_panel_is_present_and_hidden_outside_wind_view():
 
 def test_mobile_direction_cards_reserve_space_and_scroll_without_overlap():
     styles = read("styles.css")
-    assert "grid-auto-columns: minmax(164px, 72vw)" in styles
+    assert "grid-auto-columns: minmax(184px, 78vw)" in styles
     assert "grid-auto-flow: column" in styles
     assert ".direction-bearing" in styles
     assert ".direction-values" in styles
     assert "font-variant-numeric: tabular-nums" in styles
 
 
-def test_detailed_tide_has_three_series_extremes_and_separate_flo_fjaere_summary():
+def test_desktop_direction_cards_wrap_cleanly_and_keep_values_apart():
+    styles = read("styles.css")
+    assert "repeat(auto-fit, minmax(180px, 1fr))" in styles
+    assert "grid-template-columns: 48px minmax(0, 1fr)" in styles
+    assert "grid-template-columns: 46px minmax(0, 1fr)" in styles
+    assert "justify-self: end" in styles
+    assert "white-space: nowrap" in styles
+
+
+def test_wind_wave_and_current_cards_share_one_structure_and_typography():
+    script = read("dashboard.js")
+    styles = read("styles.css")
+    assert 'class="wind-direction-point${modeClass}"' in script
+    assert 'class="direction-bearing"' in script
+    assert 'class="direction-values"' in script
+    assert script.count('<span><b>') >= 5
+    assert ".direction-values span { display: grid; grid-template-columns: 46px minmax(0, 1fr)" in styles
+    assert "  .direction-values span { grid-template-columns: 46px minmax(0, 1fr)" in styles
+    assert ".direction-values em { display: inline-flex; justify-self: end;" in styles
+    assert "repeat(auto-fit, minmax(220px, 1fr))" in styles
+    assert "grid-auto-columns: minmax(220px, 82vw)" in styles
+
+
+def test_detailed_tide_has_three_series_without_chart_extremes_and_keeps_flo_fjaere_summary():
     expression = """dashboard.conditionDetailSeries('tide', {tide:{
       observations:[{time:'2026-12-02T00:00',value:91}],
       forecasts:[{time:'2026-12-02T00:00',value:94},{time:'2026-12-02T03:00',value:70}],
@@ -194,17 +316,16 @@ def test_detailed_tide_has_three_series_extremes_and_separate_flo_fjaere_summary
     assert [series["label"] for series in model["series"]] == ["Målt vannstand", "Vannstandsvarsel", "Beregnet tidevann"]
     assert model["unit"] == "cm"
     assert model["series"][0]["points"][0]["value"] == 91
-    assert [marker["label"] for marker in model["markers"]] == ["Fjære", "Flo"]
-    chart_expression = """dashboard.buildLineChart({unit:'cm',minZero:false,
-      series:[{label:'Beregnet tidevann',color:'#ffd76a',points:[
-        {time:new Date('2026-12-02T00:00'),value:85},{time:new Date('2026-12-02T09:00'),value:105}
-      ]}],markers:[
-        {time:new Date('2026-12-02T03:00'),value:62,label:'Fjære'},
-        {time:new Date('2026-12-02T09:00'),value:105,label:'Flo'}
-      ]}, 'hours')"""
+    assert model["markers"] == []
+    chart_expression = """dashboard.buildLineChart(dashboard.conditionDetailSeries('tide', {tide:{
+      observations:[{time:'2026-12-02T00:00',value:91}],
+      forecasts:[{time:'2026-12-02T00:00',value:94},{time:'2026-12-02T03:00',value:70}],
+      predictions:[{time:'2026-12-02T00:00',value:85},{time:'2026-12-02T03:00',value:62}],
+      extremes:[{time:'2026-12-02T03:00',value:62,flag:'low'},{time:'2026-12-02T09:00',value:105,flag:'high'}]
+    }}, new Date('2026-12-02T00:00'), 'hours'), 'hours')"""
     chart = run_dashboard_expression(chart_expression)
-    assert "detail-chart-extreme" in chart
-    assert "Fjære" in chart and "Flo" in chart
+    assert "detail-chart-extreme" not in chart
+    assert "Fjære" not in chart and "Flo" not in chart
 
     summary_expression = """dashboard.detailSummaryItems('tide', {tide:{
       observations:[{time:'2026-12-02T00:00',value:91}],forecasts:[],predictions:[],

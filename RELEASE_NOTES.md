@@ -1,3 +1,17 @@
+# Ryddige vind-, bølge- og havstrømkort og ren tidevannsgraf – 2. desember 2026
+
+- Tidskortene i detaljert vindvisning har fått større minimumsbredde og et responsivt rutenett som bryter om på smalere PC-skjermer.
+- Middelvind og vindkast står på hver sin tydelige rad. Enheten `m/s` er bundet til tallet og kan ikke havne på egen linje.
+- Mobilkortene er litt bredere og kan fortsatt rulles vannrett uten at pil, himmelretning eller verdier overlapper.
+- Utvidet bølgeprognose har fått samme type tidsbokser som vind og havstrøm, med tidspunkt, retningspil, himmelretning, bølgehøyde og bølgeperiode når data finnes.
+- Havstrømkortene holder hastighet og `kn` samlet på én linje og har tydelig avstand mellom etikett, verdi, pil og himmelretning.
+- Vind, bølger og havstrøm bruker nå samme kortbredde, typografi, klokkeslettplassering, pilområde, himmelretning og justering av etikett, verdi og enhet.
+- Værflisen åpner en detaljvisning med værsymbol og tekst, lufttemperatur, nedbør i millimeter med tydelig én-timesperiode og temperaturutvikling for 48 timer eller 7 døgn.
+- Sjøtemperaturflisen åpner en detaljvisning med temperatur i °C, valgt tidspunkt, kilde og utvikling over perioden når Open-Meteo Marine leverer en tidsserie. Manglende timer fylles ikke inn.
+- De svarte «Flo»/«Fjære»-etikettene og punktmarkørene er fjernet fra selve tidevannsgrafen.
+- Kurvene, vannstand i centimeter, sammendragskortene for neste flo og fjære og valget mellom sjøkartnull og NN2000 er beholdt.
+- Ingen endring er nødvendig i Supabase.
+
 # Mobil vindkort, vindkast og detaljert tidevann – 2. desember 2026
 
 - Hvert tidskort under «Vindretning de neste 7 døgnene» viser nå klokkeslett, retningspil, himmelretning, middelvind og vindkast.
@@ -5,7 +19,7 @@
 - Kortene har fått reservert plass mellom pil, himmelretning og verdier. På iPhone vises de som store, horisontalt rullbare kort uten overlapping.
 - Vannstand vises i centimeter på både hovedkortet og i detaljvisningen.
 - Detaljert tidevann viser vannstand nå, neste fjære og neste flo med klokkeslett og høyde i centimeter.
-- Tidevannsgrafen skiller mellom målt vannstand, vannstandsvarsel og beregnet tidevann, og markerer flo og fjære.
+- Tidevannsgrafen skiller mellom målt vannstand, vannstandsvarsel og beregnet tidevann.
 - Brukeren kan velge sjøkartnull eller NN2000. Kystblikk henter egne stedstilpassede datasett fra Kartverket for hvert referansenivå og kontrollerer svarets referansekode.
 - NN2000-valget deaktiveres med en tydelig forklaring dersom Kartverket ikke leverer NN2000 for valgt GPS-punkt.
 - Ingen endring er nødvendig i Supabase.

@@ -600,9 +600,53 @@ function currentDirectionPoints(data, start, horizonHours, sampleEvery = 6) {
     .filter((point, index) => index % sampleEvery === 0);
 }
 
+function waveDirectionPoints(data, start, horizonHours, sampleEvery = 6) {
+  const times = data?.hourly?.time;
+  const directions = data?.hourly?.wave_direction;
+  const heights = data?.hourly?.wave_height;
+  const periods = data?.hourly?.wave_period;
+  if (!Array.isArray(times) || !Array.isArray(directions)) return [];
+  const startMs = start instanceof Date ? start.getTime() : new Date(start).getTime();
+  const endMs = startMs + horizonHours * 3600000;
+  return times.map((time, index) => ({
+    time: new Date(time),
+    degrees: Number(directions[index]),
+    height: finite(heights?.[index]) ? Number(heights[index]) : null,
+    period: finite(periods?.[index]) ? Number(periods[index]) : null
+  }))
+    .filter((point) => Number.isFinite(point.time.getTime())
+      && point.time.getTime() >= startMs
+      && point.time.getTime() <= endMs
+      && finite(point.degrees))
+    .filter((point, index) => index % sampleEvery === 0);
+}
+
+function weatherDetailPoints(data, start, horizonHours, sampleEvery = 3) {
+  const times = data?.hourly?.time;
+  const codes = data?.hourly?.weather_code;
+  const temperatures = data?.hourly?.temperature_2m;
+  const precipitation = data?.hourly?.precipitation;
+  const precipitationUnit = String(data?.hourly_units?.precipitation || '').toLowerCase();
+  if (!Array.isArray(times) || !Array.isArray(codes)) return [];
+  const startMs = start instanceof Date ? start.getTime() : new Date(start).getTime();
+  const endMs = startMs + horizonHours * 3600000;
+  return times.map((time, index) => ({
+    time: new Date(time),
+    code: finite(codes[index]) ? Number(codes[index]) : null,
+    temperature: finite(temperatures?.[index]) ? Number(temperatures[index]) : null,
+    precipitation: precipitationUnit.includes('mm') && finite(precipitation?.[index]) ? Number(precipitation[index]) : null
+  }))
+    .filter((point) => Number.isFinite(point.time.getTime())
+      && point.time.getTime() >= startMs
+      && point.time.getTime() <= endMs
+      && finite(point.code))
+    .filter((point, index) => index % sampleEvery === 0);
+}
+
 function buildDirectionTimeline(points, range = 'hours', mode = 'wind') {
   if (!Array.isArray(points) || !points.length) return '';
   const current = mode === 'current';
+  const wave = mode === 'wave';
   const groups = [];
   points.forEach((point) => {
     const key = `${point.time.getFullYear()}-${point.time.getMonth()}-${point.time.getDate()}`;
@@ -618,31 +662,77 @@ function buildDirectionTimeline(points, range = 'hours', mode = 'wind') {
       const degrees = ((Number(point.degrees) % 360) + 360) % 360;
       const travel = current ? degrees : (degrees + 180) % 360;
       const compass = direction(degrees);
-      const speed = finite(point.speed) ? `${number(point.speed, current ? 2 : 1)} ${current ? 'kn' : 'm/s'}` : '–';
-      const gust = !current && finite(point.gust) ? `${number(point.gust, 1)} m/s` : '–';
+      // A non-breaking space keeps the unit attached to the value even in a
+      // narrow time card. The CSS also treats the complete value as one item.
+      const speed = finite(point.speed) ? `${number(point.speed, current ? 2 : 1)}\u00a0${current ? 'kn' : 'm/s'}` : '–';
+      const gust = !current && finite(point.gust) ? `${number(point.gust, 1)}\u00a0m/s` : '–';
+      const height = wave && finite(point.height) ? `${number(point.height, 1)}\u00a0m` : '–';
+      const period = wave && finite(point.period) ? `${number(point.period, 1)}\u00a0s` : '';
       const label = current
         ? `${formatChartTime.format(point.time)}: strøm mot ${compass}, ${speed}`
-        : `${formatChartTime.format(point.time)}: vind fra ${compass}, middelvind ${speed}, vindkast ${gust}`;
+        : wave
+          ? `${formatChartTime.format(point.time)}: bølger fra ${compass}, høyde ${height}${period ? `, periode ${period}` : ''}`
+          : `${formatChartTime.format(point.time)}: vind fra ${compass}, middelvind ${speed}, vindkast ${gust}`;
       const values = current
         ? `<div class="direction-values"><span><b>Strøm</b><em>${speed}</em></span></div>`
-        : `<div class="direction-values"><span><b>Middel</b><em>${speed}</em></span><span><b>Kast</b><em>${gust}</em></span></div>`;
-      return `<div class="wind-direction-point${current ? ' current-direction-point' : ''}" title="${label}" aria-label="${label}"><time datetime="${point.time.toISOString()}">${formatChartTime.format(point.time)}</time><div class="direction-bearing"><span class="wind-direction-arrow" style="--wind-travel:${travel}deg" aria-hidden="true">↑</span><strong>${compass}</strong></div>${values}</div>`;
+        : wave
+          ? `<div class="direction-values"><span><b>Høyde</b><em>${height}</em></span>${period ? `<span><b>Periode</b><em>${period}</em></span>` : ''}</div>`
+          : `<div class="direction-values"><span><b>Middel</b><em>${speed}</em></span><span><b>Kast</b><em>${gust}</em></span></div>`;
+      const modeClass = current ? ' current-direction-point' : wave ? ' wave-direction-point' : '';
+      return `<div class="wind-direction-point${modeClass}" title="${label}" aria-label="${label}"><time datetime="${point.time.toISOString()}">${formatChartTime.format(point.time)}</time><div class="direction-bearing"><span class="wind-direction-arrow" style="--wind-travel:${travel}deg" aria-hidden="true">↑</span><strong>${compass}</strong></div>${values}</div>`;
     }).join('');
     return `<div class="wind-direction-day"><h4>${group.label}</h4><div class="wind-direction-points">${samples}</div></div>`;
   }).join('');
-  const heading = `${current ? 'Strømretning' : 'Vindretning'} de neste ${range === 'days' ? '7 døgnene' : '48 timene'}`;
+  const heading = `${current ? 'Strømretning' : wave ? 'Bølgeretning' : 'Vindretning'} de neste ${range === 'days' ? '7 døgnene' : '48 timene'}`;
   const explanation = current
     ? 'Pilen og bokstavene viser hvilken retning strømmen går mot.'
-    : 'Pilen viser hvor vinden blåser. Bokstavene viser hvor vinden kommer fra.';
+    : wave
+      ? 'Pilen viser hvor bølgene beveger seg. Bokstavene viser hvor bølgene kommer fra.'
+      : 'Pilen viser hvor vinden blåser. Bokstavene viser hvor vinden kommer fra.';
   return `<section aria-labelledby="direction-timeline-title"><div class="wind-direction-heading"><div><p class="eyebrow">RETNING GJENNOM PERIODEN</p><h3 id="direction-timeline-title">${heading}</h3></div><p>${explanation}</p></div><div class="wind-direction-days">${rows}</div></section>`;
 }
 
 function buildWindDirectionTimeline(points, range = 'hours') { return buildDirectionTimeline(points, range, 'wind'); }
 function buildCurrentDirectionTimeline(points, range = 'hours') { return buildDirectionTimeline(points, range, 'current'); }
+function buildWaveDirectionTimeline(points, range = 'hours') { return buildDirectionTimeline(points, range, 'wave'); }
+
+function buildWeatherTimeline(points, range = 'hours') {
+  if (!Array.isArray(points) || !points.length) return '';
+  const groups = [];
+  points.forEach((point) => {
+    const key = `${point.time.getFullYear()}-${point.time.getMonth()}-${point.time.getDate()}`;
+    let group = groups[groups.length - 1];
+    if (!group || group.key !== key) {
+      group = { key, label: formatDirectionDay.format(point.time), points: [] };
+      groups.push(group);
+    }
+    group.points.push(point);
+  });
+  const rows = groups.map((group) => {
+    const samples = group.points.map((point) => {
+      const description = weatherText(point.code);
+      const temperature = finite(point.temperature) ? `${number(point.temperature, 1)}\u00a0°C` : '–';
+      const precipitation = finite(point.precipitation) ? `${number(point.precipitation, 1)}\u00a0mm / 1\u00a0t` : '';
+      const label = `${formatChartTime.format(point.time)}: ${description}, temperatur ${temperature}${precipitation ? `, nedbør ${precipitation}` : ''}`;
+      return `<div class="wind-direction-point weather-timeline-point" title="${label}" aria-label="${label}"><time datetime="${point.time.toISOString()}">${formatChartTime.format(point.time)}</time><div class="weather-timeline-symbol">${weatherSymbol(point.code)}</div><div class="direction-values"><span><b>Vær</b><em>${description}</em></span><span><b>Temp.</b><em>${temperature}</em></span>${precipitation ? `<span><b>Nedbør</b><em>${precipitation}</em></span>` : ''}</div></div>`;
+    }).join('');
+    return `<div class="wind-direction-day"><h4>${group.label}</h4><div class="wind-direction-points weather-timeline-points">${samples}</div></div>`;
+  }).join('');
+  const heading = `Værutvikling de neste ${range === 'days' ? '7 døgnene' : '48 timene'}`;
+  return `<section aria-labelledby="weather-timeline-title"><div class="wind-direction-heading"><div><p class="eyebrow">VÆR GJENNOM PERIODEN</p><h3 id="weather-timeline-title">${heading}</h3></div><p>Nedbør vises som millimeter for den oppgitte prognosetimen.</p></div><div class="wind-direction-days">${rows}</div></section>`;
+}
 
 function conditionDetailSeries(type, state, start = new Date(), range = 'hours') {
   const horizonHours = range === 'days' ? 168 : 48;
   const sampleEvery = range === 'days' ? 3 : 1;
+  if (type === 'weather' && state?.weather) {
+    return {
+      unit: '°C', minZero: false,
+      weatherPoints: weatherDetailPoints(state.weather, start, horizonHours, range === 'days' ? 6 : 3),
+      series: [{ label: 'Lufttemperatur', color: '#64edc8', points: seriesFromHourly(state.weather, 'temperature_2m', start, horizonHours, Number, sampleEvery) }],
+      note: 'Timeprognose fra Open-Meteo. Værboksene viser værtype, lufttemperatur og nedbør i millimeter for én prognosetime når kilden leverer verdien.'
+    };
+  }
   if (type === 'wind' && state?.weather) {
     const windUnit = state.weather?.hourly_units?.wind_speed_10m;
     const gustUnit = state.weather?.hourly_units?.wind_gusts_10m;
@@ -658,13 +748,14 @@ function conditionDetailSeries(type, state, start = new Date(), range = 'hours')
   }
   if (type === 'wave' && state?.marine) {
     return {
-      unit: 'm', minZero: true,
+      unit: 'm', minZero: true, directionMode: 'from',
+      directionPoints: waveDirectionPoints(state.marine, start, horizonHours, range === 'days' ? 6 : 3),
       series: [
         { label: 'Bølgehøyde', color: '#35c6ef', points: seriesFromHourly(state.marine, 'wave_height', start, horizonHours, Number, sampleEvery) },
         { label: 'Dønning', color: '#64edc8', points: seriesFromHourly(state.marine, 'swell_wave_height', start, horizonHours, Number, sampleEvery) },
         { label: 'Vindbølger', color: '#ffd76a', points: seriesFromHourly(state.marine, 'wind_wave_height', start, horizonHours, Number, sampleEvery) }
       ],
-      note: 'Modellprognose fra nærmeste sjømodellrute. Lokal vind, skjerming og grunne områder kan gi andre forhold.'
+      note: 'Modellprognose fra nærmeste sjømodellrute. Tidsboksene viser samlet bølgehøyde, retning og periode der kilden har data. Lokal vind, skjerming og grunne områder kan gi andre forhold.'
     };
   }
   if (type === 'current' && state?.marine) {
@@ -680,6 +771,13 @@ function conditionDetailSeries(type, state, start = new Date(), range = 'hours')
       note: 'Modellert havstrøm fra Open-Meteo, vist i knop. Pilene langs tidsaksen og oversikten under grafen viser hvilken retning strømmen går mot.'
     };
   }
+  if (type === 'sea-temperature' && state?.marine) {
+    return {
+      unit: '°C', minZero: false,
+      series: [{ label: 'Sjøtemperatur', color: '#35c6ef', points: seriesFromHourly(state.marine, 'sea_surface_temperature', start, horizonHours, Number, sampleEvery) }],
+      note: 'Modellert sjøoverflatetemperatur fra Open-Meteo Marine for valgt GPS-punkt og tidspunkt. Grafen viser bare verdier som finnes i kildens tidsserie; manglende timer fylles ikke inn.'
+    };
+  }
   if (type === 'tide' && state?.tide) {
     const startMs = start instanceof Date ? start.getTime() : new Date(start).getTime();
     const endMs = startMs + horizonHours * 3600000;
@@ -688,13 +786,11 @@ function conditionDetailSeries(type, state, start = new Date(), range = 'hours')
       .filter((item, index) => index % interval === 0 && finite(item?.value))
       .map((item) => ({ time: new Date(item.time), value: Number(item.value) }))
       .filter((point) => Number.isFinite(point.time.getTime()) && point.time.getTime() >= startMs && point.time.getTime() <= endMs);
-    const extremes = (state.tide.extremes || [])
-      .filter((item) => ['high', 'low'].includes(item?.flag) && finite(item?.value))
-      .map((item) => ({ time: new Date(item.time), value: Number(item.value), label: item.flag === 'high' ? 'Flo' : 'Fjære', flag: item.flag }))
-      .filter((point) => Number.isFinite(point.time.getTime()) && point.time.getTime() >= startMs && point.time.getTime() <= endMs);
     return {
       unit: 'cm', minZero: false,
-      markers: extremes,
+      // Flo/fjære remains in the summary cards below, but the chart itself is
+      // deliberately kept free of black labels and point markers.
+      markers: [],
       series: [
         { label: 'Målt vannstand', color: '#35c6ef', points: tidePoints(state.tide.observations) },
         { label: 'Vannstandsvarsel', color: '#64edc8', points: tidePoints(state.tide.forecasts) },
@@ -847,6 +943,18 @@ function bindDetailChartInteractions(container, model) {
 }
 
 function detailSummaryItems(type, state = detailState, start = selectedForecastTime) {
+  if (type === 'weather') {
+    const index = hourlyIndexAtTime(state?.weather, start);
+    const code = index >= 0 ? hourlyValue(state.weather, 'weather_code', index) : null;
+    const temperature = index >= 0 ? hourlyValue(state.weather, 'temperature_2m', index) : null;
+    const precipitation = precipitationSummary(state?.weather, start, 6);
+    const precipitationLabel = precipitation ? `Nedbør neste ${precipitation.periodHours} ${precipitation.periodHours === 1 ? 'time' : 'timer'}` : 'Nedbør';
+    return [
+      ['Værtype', finite(code) ? weatherText(code) : 'Ikke tilgjengelig'],
+      ['Temperatur', finite(temperature) ? `${number(temperature, 1)} °C` : 'Ikke tilgjengelig'],
+      [precipitationLabel, precipitation ? `${number(precipitation.amount, 1)} mm` : 'Ikke tilgjengelig']
+    ];
+  }
   if (type === 'wind') return [
     ['Middelvind', $('#wind-value')?.textContent || '–'],
     ['Vindkast', $('#gust-value')?.textContent || '–'],
@@ -862,6 +970,18 @@ function detailSummaryItems(type, state = detailState, start = selectedForecastT
     ['Retning', $('#current-direction')?.textContent || '–'],
     ['Datagrunnlag', 'Modellprognose · knop']
   ];
+  if (type === 'sea-temperature') {
+    const index = hourlyIndexAtTime(state?.marine, start);
+    const temperature = index >= 0 ? hourlyValue(state.marine, 'sea_surface_temperature', index) : null;
+    const hasTimeSeries = Array.isArray(state?.marine?.hourly?.time)
+      && Array.isArray(state?.marine?.hourly?.sea_surface_temperature)
+      && state.marine.hourly.sea_surface_temperature.some(finite);
+    return [
+      ['Sjøtemperatur', finite(temperature) ? `${number(temperature, 1)} °C` : 'Ikke tilgjengelig'],
+      ['Tidspunkt', Number.isFinite(new Date(start).getTime()) ? formatForecastDateTime.format(new Date(start)) : 'Ikke tilgjengelig'],
+      ['Kilde og tidsserie', `Open-Meteo Marine · ${hasTimeSeries ? 'tilgjengelig' : 'ikke tilgjengelig'}`]
+    ];
+  }
   if (type === 'tide' && state?.tide) {
     const observation = nearestRecord(state.tide.observations, start, 90);
     const forecast = nearestRecord(state.tide.forecasts, start, 180);
@@ -885,9 +1005,11 @@ function detailSummaryItems(type, state = detailState, start = selectedForecastT
 function renderConditionDetail() {
   if (!activeConditionDetail) return;
   const definitions = {
+    weather: { title: 'Vær', source: 'weather' },
     wind: { title: 'Vind', source: 'weather' },
     wave: { title: 'Bølger', source: 'marine' },
     current: { title: 'Havstrøm', source: 'marine' },
+    'sea-temperature': { title: 'Sjøtemperatur', source: 'marine' },
     tide: { title: 'Tidevann', source: 'tide' }
   };
   const definition = definitions[activeConditionDetail];
@@ -911,8 +1033,12 @@ function renderConditionDetail() {
   chart.innerHTML = svg || `<div class="condition-detail-empty"><strong>${detailState.loading ? 'Henter prognosen …' : 'Grafen er ikke tilgjengelig'}</strong><p>${detailState.loading ? 'Vent et øyeblikk mens datakildene oppdateres.' : 'Datakilden mangler verdier for det valgte tidsrommet.'}</p></div>`;
   bindDetailChartInteractions(chart, model);
   const directionPanel = $('#condition-detail-direction');
-  const directionTimeline = activeConditionDetail === 'wind'
-    ? buildWindDirectionTimeline(model.directionPoints, activeDetailRange)
+  const directionTimeline = activeConditionDetail === 'weather'
+    ? buildWeatherTimeline(model.weatherPoints, activeDetailRange)
+    : activeConditionDetail === 'wind'
+      ? buildWindDirectionTimeline(model.directionPoints, activeDetailRange)
+    : activeConditionDetail === 'wave'
+      ? buildWaveDirectionTimeline(model.directionPoints, activeDetailRange)
     : activeConditionDetail === 'current'
       ? buildCurrentDirectionTimeline(model.directionPoints, activeDetailRange)
       : '';
@@ -1200,5 +1326,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeByFlag, tideExtremeLabel, nextTideExtremeText, tideMovement, waterLevelCentimetres, parseTideResponses, tideReferenceName, hourlyIndexAtTime, hourlyValue, forecastDaysFor, detailForecastDaysFor, seriesFromHourly, windDirectionPoints, currentDirectionPoints, buildDirectionTimeline, buildWindDirectionTimeline, buildCurrentDirectionTimeline, conditionDetailSeries, chartBounds, chartTooltipDetails, buildLineChart, detailSummaryItems, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint, availableSavedPlaces };
+  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, weatherSymbol, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeByFlag, tideExtremeLabel, nextTideExtremeText, tideMovement, waterLevelCentimetres, parseTideResponses, tideReferenceName, hourlyIndexAtTime, hourlyValue, forecastDaysFor, detailForecastDaysFor, seriesFromHourly, windDirectionPoints, currentDirectionPoints, waveDirectionPoints, weatherDetailPoints, buildDirectionTimeline, buildWindDirectionTimeline, buildCurrentDirectionTimeline, buildWaveDirectionTimeline, buildWeatherTimeline, conditionDetailSeries, chartBounds, chartTooltipDetails, buildLineChart, detailSummaryItems, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint, availableSavedPlaces };
 }

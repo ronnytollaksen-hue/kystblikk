@@ -1,17 +1,18 @@
-Kystblikk – kontroll av mobil vind, vindkast og detaljert tidevann
+Kystblikk – kontroll av detaljerte visninger
 Dato: 2. desember 2026
 
 Resultat
-- 116 automatiske tester bestått.
+- 124 automatiske tester bestått.
 - JavaScript-syntaks kontrollert med node --check.
-- Hvert vindretningskort viser klokkeslett, pil, himmelretning, middelvind og vindkast i m/s.
-- Mobilkort bruker fast minimumsbredde og horisontal rulling slik at tekst og pil ikke overlapper.
-- Tidevann vises i centimeter på hovedkort, sammendrag, graf, etiketter og detaljer.
-- Detaljert tidevann viser målt vannstand, vannstandsvarsel og beregnet tidevann samt flo/fjære-markører.
-- Sjøkartnull og NN2000 hentes som separate, stedstilpassede Kartverket-datasett.
-- Referansekoden i XML-svaret kontrolleres før data vises.
-- NN2000 deaktiveres med tydelig forklaring når stedstilpassede NN2000-data ikke er tilgjengelige.
+- Vindkort viser middelvind og vindkast med m/s bundet til hver verdi.
+- Havstrømkort viser strømstyrke med kn bundet til verdien.
+- Bølgekort viser retningspil, himmelretning, bølgehøyde og periode når data finnes.
+- Vind, bølger og havstrøm bruker samme responsive kortstruktur og typografi på PC og iPhone.
+- Detaljert vær viser symbol og tekst, temperatur, nedbør i mm per prognosetime og tilgjengelig temperaturutvikling.
+- Detaljert sjøtemperatur viser bare verdier som finnes i kildens tidsserie; manglende timer fylles ikke inn.
+- Tidevannsgrafen beholder tre kurver og centimeterverdier, men viser ikke svarte Flo/Fjære-etiketter eller punktmarkører.
+- Neste flo/fjære-kort og referansevalg mellom sjøkartnull og NN2000 er beholdt.
 - Ingen endring er nødvendig i Supabase.
 
 Merk
-- Visuell nettleserskjermdump kunne ikke kjøres i denne arbeidsøkten fordi nettleserpakken ikke var tilgjengelig lokalt og nedlasting ble blokkert. Responsiv oppførsel er derfor kontrollert med automatiske HTML-, JavaScript- og CSS-tester.
+- Responsiv oppførsel er kontrollert med automatiske HTML-, JavaScript- og CSS-tester. Visuell nettleserskjermdump kunne ikke kjøres i dette arbeidsmiljøet.

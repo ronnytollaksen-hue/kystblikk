@@ -815,21 +815,24 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .wind-direction-heading h3 { margin-top: 3px; font-size: 1.35rem; }
 .wind-direction-heading > p { max-width: 410px; color: var(--muted); font-size: .78rem; text-align: right; }
 .wind-direction-days { display: grid; gap: 9px; }
-.wind-direction-day { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; padding-top: 9px; border-top: 1px solid rgba(166,193,204,.15); }
+.wind-direction-day { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; align-items: center; padding-top: 9px; border-top: 1px solid rgba(166,193,204,.15); }
 .wind-direction-day h4 { margin: 0; color: var(--ink); font-size: .8rem; text-transform: capitalize; }
-.wind-direction-points { display: grid; grid-template-columns: repeat(4, minmax(148px, 1fr)); gap: 7px; }
-.wind-direction-point { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 7px 10px; align-items: start; min-width: 0; min-height: 88px; padding: 9px 10px; border: 1px solid rgba(166,193,204,.14); border-radius: 11px; background: rgba(0,19,31,.58); }
+.wind-direction-points { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.wind-direction-point { display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 8px; align-items: start; min-width: 0; min-height: 92px; padding: 10px; border: 1px solid rgba(166,193,204,.14); border-radius: 11px; background: rgba(0,19,31,.58); overflow: hidden; }
 .wind-direction-point time { grid-column: 1 / -1; color: var(--muted); font-size: .68rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.direction-bearing { display: grid; grid-template-columns: 30px minmax(24px, 1fr); gap: 7px; align-items: center; min-width: 0; min-height: 34px; }
+.direction-bearing { display: grid; grid-template-columns: 28px minmax(14px, 1fr); gap: 4px; align-items: center; min-width: 0; min-height: 34px; }
 .wind-direction-point .wind-direction-arrow { display: inline-grid; place-items: center; width: 30px; height: 30px; color: var(--mint); font-size: 1.5rem; font-weight: 900; line-height: 1; transform: rotate(var(--wind-travel)); transform-origin: center; }
 .wind-direction-point strong { color: var(--ink); font-size: .9rem; line-height: 1; white-space: nowrap; }
-.direction-values { display: grid; gap: 4px; min-width: 0; padding-left: 9px; border-left: 1px solid rgba(166,193,204,.16); }
-.direction-values span { display: grid; grid-template-columns: minmax(42px, auto) 1fr; gap: 6px; align-items: baseline; min-width: 0; }
+.direction-values { display: grid; gap: 6px; min-width: 0; padding-left: 10px; border-left: 1px solid rgba(166,193,204,.16); }
+.direction-values span { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 6px; align-items: baseline; min-width: 0; }
 .direction-values b { color: var(--muted); font-size: .61rem; line-height: 1.25; text-transform: uppercase; letter-spacing: .035em; }
-.direction-values em { color: var(--ink); font-size: .68rem; font-style: normal; font-weight: 800; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.direction-values em { display: inline-flex; justify-self: end; color: var(--ink); font-size: .68rem; font-style: normal; font-weight: 800; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .direction-values span:last-child em { color: #ffe08a; }
-.current-direction-point { grid-template-columns: 64px minmax(72px, 1fr); }
-.current-direction-point .direction-values span { grid-template-columns: auto 1fr; }
+.weather-timeline-points { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.weather-timeline-point { grid-template-columns: 48px minmax(0, 1fr); min-height: 122px; }
+.weather-timeline-symbol { display: grid; place-items: center; width: 42px; height: 42px; }
+.weather-timeline-symbol .weather-svg { width: 42px; height: 42px; }
+.weather-timeline-point .direction-values em { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 600px) {
   .condition-card--interactive { padding-bottom: 38px; }
   .condition-card-hint { right: 10px; bottom: 9px; }
@@ -851,10 +854,11 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .wind-direction-heading { display: grid; gap: 6px; }
   .wind-direction-heading > p { text-align: left; }
   .wind-direction-day { grid-template-columns: 1fr; gap: 7px; }
-  .wind-direction-points { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(164px, 72vw); gap: 8px; padding: 0 1px 7px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; scrollbar-width: thin; }
-  .wind-direction-point { min-height: 94px; padding: 9px; scroll-snap-align: start; }
-  .direction-values { padding-left: 8px; }
-  .direction-values span { grid-template-columns: 43px 1fr; gap: 5px; }
+  .wind-direction-points { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(184px, 78vw); gap: 8px; padding: 0 1px 7px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; scrollbar-width: thin; }
+  .weather-timeline-points { grid-auto-columns: minmax(220px, 82vw); }
+  .wind-direction-point { grid-template-columns: 48px minmax(104px, 1fr); min-height: 96px; padding: 10px; scroll-snap-align: start; }
+  .direction-values { padding-left: 9px; }
+  .direction-values span { grid-template-columns: 46px minmax(0, 1fr); gap: 6px; }
   .direction-values b { font-size: .6rem; }
   .direction-values em { font-size: .68rem; }
 }
