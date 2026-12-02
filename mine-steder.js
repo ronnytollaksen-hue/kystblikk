@@ -18,7 +18,7 @@ function renderPlaces() {
   if (!places.length) { list.innerHTML = '<p class="empty-state">Ingen steder er lagret på denne enheten ennå.</p>'; return; }
   list.innerHTML = places.map((place) => `<article class="place-card" data-id="${escapeHtml(place.id)}">
     <div><small>${formatDate.format(new Date(place.savedAt))}</small><h3>${escapeHtml(place.name)}</h3><p>${escapeHtml(place.note || 'Ingen notater')}</p><span>${Number(place.lat).toFixed(5)}, ${Number(place.lon).toFixed(5)}</span></div>
-    <div class="place-actions"><a class="mini-button" href="sjokart.html?lat=${encodeURIComponent(place.lat)}&lon=${encodeURIComponent(place.lon)}">Vis i sjøkart</a><button class="mini-button danger-button" type="button" data-action="remove">Slett</button></div>
+    <div class="place-actions"><a class="mini-button" href="index.html?lat=${encodeURIComponent(place.lat)}&lon=${encodeURIComponent(place.lon)}&name=${encodeURIComponent(place.name)}">Bruk på Dykk</a><a class="mini-button" href="sjokart.html?lat=${encodeURIComponent(place.lat)}&lon=${encodeURIComponent(place.lon)}">Vis i sjøkart</a><button class="mini-button danger-button" type="button" data-action="remove">Slett</button></div>
   </article>`).join('');
 }
 function bindForm() {
