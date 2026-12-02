@@ -1,0 +1,63 @@
+name: Fiskeridirektoratet full-data import (manual test only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Write validated KSDK findings to Supabase"
+        required: true
+        type: boolean
+        default: false
+      strict_baseline:
+        description: "Require the exact 01.12.2026 count (use for first live test)"
+        required: true
+        type: boolean
+        default: true
+
+# DO NOT ENABLE until a real Full Data download has passed in this workflow.
+# After verified success, add:
+# schedule:
+#   - cron: "17 4 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fiskeridir-full-data-import
+  cancel-in-progress: false
+
+jobs:
+  download-validate-and-optionally-import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: playwright install --with-deps chromium
+      - name: Unit tests and safety tests
+        run: pytest -q
+      - name: Download complete Full Data and validate fields, IDs and 330 baseline
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          args=(--year "$(date -u +%Y)")
+          if [[ "${{ inputs.strict_baseline }}" == "true" ]]; then
+            args+=(--strict-baseline)
+          fi
+          if [[ "${{ inputs.commit }}" == "true" ]]; then
+            args+=(--commit)
+          fi
+          python scripts/fiskeridir_import.py "${args[@]}"
+      - name: Preserve diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fiskeridir-import-diagnostics
+          path: artifacts/fiskeridir/
+          if-no-files-found: warn
+          retention-days: 14
