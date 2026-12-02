@@ -1,0 +1,52 @@
+name: Oppdater blåskjellvarsel
+
+on:
+  schedule:
+    - cron: "17 6 * * 6"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/update-shellfish-status.yml"
+      - "scripts/update_shellfish_status.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kystblikk-shellfish-status
+  cancel-in-progress: false
+
+jobs:
+  update-status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Hent prosjektet
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sett opp Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Hent og kontroller Mattilsynets varsel
+        run: python scripts/update_shellfish_status.py --output data/shellfish-status.json
+
+      - name: Publiser oppdatert status
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add data/shellfish-status.json
+          if git diff --cached --quiet; then
+            echo "Ingen endringer i Mattilsynets varsel."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Oppdater Mattilsynets blåskjellvarsel"
+          git push
