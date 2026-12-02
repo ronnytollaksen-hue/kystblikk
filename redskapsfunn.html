@@ -24,8 +24,6 @@
     </nav>
     <div class="header-actions">
       <span class="data-status" id="data-status"><i></i><span>Laster data</span></span>
-      <a class="update-button" href="oppdater.html">Oppdater data</a>
-      <a class="update-button account-link" href="profil.html">Logg inn</a>
     </div>
   </header>
 
@@ -113,7 +111,7 @@
 
     <section class="source wrap" aria-labelledby="source-title">
       <h2 id="source-title">Om dataene</h2>
-      <p>Funnene er hentet fra Fiskeridirektoratets oversikt over tapte og funne redskap. Tableau-eksporten har fire rader per redskap; Kystblikk samler radene på unik ID før telling og kartvisning.</p>
+      <p>Funnene oppdateres automatisk fra Supabase. Kartpunktene kommer fra <code>fiskeridir_gear_finds</code>, og årstellingene kommer fra <code>fiskeridir_club_gear_counts</code>.</p>
       <a href="https://www.fiskeridir.no/statistikk-tall-og-analyse/data-og-statistikk-om-turist--og-fritidsfiske/tapte-og-funne-reiskap" target="_blank" rel="noopener noreferrer">Se kilden hos Fiskeridirektoratet <span aria-hidden="true">↗</span></a>
     </section>
   </main>
@@ -124,7 +122,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="map-layers.js?v=20261201-8" defer></script>
-  <script src="app-redskapsfunn-v2.js?v=20261201-6" defer></script>
-  <script src="konto.js?v=20261202-1" defer></script>
+  <script src="gear-config.js?v=20261202-1" defer></script>
+  <script src="app-redskapsfunn-v2.js?v=20261202-1" defer></script>
 </body>
 </html>

@@ -5,15 +5,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_app_has_update_button_and_guided_update_page():
+def test_manual_update_button_is_removed_from_redskapsfunn():
     index = (ROOT / "redskapsfunn.html").read_text(encoding="utf-8")
-    page = (ROOT / "oppdater.html").read_text(encoding="utf-8")
 
-    assert 'href="oppdater.html"' in index
-    assert "Oppdater data" in index
-    assert "Download → Crosstab → CSV" in page
-    assert "kystblikk/upload/main/data/source" in page
-    assert "data/source/Kart Funnet.csv" in page
+    assert 'href="oppdater.html"' not in index
+    assert "Oppdater data" not in index
 
 
 def test_workflow_is_triggered_by_manual_csv_upload_only():

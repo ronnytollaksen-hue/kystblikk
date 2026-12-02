@@ -63,8 +63,9 @@ def test_gear_features_are_kept_on_the_dedicated_page():
     page = read("redskapsfunn.html")
     for element_id in ["bodycount-count", "bodycount-years", "year-filters", "map", "latest-list"]:
         assert f'id="{element_id}"' in page
-    assert 'src="app-redskapsfunn-v2.js?v=20261201-6"' in page
-    assert "Oppdater data" in page
+    assert 'src="app-redskapsfunn-v2.js?v=20261202-1"' in page
+    assert 'src="gear-config.js?v=20261202-1"' in page
+    assert "Oppdater data" not in page
 
 
 def test_sea_chart_and_local_places_are_available():

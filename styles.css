@@ -517,7 +517,6 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .page-hero--mine-steder { --hero-image: url('kystblikk-hero-mine-steder.jpg'); --hero-position: center 50%; }
 .page-hero--skjellsanking { --hero-image: url('kystblikk-hero-skjellsanking.jpg'); --hero-position: center 55%; }
 .page-hero--update { --hero-image: url('kystblikk-hero-redskapsfunn.jpg'); --hero-position: center 52%; }
-.page-hero--profil { --hero-image: url('kystblikk-hero-mine-steder.jpg'); --hero-position: center 50%; }
 
 .hero.page-hero,
 .subpage-hero.page-hero { min-height: 330px; }
@@ -860,15 +859,3 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .direction-values b { font-size: .6rem; }
   .direction-values em { font-size: .68rem; }
 }
-
-
-/* Login and profile (profil.html) */
-.account-link.active { color: #00242c; background: var(--mint); border-color: var(--mint); }
-.form-message { min-height: 1.2em; margin: 14px 0 0; color: var(--muted); font-size: .86rem; }
-.form-message.error { color: var(--danger); }
-.login-buttons .button { cursor: pointer; border: 0; }
-.login-facebook { color: #fff; background: #1877f2; box-shadow: none; }
-.profile-identity { display: flex; align-items: center; gap: 16px; }
-.profile-identity img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--line); }
-.profile-identity h3 { margin: 0 0 4px; }
-.profile-identity p, .profile-identity small { margin: 0; color: var(--muted); }
