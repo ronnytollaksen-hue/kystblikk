@@ -163,10 +163,19 @@ function featureFromRow(row: Row): Feature | null {
   };
 }
 
-async function readAll(client: ReturnType<typeof createClient>, table: string): Promise<Row[]> {
+async function readAll(
+  client: ReturnType<typeof createClient>,
+  table: string,
+  clubFilter?: { column: string; patterns: string[] },
+): Promise<Row[]> {
   const rows: Row[] = [];
   for (let from = 0; from < MAX_ROWS; from += PAGE_SIZE) {
-    const { data, error } = await client.from(table).select("*").range(from, from + PAGE_SIZE - 1);
+    const rangeEnd = from + PAGE_SIZE - 1;
+    const query = client.from(table).select("*");
+    const filteredQuery = clubFilter
+      ? query.or(clubFilter.patterns.map((pattern) => `${clubFilter.column}.ilike.${pattern}`).join(","))
+      : query;
+    const { data, error } = await filteredQuery.range(from, rangeEnd);
     if (error) throw new Error(`${table}: ${error.message}`);
     const page = (data ?? []) as Row[];
     rows.push(...page);
@@ -258,7 +267,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    const findRows = await readAll(client, "fiskeridir_gear_finds");
+    const findRows = await readAll(client, "fiskeridir_gear_finds", {
+      column: "club_name",
+      patterns: ["%Karmøy Sportsdykker%", "%Karmoy Sportsdykker%"],
+    });
     const unique = new Map<string, Feature>();
     for (const row of findRows) {
       const feature = featureFromRow(row);
