@@ -222,6 +222,7 @@ function bindExternalLayerControls(baseLayers) {
 }
 
 function initMap() {
+  if (state.map) { drawMap({ fit: false }); return; }
   if (!window.L || !window.KystblikkMapLayers) {
     $('#map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes. Prøv å oppdatere siden.</p>';
     return;
@@ -236,14 +237,16 @@ function initMap() {
   state.activeBaseLayer = baseLayers.street.addTo(state.map);
   // Samme gjennomsiktige dybdelag som på Sjøkart. Det heldekkende dybdelaget
   // brukes ikke her, slik at flyfotoet og mulige bunnfarger forblir synlige.
-  state.depthLayer = state.mapLayers.depthOverlay.addTo(state.map);
-  state.seamarkLayer = state.mapLayers.seamarks.addTo(state.map);
+  state.depthLayer = state.mapLayers.depthOverlay;
+  state.seamarkLayer = state.mapLayers.seamarks;
+  if ($('#toggle-depth').checked) state.depthLayer.addTo(state.map);
+  if ($('#toggle-seamarks').checked) state.seamarkLayer.addTo(state.map);
   state.layer = L.layerGroup().addTo(state.map);
   bindExternalLayerControls(baseLayers);
   // Behold Kopervik som første kartutsnitt. Årsfilter og «Siste funn» kan
   // fortsatt flytte/zoome kartet når brukeren ber om det.
   drawMap({ fit: false });
-  $('#gear-map-status').textContent = 'Sjøkart, dybdekoter, sjømerker og KSDK-funn lastet';
+  $('#gear-map-status').textContent = 'Sjøkart og KSDK-funn lastet. Dybdekoter og sjømerker kan slås på ved behov.';
 
   // Leaflet measures the container when the map is created. Re-measure after
   // layout and on later responsive changes so tiles and points fill the card.
@@ -256,6 +259,18 @@ function initMap() {
   } else {
     window.addEventListener('resize', refreshMapSize, { passive: true });
   }
+}
+
+function scheduleMapInit() {
+  const mapElement = $('#map');
+  if (!('IntersectionObserver' in window)) { initMap(); return; }
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    initMap();
+  }, { rootMargin: '240px 0px' });
+  observer.observe(mapElement);
+  state.mapInitObserver = observer;
 }
 
 function renderLatest() {
@@ -309,7 +324,9 @@ function renderYearFilters() {
 function focusFeature(featureId) {
   const feature = state.features.find((item) => String(item.id || item.properties?.id) === String(featureId));
   const coordinates = pointCoordinates(feature);
-  if (!feature || !coordinates || !state.map) return;
+  if (!feature || !coordinates) return;
+  if (!state.map) initMap();
+  if (!state.map) return;
 
   // Et valg fra «Siste funn» skal alltid kunne vises, også dersom brukeren
   // nettopp har slått av KSDK-laget i lagpanelet.
@@ -381,7 +398,7 @@ async function load() {
     renderBodycount();
     renderYearFilters();
     renderLatest();
-    initMap();
+    scheduleMapInit();
     const years = availableYears();
     setStatus('ok', `${formatNumber.format(state.features.length)} funn fordelt på ${formatNumber.format(years.length)} år`);
   } catch (error) {

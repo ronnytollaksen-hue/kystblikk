@@ -63,10 +63,10 @@
       <div class="section-heading dashboard-heading"><div><p class="eyebrow">PLANLEGGING</p><h2 id="planning-title">Velg neste steg</h2></div></div>
       <div class="planning-grid">
         <a class="planning-card" href="sjokart.html"><span>01</span><h3>Sjøkart</h3><p>Åpne kart med sjømerker, egen posisjon og lagrede dykkesteder.</p><b>Åpne sjøkart →</b></a>
-        <a class="planning-card" href="mine-steder.html"><span>02</span><h3>Mine steder</h3><p>Lagre dykkesteder og områder dere har besøkt på denne enheten.</p><b>Se mine steder →</b></a>
-        <a class="planning-card" href="skjellsanking.html"><span>03</span><h3>Skjellsanking</h3><p>Se Mattilsynets målesteder, tydelig prøvestatus og kildeinformasjon om alger.</p><b>Se blåskjellvarsel →</b></a>
-        <a class="planning-card" href="ryddeaksjoner.html"><span>04</span><h3>Ryddeaksjoner</h3><p>Se innsamlede tonn og registrer en ny klubbaksjon med sikker PIN.</p><b>Se ryddeaksjoner →</b></a>
-        <a class="planning-card" href="redskapsfunn.html"><span>05</span><h3>Redskapsfunn</h3><p>Se KSDK-funn, årsteller, årsfarger og siste funn i kartet.</p><b>Se redskapsfunn →</b></a>
+        <a class="planning-card" href="redskapsfunn.html"><span>02</span><h3>Redskapsfunn</h3><p>Se KSDK-funn, årsteller, årsfarger og siste funn i kartet.</p><b>Se redskapsfunn →</b></a>
+        <a class="planning-card" href="ryddeaksjoner.html"><span>03</span><h3>Ryddeaksjoner</h3><p>Se innsamlede tonn og registrer en ny klubbaksjon med sikker PIN.</p><b>Se ryddeaksjoner →</b></a>
+        <a class="planning-card" href="skjellsanking.html"><span>04</span><h3>Skjellsanking</h3><p>Se Mattilsynets målesteder, tydelig prøvestatus og kildeinformasjon om alger.</p><b>Se blåskjellvarsel →</b></a>
+        <a class="planning-card" href="mine-steder.html"><span>05</span><h3>Mine steder</h3><p>Lagre dykkesteder på profilen din og bruk dem på alle enhetene dine.</p><b>Se mine steder →</b></a>
       </div>
     </section>
 
@@ -112,7 +112,7 @@
         <select id="saved-location" name="saved-location">
           <option value="">Henter lagrede steder …</option>
         </select>
-        <small id="saved-location-help">Steder du har lagret på denne enheten vises her.</small>
+        <small id="saved-location-help">Lagrede steder fra profilen din vises her når du er innlogget.</small>
       </label>
       <div class="map-layer-panel location-map-layer-panel" id="location-map-layer-panel" aria-label="Kartlag">
         <fieldset class="map-layer-group">
@@ -146,7 +146,7 @@
       </div>
       <label class="save-location-option" for="save-location">
         <input id="save-location" name="save-location" type="checkbox">
-        <span><strong>Lagre i Mine steder</strong><small>Stedet lagres bare i nettleseren på denne enheten.</small></span>
+        <span><strong>Lagre i Mine steder</strong><small>Logg inn for å synkronisere stedet til profilen din.</small></span>
       </label>
       <div class="dialog-actions location-dialog-actions">
         <button class="button primary" id="use-selected-location" type="submit" disabled>Bruk valgt sted</button>
@@ -188,8 +188,11 @@
 
   <footer class="wrap"><span>Kystblikk</span><span>Planlegging erstatter ikke lokal risikovurdering og dykkeledelse.</span></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="" defer></script>
+  <script src="supabase-config.js?v=20261203-2" defer></script>
+  <script src="mine-steder-sync.js?v=20261203-1" defer></script>
   <script src="map-layers.js?v=20261201-8" defer></script>
-  <script src="dashboard.js?v=20261203-1" defer></script>
+  <script src="dashboard.js?v=20261203-2" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   <link rel="icon" href="kystblikk-icon-diver-wave-192.png" type="image/png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#00131f">
-  <meta name="description" content="Lagre dykkesteder og tidligere besøkte områder lokalt i Kystblikk.">
+  <meta name="description" content="Lagre dykkesteder på Kystblikk-profilen og bruk dem på flere enheter.">
   <title>Mine steder | Kystblikk</title>
   <link rel="stylesheet" href="styles.css?v=20261202-4">
 </head>
@@ -18,12 +18,12 @@
       <a href="index.html">Dykk</a><a href="sjokart.html">Sjøkart</a><a href="redskapsfunn.html">Redskapsfunn</a><a href="ryddeaksjoner.html">Ryddeaksjoner</a><a href="skjellsanking.html">Skjellsanking</a><a class="active" href="mine-steder.html" aria-current="page">Mine steder</a>
     </nav>
     <div class="header-actions">
-      <span class="data-status ok"><i></i><span>Lagres lokalt</span></span>
+      <span class="data-status"><i></i><span>Sjekker lagring</span></span>
       <a class="update-button account-link" href="profil.html">Logg inn</a>
     </div>
   </header>
   <main>
-    <section class="subpage-hero page-hero page-hero--mine-steder wrap" aria-labelledby="page-title"><div><p class="eyebrow">DYKKESTEDER · BESØKTE OMRÅDER</p><h1 id="page-title">Mine steder</h1><p>Lagre posisjonen til dykkesteder dere vil besøke igjen. Opplysningene ligger bare på denne enheten.</p></div></section>
+    <section class="subpage-hero page-hero page-hero--mine-steder wrap" aria-labelledby="page-title"><div><p class="eyebrow">DYKKESTEDER · BESØKTE OMRÅDER</p><h1 id="page-title">Mine steder</h1><p>Lagre posisjonen til dykkesteder dere vil besøke igjen. Logg inn for å bruke stedene på flere enheter.</p></div></section>
     <section class="places-layout wrap" aria-labelledby="save-title">
       <form class="place-form" id="place-form">
         <p class="eyebrow">NYTT STED</p><h2 id="save-title">Lagre et dykkested</h2>
@@ -33,11 +33,14 @@
         <div class="form-actions"><button class="button secondary" type="button" id="fill-position">Bruk min posisjon</button><button class="button primary" type="submit">Lagre sted</button></div>
         <p class="form-message" id="place-message" aria-live="polite"></p>
       </form>
-      <section class="saved-places" aria-labelledby="saved-title"><div class="section-heading"><div><p class="eyebrow">LOKALT LAGRET</p><h2 id="saved-title">Tidligere steder</h2></div><strong id="places-count">0</strong></div><div class="places-list" id="places-list"></div></section>
+      <section class="saved-places" aria-labelledby="saved-title"><div class="section-heading"><div><p class="eyebrow">STEDER</p><h2 id="saved-title">Tidligere steder</h2></div><strong id="places-count">0</strong></div><div class="places-list" id="places-list"></div></section>
     </section>
   </main>
-  <footer class="wrap"><span>Kystblikk</span><span>Mine steder lagres bare i nettleseren på denne enheten.</span></footer>
-  <script src="mine-steder.js" defer></script>
+  <footer class="wrap"><span>Kystblikk</span><span>Innloggede steder synkroniseres med profilen. Uten innlogging lagres de lokalt.</span></footer>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="" defer></script>
+  <script src="supabase-config.js?v=20261203-2" defer></script>
+  <script src="mine-steder-sync.js?v=20261203-1" defer></script>
+  <script src="mine-steder.js?v=20261203-1" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>

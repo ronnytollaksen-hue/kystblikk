@@ -156,13 +156,14 @@ function renderSavedLocationOptions() {
   const help = $('#saved-location-help');
   if (!select) return [];
   savedLocationChoices = availableSavedPlaces(readPlaces());
+  const signedIn = window.KystblikkPlaces?.isSignedIn();
   select.replaceChildren();
 
   const placeholder = document.createElement('option');
   placeholder.value = '';
   placeholder.textContent = savedLocationChoices.length
     ? `Velg blant ${savedLocationChoices.length} ${savedLocationChoices.length === 1 ? 'lagret sted' : 'lagrede steder'}`
-    : 'Ingen lagrede steder på denne enheten';
+    : 'Ingen lagrede steder';
   select.append(placeholder);
 
   savedLocationChoices.forEach((place, index) => {
@@ -175,11 +176,13 @@ function renderSavedLocationOptions() {
   if (help) {
     help.innerHTML = savedLocationChoices.length
       ? 'Velg et sted for å vise det i kartet. Du kan fortsatt flytte punktet.'
-      : 'Ingen steder er lagret ennå. <a href="mine-steder.html">Legg til et sted i Mine steder</a>.';
+      : signedIn
+        ? 'Ingen steder er lagret på profilen ennå. <a href="mine-steder.html">Legg til et sted i Mine steder</a>.'
+        : 'Logg inn for å synkronisere steder mellom enheter, eller <a href="mine-steder.html">lagre et sted lokalt</a>.';
   }
   return savedLocationChoices;
 }
-function savePlace(place) {
+async function savePlace(place) {
   if (!place || !validCoordinates(place.lat, place.lon)) return false;
   const places = readPlaces();
   const normalizedName = String(place.name || 'Dykkested').trim() || 'Dykkested';
@@ -187,15 +190,12 @@ function savePlace(place) {
     && Math.abs(Number(saved.lat) - Number(place.lat)) < 0.00001
     && Math.abs(Number(saved.lon) - Number(place.lon)) < 0.00001);
   if (duplicate) return false;
-  places.push({
-    id: globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
-    name: normalizedName,
-    lat: Number(place.lat),
-    lon: Number(place.lon),
-    note: 'Lagret fra dykkeplanlegging',
-    savedAt: new Date().toISOString()
-  });
-  localStorage.setItem(PLACES_KEY, JSON.stringify(places));
+  if (window.KystblikkPlaces) {
+    await window.KystblikkPlaces.save({ ...place, name: normalizedName, note: 'Lagret fra dykkeplanlegging', savedAt: new Date().toISOString() });
+  } else {
+    places.push({ id: globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.random()}`, name: normalizedName, lat: Number(place.lat), lon: Number(place.lon), note: 'Lagret fra dykkeplanlegging', savedAt: new Date().toISOString() });
+    localStorage.setItem(PLACES_KEY, JSON.stringify(places));
+  }
   return true;
 }
 function windMs(value, unit) {
@@ -1238,11 +1238,14 @@ function bindLocationPicker() {
   const savedLocationSelect = $('#saved-location');
   const closeDialog = () => { if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open'); };
 
-  openButton.addEventListener('click', () => {
+  openButton.addEventListener('click', async () => {
+    await window.KystblikkPlaces?.ready();
     pendingLocation = locationFromPoint(selectedPlace.lat, selectedPlace.lon, selectedPlace.name);
     $('#location-name').value = selectedPlace === DEFAULT_PLACE || selectedPlace.name === DEFAULT_PLACE.name ? '' : selectedPlace.name;
     $('#save-location').checked = false;
     renderSavedLocationOptions();
+    const signedIn = window.KystblikkPlaces?.isSignedIn();
+    $('#saved-location-help').dataset.account = signedIn ? '1' : '0';
     if (savedLocationSelect) savedLocationSelect.value = '';
     $('#location-coordinates').textContent = coordinatesLabel(pendingLocation.lat, pendingLocation.lon);
     $('#use-selected-location').disabled = false;
@@ -1275,7 +1278,7 @@ function bindLocationPicker() {
     message: 'Kartet er tilbake ved Kopervik. Trykk et annet sted for å velge dykkested.'
   }));
   dialog.addEventListener('click', (event) => { if (event.target === dialog) closeDialog(); });
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!pendingLocation || !validCoordinates(pendingLocation.lat, pendingLocation.lon)) {
       window.alert('Trykk i kartet for å velge et GPS-punkt.');
@@ -1283,7 +1286,14 @@ function bindLocationPicker() {
     }
     const enteredName = $('#location-name').value.trim();
     const place = locationFromPoint(pendingLocation.lat, pendingLocation.lon, enteredName || 'valgt dykkested');
-    if ($('#save-location').checked) savePlace({ ...place, name: enteredName || `Dykkested ${coordinatesLabel(place.lat, place.lon)}` });
+    if ($('#save-location').checked) {
+      try {
+        const saved = await savePlace({ ...place, name: enteredName || `Dykkested ${coordinatesLabel(place.lat, place.lon)}` });
+        $('#location-map-status').textContent = saved
+          ? (window.KystblikkPlaces?.isSignedIn() ? 'Stedet er lagret på profilen din.' : 'Stedet er lagret på denne enheten. Logg inn for å synkronisere.')
+          : 'Dette stedet er allerede lagret.';
+      } catch (error) { $('#location-map-status').textContent = `Stedet kunne ikke lagres: ${error.message}`; }
+    }
     closeDialog();
     loadConditions(place, selectedForecastTime).finally(() => $('#forhold').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   });
@@ -1356,6 +1366,11 @@ document.addEventListener('DOMContentLoaded', () => {
   loadConditions(selectedPlace, selectedForecastTime).finally(() => {
     if (fromSavedPlace) $('#forhold').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+});
+
+document.addEventListener('kystblikk-places-updated', () => {
+  const dialog = $('#location-dialog');
+  if (dialog?.open) renderSavedLocationOptions();
 });
 
 if (typeof module !== 'undefined' && module.exports) {

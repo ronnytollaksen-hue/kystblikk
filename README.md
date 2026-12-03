@@ -7,7 +7,7 @@ Kystblikk er nå organisert som et generelt planleggingsverktøy for fridykking 
 - `redskapsfunn.html` – **Redskapsfunn** med samme detaljerte dybdekart som Sjøkart og alle eksisterende KSDK-funksjoner og data.
 - `ryddeaksjoner.html` – **Ryddeaksjoner** med offentlig tonnstatistikk, kart over aksjonene og PIN-beskyttet skjema for dato, sted, tonn og GPS-punkt.
 - `skjellsanking.html` – **Skjellsanking** med Mattilsynets målesteder, tydelig prøvestatus og kontrollert kildeinformasjon.
-- `mine-steder.html` – **Mine steder**, lagret lokalt på brukerens enhet.
+- `mine-steder.html` – **Mine steder**, synkronisert til Supabase-profilen ved innlogging, med lokal hurtigbuffer.
 - `oppdater.html` – semiautomatisk oppdatering av KSDK-data.
 
 Appikonet bruker igjen dykkeren i sideprofil over en turkis bølge. Egne 180-, 192- og 512-pikselbilder med nye filnavn sørger for at iPhone og nettappmanifestet ikke gjenbruker fyrtårnikonet fra mellomlageret.
@@ -70,6 +70,8 @@ Fiskeridirektoratet: <https://www.fiskeridir.no/statistikk-tall-og-analyse/data-
 
 
 ## Sjøkart og dybdedata
+
+Se `MINE-STEDER-SUPABASE-OPPSETT.md` for migrering av Mine steder og SQL-oppsett.
 
 Sjøkart og Redskapsfunn bruker den samme konfigurasjonen i `map-layers.js`, samme kartstørrelse og synlige lagknapper utenfor kartflaten:
 
