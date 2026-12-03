@@ -25,7 +25,7 @@
       <a href="index.html">Dykk</a><a href="sjokart.html">Sjøkart</a><a href="redskapsfunn.html">Redskapsfunn</a><a class="active" href="ryddeaksjoner.html" aria-current="page">Ryddeaksjoner</a><a href="skjellsanking.html">Skjellsanking</a><a href="mine-steder.html">Mine steder</a>
     </nav>
     <div class="header-actions">
-      <span class="data-status" id="cleanup-header-status"><i></i><span>Kontrollerer lagring</span></span>
+      <a class="update-button" id="cleanup-header-status" href="registrer-ryddeaksjon.html">Registrer nye data</a>
       <a class="update-button account-link" href="profil.html">Logg inn</a>
     </div>
   </header>
@@ -35,10 +35,10 @@
       <div class="hero-copy">
         <p class="eyebrow">KLUBBAKSJONER</p>
         <h1 id="page-title">Ryddeaksjoner</h1>
-        <p class="lead">Se hvor klubben har ryddet, og registrer dato, sted, tonn og GPS-punkt direkte i kartet.</p>
+        <p class="lead">Se hvor klubben har ryddet og hvor mye som er samlet inn.</p>
         <div class="hero-actions">
           <a class="button primary" href="#ryddekart">Åpne i kart</a>
-          <a class="button secondary" href="#cleanup-form">Registrer ryddeaksjon</a>
+          <a class="button secondary" href="registrer-ryddeaksjon.html">Registrer nye data</a>
         </div>
       </div>
     </section>
@@ -73,7 +73,7 @@
           </div>
         </fieldset>
         <label class="depth-opacity" for="cleanup-depth-opacity"><span>Dybdekoter: <strong id="cleanup-depth-opacity-value">75 %</strong></span><input id="cleanup-depth-opacity" type="range" min="20" max="100" step="5" value="75"></label>
-        <p class="map-caution">Samme kartlag som på Redskapsfunn. Trykk i kartet for å plassere eller flytte markøren for en ny aksjon.</p>
+        <p class="map-caution">Samme kartlag som på Redskapsfunn. Alle registrerte ryddeaksjoner vises i kartet.</p>
       </form>
       <div class="map-card chart-card cleanup-map-card">
         <div id="cleanup-map" aria-label="Kart over ryddeaksjoner og valg av GPS-posisjon"></div>
@@ -86,29 +86,7 @@
       </div>
     </section>
 
-    <section class="cleanup-layout wrap" aria-labelledby="cleanup-register-title">
-      <div class="cleanup-form-column">
-        <form class="cleanup-form" id="cleanup-form">
-           <div><p class="eyebrow">NY REGISTRERING</p><h2 id="cleanup-register-title">Registrer ryddeaksjon</h2><p>Velg GPS-punkt i kartet, og fyll inn dato, sted og tonn. Klubb-PIN kontrolleres bare på serveren.</p></div>
-          <fieldset id="cleanup-fieldset" disabled>
-            <label for="cleanup-pin">Klubb-PIN <span>(4 siffer)</span><input id="cleanup-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="4" pattern="[0-9]{4}" required placeholder="••••"></label>
-            <div class="cleanup-field-grid">
-              <label for="cleanup-date">Dato<input id="cleanup-date" name="action_date" type="date" required></label>
-              <label for="cleanup-weight">Innsamlet vekt <span>(tonn)</span><input id="cleanup-weight" name="weight_tonnes" type="number" min="0.001" max="10000" step="0.001" inputmode="decimal" required></label>
-            </div>
-            <label for="cleanup-place">Sted<input id="cleanup-place" name="place_name" type="text" maxlength="120" required placeholder="For eksempel Kopervik havn"></label>
-            <div class="cleanup-location-field">
-              <span>GPS-posisjon</span>
-              <strong id="cleanup-selected-location">Ingen posisjon valgt</strong>
-              <button class="button secondary" id="cleanup-open-map" type="button">Velg eller flytt i kartet</button>
-            </div>
-            <input id="cleanup-latitude" name="latitude" type="hidden" required>
-            <input id="cleanup-longitude" name="longitude" type="hidden" required>
-            <button class="button primary" type="submit">Lagre ryddeaksjon</button>
-            <p class="form-message" id="cleanup-form-message" aria-live="polite"></p>
-          </fieldset>
-        </form>
-      </div>
+>
     </section>
 
     <section class="cleanup-status wrap" aria-live="polite" hidden>
@@ -120,7 +98,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="map-layers.js?v=20261201-8" defer></script>
   <script src="cleanup-config.js?v=20261201-2"></script>
-  <script src="ryddeaksjoner.js?v=20261201-4" defer></script>
+  <script src="ryddeaksjoner.js?v=20261204-1" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>
