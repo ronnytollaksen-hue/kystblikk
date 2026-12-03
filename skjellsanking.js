@@ -132,10 +132,13 @@ function renderMap() {
     ? `${markerCount} målesteder på kartet · ${regionName}`
     : `${markerCount} av ${locations.length} målesteder har kartpunkt · ${regionName}`;
 
-  if (points.length === 1) {
-    state.map.setView(points[0], 12);
+  if (state.region === 'Vestlandet' && !state.search.trim()) {
+    // Start med Karmøy og Ryfylke som fokus, men behold et regionalt utsnitt.
+    state.map.setView([59.3, 5.2], 7.5);
+  } else if (points.length === 1) {
+    state.map.setView(points[0], 11);
   } else if (points.length > 1) {
-    state.map.fitBounds(L.latLngBounds(points).pad(.15), { maxZoom: 10 });
+    state.map.fitBounds(L.latLngBounds(points).pad(.15), { maxZoom: 9 });
   } else {
     state.map.setView([60.4, 6.8], 6);
   }
