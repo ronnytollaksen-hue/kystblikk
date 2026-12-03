@@ -885,3 +885,43 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .profile-delete-link { margin: 18px 0 0; font-size: .84rem; }
 .delete-contact { margin-top: 18px; color: var(--muted); font-size: .86rem; }
 .danger-button.button { cursor: pointer; }
+
+
+/* Shellfish station map */
+.shellfish-map-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.shellfish-legend-item { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .78rem; font-weight: 750; }
+.shellfish-legend-item i { width: 13px; height: 13px; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; }
+.shellfish-legend-item i.safe { background: #31c77b; }
+.shellfish-legend-item i.caution { background: #f5a623; }
+.shellfish-legend-item i.avoid { background: #e74b5b; }
+.shellfish-legend-item i.not-measured { background: #8797a2; }
+.shellfish-map-legend > strong { margin-left: auto; color: var(--ink); font-size: .8rem; }
+.shellfish-map-card { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #a9d5e5; box-shadow: var(--shadow); }
+#station-map { width: 100%; height: clamp(390px, 62vh, 650px); background: #a9d5e5; }
+.shellfish-map-note { margin: 10px 2px 26px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+.shellfish-map-note a { color: var(--mint); font-weight: 750; }
+.station-list-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 22px 0 10px; }
+.station-list-heading h3 { margin: 0; font-size: 1.15rem; }
+.station-list-heading span { color: var(--muted); font-size: .8rem; }
+.status-chip.caution { color: #ffe2a3; background: rgba(245,166,35,.14); border: 1px solid rgba(245,166,35,.42); }
+.status-chip.not-measured, .status-chip.expired { color: #d4dee4; background: rgba(135,151,162,.13); border: 1px solid rgba(135,151,162,.38); }
+.status-chip.unknown { color: #d4e5ff; background: rgba(83,145,225,.12); border-color: rgba(83,145,225,.38); }
+.shellfish-marker-icon { border: 0; background: transparent; }
+.shellfish-marker-shell { --shell-fill: #8797a2; display: block; width: 38px; height: 42px; filter: drop-shadow(0 2px 3px rgba(0,19,31,.45)); }
+.shellfish-marker-shell.safe { --shell-fill: #31c77b; }
+.shellfish-marker-shell.caution { --shell-fill: #f5a623; }
+.shellfish-marker-shell.avoid { --shell-fill: #e74b5b; }
+.shellfish-marker-shell.not-measured, .shellfish-marker-shell.expired, .shellfish-marker-shell.unknown { --shell-fill: #8797a2; }
+.shellfish-popup { min-width: 190px; }
+.shellfish-popup h3 { margin: 0 0 7px; color: #082b3d; font-size: 1rem; }
+.shellfish-popup .status-chip { margin-bottom: 6px; }
+.shellfish-popup p { margin: 5px 0; color: #254252; font-size: .79rem; line-height: 1.4; }
+.shellfish-popup a { color: #07576d; font-weight: 800; }
+@media (max-width: 600px) {
+  .shellfish-map-legend { gap: 8px 12px; padding: 10px; }
+  .shellfish-map-legend > strong { width: 100%; margin: 1px 0 0; }
+  #station-map { height: min(58vh, 520px); min-height: 360px; }
+  .shellfish-map-card { border-radius: 15px; }
+  .shellfish-map-note { margin-bottom: 20px; }
+  .station-list-heading { align-items: start; flex-direction: column; gap: 3px; }
+}
