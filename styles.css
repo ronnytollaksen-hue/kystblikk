@@ -925,3 +925,6 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .shellfish-map-note { margin-bottom: 20px; }
   .station-list-heading { align-items: start; flex-direction: column; gap: 3px; }
 }
+
+/* Temporarily hide the unfinished account entry in the shared navigation. */
+.account-link { display: none !important; }
