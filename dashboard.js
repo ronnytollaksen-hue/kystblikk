@@ -1194,14 +1194,37 @@ function initializeLocationMap() {
     [Number(selectedPlace.lat), Number(selectedPlace.lon)], 13
   );
   const layers = KystblikkMapLayers.createDetailedSeaLayers();
-  layers.base.addTo(locationMap);
-  layers.depth.addTo(locationMap);
-  layers.seamarks.addTo(locationMap);
-  L.control.layers(
-    { 'OpenStreetMap grunnkart': layers.base },
-    { 'Dybder (Kartverket)': layers.depth, 'Sjømerker (OpenSeaMap)': layers.seamarks },
-    { collapsed: true }
-  ).addTo(locationMap);
+  const baseLayers = { street: layers.base, satellite: layers.satellite };
+  let activeBaseLayer = layers.base.addTo(locationMap);
+  const depthLayer = layers.depthOverlay.addTo(locationMap);
+  const seamarkLayer = layers.seamarks.addTo(locationMap);
+  const layerPanel = $('#location-map-layer-panel');
+
+  layerPanel.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target.name === 'location-base-map') {
+      const nextBaseLayer = baseLayers[target.value] || baseLayers.street;
+      if (activeBaseLayer !== nextBaseLayer) {
+        if (locationMap.hasLayer(activeBaseLayer)) locationMap.removeLayer(activeBaseLayer);
+        activeBaseLayer = nextBaseLayer.addTo(locationMap);
+        activeBaseLayer.bringToBack();
+      }
+    }
+    if (target.id === 'location-toggle-depth') {
+      if (target.checked && !locationMap.hasLayer(depthLayer)) depthLayer.addTo(locationMap);
+      if (!target.checked && locationMap.hasLayer(depthLayer)) locationMap.removeLayer(depthLayer);
+      $('#location-depth-opacity').disabled = !target.checked;
+    }
+    if (target.id === 'location-toggle-seamarks') {
+      if (target.checked && !locationMap.hasLayer(seamarkLayer)) seamarkLayer.addTo(locationMap);
+      if (!target.checked && locationMap.hasLayer(seamarkLayer)) locationMap.removeLayer(seamarkLayer);
+    }
+  });
+  $('#location-depth-opacity').addEventListener('input', (event) => {
+    const opacity = event.currentTarget;
+    depthLayer.setOpacity(Number(opacity.value) / 100);
+    $('#location-depth-opacity-value').textContent = `${opacity.value} %`;
+  });
   locationMap.on('click', (event) => setPendingLocation(event.latlng.lat, event.latlng.lng, { center: false }));
   return true;
 }
