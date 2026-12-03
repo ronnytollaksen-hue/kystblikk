@@ -9,7 +9,9 @@
   <meta name="theme-color" content="#00131f">
   <meta name="description" content="Mattilsynets blåskjellvarsel og trygg kildeinformasjon for skjellsanking i Kystblikk.">
   <title>Skjellsanking | Kystblikk</title>
-  <link rel="stylesheet" href="styles.css?v=20261202-4">
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgqL5xjMZgYjX8vZ7aTs=" crossorigin="">
+  <link rel="stylesheet" href="styles.css?v=20261203-2">
 </head>
 <body>
   <header class="site-header wrap">
@@ -44,10 +46,30 @@
     </section>
 
     <section class="stations-section wrap" aria-labelledby="stations-title">
-      <div class="section-heading dashboard-heading"><div><p class="eyebrow">MÅLESTEDER</p><h2 id="stations-title">Varselstatus og prøvedato</h2></div><p>«Ikke målt» betyr at det ikke finnes en gyldig prøve. «Utløpt» brukes når en publisert prøvedato ikke lenger er gyldig.</p></div>
+      <div class="section-heading dashboard-heading">
+        <div><p class="eyebrow">MÅLESTEDER</p><h2 id="stations-title">Se status på kartet</h2></div>
+        <p>Vestlandet vises først. Velg et annet område eller søk etter et målested. Trykk på et skjell for status og lenke til Mattilsynets varsel.</p>
+      </div>
       <div class="station-controls">
-        <label for="region-filter">Område<select id="region-filter"><option value="all">Alle områder</option></select></label>
+        <label for="region-filter">Område<select id="region-filter"><option value="Vestlandet" selected>Vestlandet</option></select></label>
         <label for="station-search">Søk målested<input id="station-search" type="search" placeholder="For eksempel Talgje eller Bømlo"></label>
+      </div>
+
+      <div class="shellfish-map-legend" aria-label="Forklaring av fargene">
+        <span class="shellfish-legend-item"><i class="safe" aria-hidden="true"></i>Kan spises</span>
+        <span class="shellfish-legend-item"><i class="caution" aria-hidden="true"></i>Begrens inntaket</span>
+        <span class="shellfish-legend-item"><i class="avoid" aria-hidden="true"></i>Ikke spis</span>
+        <span class="shellfish-legend-item"><i class="not-measured" aria-hidden="true"></i>Ikke målt / utdatert</span>
+        <strong id="map-station-count">Laster målesteder …</strong>
+      </div>
+      <div class="shellfish-map-card">
+        <div id="station-map" role="application" aria-label="Kart over Mattilsynets målesteder for skjell"></div>
+      </div>
+      <p class="shellfish-map-note">Punktene viser omtrentlige stedsnavn fra Kartverket, fordi Mattilsynets oversikt ikke oppgir nøyaktige prøvekoordinater. Følg alltid <a href="https://www.mattilsynet.no/mat-og-drikke/forbrukere/blaskjellvarsel/dette-betyr-provesvarene-i-blaskjellvarselet" target="_blank" rel="noopener noreferrer">Mattilsynets farger og råd</a>. Sanking anbefales først når varselet sier «kan spises».</p>
+
+      <div class="station-list-heading">
+        <h3>Stasjonsliste for valgt område</h3>
+        <span id="list-station-count"></span>
       </div>
       <div class="station-table-wrap">
         <table class="station-table">
@@ -62,7 +84,9 @@
   </main>
 
   <footer class="wrap"><span>Kystblikk</span><span>Kontroller alltid offisielle varsler og lokale forhold før sanking og dykk.</span></footer>
-  <script src="skjellsanking.js?v=20261202-1" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+  <script src="map-layers.js?v=20261201-8" defer></script>
+  <script src="skjellsanking.js?v=20261203-1" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>
