@@ -75,11 +75,11 @@ function precipitationSummary(data, now = new Date(), maximumHours = 6) {
   return { amount: selected.reduce((sum, point) => sum + point.value, 0), periodHours };
 }
 
-async function fetchJson(url) {
+async function fetchJson(url, options = {}) {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+    const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     if (!data || typeof data !== 'object') throw new Error('Ugyldig svar');
@@ -343,7 +343,7 @@ function renderMarine(data, target) {
   const currentDirection = hourlyValue(data, 'ocean_current_direction', index);
   const currentVelocityKnots = currentKnots(currentVelocity, unitFrom(data, 'ocean_current_velocity'));
   const available = [waveHeight, seaTemp, currentVelocityKnots].filter(finite).length;
-  if (available < 2) throw new Error('Sjøprognosen mangler verdier for valgt tidspunkt');
+  if (!available) throw new Error('Sjøprognosen mangler verdier for valgt tidspunkt');
 
   $('#wave-symbol').innerHTML = finite(waveDirection) ? directionSymbol(waveDirection, waveStrength(waveHeight), 'wave') : '';
   $('#wave-value').textContent = finite(waveHeight) ? `${number(waveHeight)} m` : 'Ikke tilgjengelig';
@@ -368,8 +368,24 @@ function renderMarine(data, target) {
   }
   $('#sea-temp-value').textContent = finite(seaTemp) ? `${number(seaTemp)} °C` : 'Ikke tilgjengelig';
   $('#sea-temp-detail').textContent = finite(seaTemp) ? 'Modellert overflatetemperatur' : 'Ingen sjøtemperatur for valgt tidspunkt';
-  setSource('marine', true, `Open-Meteo · nærmeste sjømodellrute · prognose for ${forecastLabel(target)}`);
+  const marineSource = data?.forecastSource || 'Open-Meteo';
+  const sourcePoint = data?.sourcePoint;
+  const pointNote = sourcePoint
+    ? ` · modellpunkt ca. ${distanceKm(selectedPlace, sourcePoint).toLocaleString('nb-NO', { maximumFractionDigits: 1 })} km unna`
+    : ' · nærmeste sjømodellrute';
+  setSource('marine', true, `${marineSource}${pointNote} · prognose for ${forecastLabel(target)}`);
 }
+
+function distanceKm(a, b) {
+  const radians = (value) => Number(value) * Math.PI / 180;
+  const dLat = radians(b.lat - a.lat);
+  const dLon = radians(b.lon - a.lon);
+  const lat1 = radians(a.lat);
+  const lat2 = radians(b.lat);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
 
 function apiDateTime(date) {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date);
@@ -541,6 +557,71 @@ function marineUrl(place, target = new Date()) {
   const params = new URLSearchParams({ latitude: place.lat, longitude: place.lon, timezone: 'Europe/Oslo', forecast_days: String(detailForecastDaysFor(target)), cell_selection: 'sea', hourly: variables });
   return `https://marine-api.open-meteo.com/v1/marine?${params}`;
 }
+
+function oceanForecastUrl(place) {
+  const config = window.KYSTBLIKK_SUPABASE;
+  if (!config?.url || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(String(config.url))) throw new Error('MET Norge-proxyen er ikke konfigurert');
+  const params = new URLSearchParams({ lat: String(place.lat), lon: String(place.lon) });
+  return `${config.url}/functions/v1/oceanforecast?${params}`;
+}
+function normalizeOceanForecast(data) {
+  const series = data?.properties?.timeseries;
+  if (!Array.isArray(series) || !series.length) throw new Error('MET Norge leverte ingen bølgeprognose for punktet');
+  const hourly = {
+    time: [], wave_height: [], wave_direction: [], wave_period: [], wave_peak_period: [],
+    swell_wave_height: [], swell_wave_direction: [], swell_wave_period: [],
+    wind_wave_height: [], wind_wave_direction: [], wind_wave_period: [],
+    sea_surface_temperature: [], ocean_current_velocity: [], ocean_current_direction: []
+  };
+  for (const entry of series) {
+    const details = entry?.data?.instant?.details;
+    if (!entry?.time || !details) continue;
+    hourly.time.push(entry.time);
+    hourly.wave_height.push(details.sea_surface_wave_height ?? null);
+    hourly.wave_direction.push(details.sea_surface_wave_from_direction ?? null);
+    hourly.wave_period.push(details.sea_surface_wave_mean_period ?? null);
+    hourly.wave_peak_period.push(details.sea_surface_wave_period_at_variance_spectral_density_maximum ?? null);
+    hourly.swell_wave_height.push(null); hourly.swell_wave_direction.push(null); hourly.swell_wave_period.push(null);
+    hourly.wind_wave_height.push(null); hourly.wind_wave_direction.push(null); hourly.wind_wave_period.push(null);
+    hourly.sea_surface_temperature.push(details.sea_water_temperature ?? null);
+    hourly.ocean_current_velocity.push(details.sea_water_speed ?? null);
+    hourly.ocean_current_direction.push(details.sea_water_to_direction ?? null);
+  }
+  if (!hourly.time.length || !hourly.wave_height.some(finite)) throw new Error('MET Norge mangler bølgehøyde for punktet');
+  const coordinates = data?.geometry?.coordinates;
+  return {
+    hourly,
+    hourly_units: { wave_height: 'm', wave_direction: '°', wave_period: 's', wave_peak_period: 's', ocean_current_velocity: 'm/s', sea_surface_temperature: '°C' },
+    forecastSource: 'MET Norge Oceanforecast',
+    sourcePoint: Array.isArray(coordinates) && coordinates.length >= 2 ? { lat: Number(coordinates[1]), lon: Number(coordinates[0]) } : null,
+    modelUpdatedAt: data?.properties?.meta?.updated_at || null
+  };
+}
+function mergeMarineForecasts(oceanForecast, openMeteo) {
+  const preferred = normalizeOceanForecast(oceanForecast);
+  const ancillary = ['swell_wave_height', 'swell_wave_direction', 'swell_wave_period', 'wind_wave_height', 'wind_wave_direction', 'wind_wave_period', 'sea_surface_temperature', 'ocean_current_velocity', 'ocean_current_direction'];
+  const times = preferred.hourly.time.map((time) => new Date(time).getTime());
+  for (const key of ancillary) {
+    preferred.hourly[key] = times.map((time) => {
+      const index = hourlyIndexAtTime(openMeteo, new Date(time));
+      return hourlyValue(openMeteo, key, index);
+    });
+    if (openMeteo?.hourly_units?.[key]) preferred.hourly_units[key] = openMeteo.hourly_units[key];
+  }
+  return preferred;
+}
+function preferredMarineForecast(oceanForecast, openMeteo, target) {
+  if (oceanForecast) {
+    try {
+      const preferred = mergeMarineForecasts(oceanForecast, openMeteo);
+      const index = hourlyIndexAtTime(preferred, target);
+      if (index >= 0 && finite(hourlyValue(preferred, 'wave_height', index))) return preferred;
+    } catch (_) { /* Use Open-Meteo when MET Norway has no usable point or time. */ }
+  }
+  if (!openMeteo) throw new Error('Ingen tilgjengelig sjøprognose for valgt tidspunkt');
+  return openMeteo;
+}
+
 
 function seriesFromHourly(data, key, start, horizonHours, transform = (value) => value, sampleEvery = 1) {
   const times = data?.hourly?.time;
@@ -1122,6 +1203,9 @@ async function loadConditions(place = selectedPlace, target = selectedForecastTi
   $('#conditions-updated').textContent = 'Henter og kontrollerer datakilder …';
   const results = await Promise.allSettled([
     fetchJson(weatherUrl(place, selectedForecastTime)), fetchJson(marineUrl(place, selectedForecastTime)),
+    Promise.resolve().then(() => fetchJson(oceanForecastUrl(place), {
+      headers: { apikey: window.KYSTBLIKK_SUPABASE?.publishableKey || '' }
+    })),
     fetchText(tideUrl(place, 'all', selectedForecastTime, 'cd')), fetchText(tideUrl(place, 'tab', selectedForecastTime, 'cd')),
     fetchText(tideUrl(place, 'all', selectedForecastTime, 'nn2000')), fetchText(tideUrl(place, 'tab', selectedForecastTime, 'nn2000'))
   ]);
@@ -1129,14 +1213,21 @@ async function loadConditions(place = selectedPlace, target = selectedForecastTi
   if (results[0].status === 'fulfilled') {
     try { renderWeather(results[0].value, selectedForecastTime); detailState.weather = results[0].value; sourcesOk += 1; } catch (error) { setUnavailable('weather', error.message || 'Værdata kunne ikke valideres'); }
   } else setUnavailable('weather', 'Værkilden svarte ikke for valgt tidspunkt');
-  if (results[1].status === 'fulfilled') {
-    try { renderMarine(results[1].value, selectedForecastTime); detailState.marine = results[1].value; sourcesOk += 1; } catch (error) { setUnavailable('marine', error.message || 'Havdata kunne ikke valideres'); }
-  } else setUnavailable('marine', 'Havkilden svarte ikke for valgt tidspunkt');
-  if (results[2].status === 'fulfilled') {
+  const openMeteoMarine = results[1].status === 'fulfilled' ? results[1].value : null;
+  const metOcean = results[2].status === 'fulfilled' ? results[2].value : null;
+  try {
+    const marine = preferredMarineForecast(metOcean, openMeteoMarine, selectedForecastTime);
+    renderMarine(marine, selectedForecastTime);
+    detailState.marine = marine;
+    sourcesOk += 1;
+  } catch (error) {
+    setUnavailable('marine', error.message || 'Havdata kunne ikke valideres');
+  }
+  if (results[3].status === 'fulfilled') {
     try {
-      detailState.tideReferences.cd = parseTideResponses(results[2].value, results[3].status === 'fulfilled' ? results[3].value : null, 'cd');
-      if (results[4].status === 'fulfilled') {
-        try { detailState.tideReferences.nn2000 = parseTideResponses(results[4].value, results[5].status === 'fulfilled' ? results[5].value : null, 'nn2000'); } catch (_) { detailState.tideReferences.nn2000 = null; }
+      detailState.tideReferences.cd = parseTideResponses(results[3].value, results[4].status === 'fulfilled' ? results[4].value : null, 'cd');
+      if (results[5].status === 'fulfilled') {
+        try { detailState.tideReferences.nn2000 = parseTideResponses(results[5].value, results[6].status === 'fulfilled' ? results[6].value : null, 'nn2000'); } catch (_) { detailState.tideReferences.nn2000 = null; }
       }
       if (!detailState.tideReferences[activeTideReference]) activeTideReference = 'cd';
       detailState.tide = detailState.tideReferences[activeTideReference];
@@ -1359,5 +1450,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, weatherSymbol, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeByFlag, tideExtremeLabel, nextTideExtremeText, tideMovement, waterLevelCentimetres, parseTideResponses, tideReferenceName, hourlyIndexAtTime, hourlyValue, forecastDaysFor, detailForecastDaysFor, seriesFromHourly, windDirectionPoints, currentDirectionPoints, waveDirectionPoints, weatherDetailPoints, buildDirectionTimeline, buildWindDirectionTimeline, buildCurrentDirectionTimeline, buildWaveDirectionTimeline, buildWeatherTimeline, conditionDetailSeries, chartBounds, chartTooltipDetails, buildLineChart, detailSummaryItems, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint, availableSavedPlaces };
+  module.exports = { windMs, currentKnots, weatherUrl, marineUrl, oceanForecastUrl, normalizeOceanForecast, mergeMarineForecasts, preferredMarineForecast, distanceKm, tideUrl, windStrength, currentStrength, waveStrength, waveComponentText, directionSymbol, weatherText, weatherKind, weatherSymbol, precipitationSummary, deviationText, compactTideStatus, nearestRecord, nextTideExtreme, nextTideExtremeByFlag, tideExtremeLabel, nextTideExtremeText, tideMovement, waterLevelCentimetres, parseTideResponses, tideReferenceName, hourlyIndexAtTime, hourlyValue, forecastDaysFor, detailForecastDaysFor, seriesFromHourly, windDirectionPoints, currentDirectionPoints, waveDirectionPoints, weatherDetailPoints, buildDirectionTimeline, buildWindDirectionTimeline, buildCurrentDirectionTimeline, buildWaveDirectionTimeline, buildWeatherTimeline, conditionDetailSeries, chartBounds, chartTooltipDetails, buildLineChart, detailSummaryItems, localInputValue, validCoordinates, coordinatesLabel, locationFromPoint, availableSavedPlaces };
 }

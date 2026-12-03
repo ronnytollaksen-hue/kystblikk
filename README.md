@@ -16,7 +16,9 @@ Dykk-siden bruker kompakte forholdskort. Værkortet viser værsymbol og, ved reg
 
 Knappen **Velg lokasjon** åpner det samme detaljerte sjøkartet som resten av appen. Et trykk i kartet velger GPS-punktet for det planlagte dykket. Vær, vind, bølger, havstrøm, sjøtemperatur og tidevann hentes deretter for dette punktet og det valgte prognosetidspunktet. Dykkestedet kan valgfritt lagres direkte i **Mine steder** på enheten. **Bruk min posisjon** er fortsatt tilgjengelig som et raskt alternativ.
 
-Bølgeprognosen kommer fra Open-Meteo Marine, som leverer timeverdier for høyde, retning og periode samt separate felt for dønning og vindbølger. Forespørselen bruker valgt GPS-posisjon, valgt dato og klokkeslett og ber uttrykkelig om nærmeste havrute. Bølgemodellen har om lag 5 km oppløsning og må ikke brukes som eneste grunnlag for kystnær navigasjon eller dykkeledelse.
+Bølgeprognosen bruker MET Norges kystmodell når den har en verdi for valgt punkt og tidspunkt, og viser avstanden mellom dykkestedet og modellpunktet. Open-Meteo Marine er reservekilde og leverer også dønning, vindbølger, havstrøm og sjøtemperatur. MET Norge leverer ikke alle disse komponentene. Ingen av modellene beskriver nødvendigvis bølger inne i en liten, skjermet vik.
+
+For bølgeprognosen må Supabase Edge Function `oceanforecast` være publisert (`supabase functions deploy oceanforecast`). Funksjonen henter MET Norge-varselet med identifiserende User-Agent. Den trenger ingen hemmelige nøkler. BarentsWatch sitt punkt-API er ikke koblet til fordi bruk krever registrert API-klient og hemmelig nøkkel; offentlig kart/WMS er ikke et direkte punktvarsel for valgt dykkested.
 
 Kjørbar nettside for Karmøy Sportsdykkerklubbs funn av tapte redskap.
 

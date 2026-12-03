@@ -1,2 +1,5 @@
 [functions.redskapsfunn]
 verify_jwt = false
+
+[functions.oceanforecast]
+verify_jwt = false
