@@ -359,7 +359,13 @@ function renderMarine(data, target) {
     $('#current-symbol').innerHTML = directionSymbol(currentDirection, level, 'current');
     $('#current-value').textContent = `${number(currentVelocityKnots, 2)} kn`;
     $('#current-direction').textContent = `Mot ${direction(currentDirection)} (${Math.round(Number(currentDirection))}°)`;
-    $('#current-detail').textContent = `Modellert strømprognose · ${strengthText(level).toLowerCase()} · ca. 8 km oppløsning`;
+    const currentSource = data.currentSources?.[index] || 'Open-Meteo Marine';
+    const currentPoint = data.currentSourcePoints?.[index];
+    const pointDistance = currentPoint ? distanceKm(selectedPlace, currentPoint) : null;
+    const pointNote = finite(pointDistance)
+      ? `modellpunkt ca. ${number(pointDistance, 1)} km unna`
+      : currentSource === 'Open-Meteo Marine' ? 'modellrute ca. 8 km oppløsning' : 'nærmeste modellpunkt';
+    $('#current-detail').textContent = `${currentSource} · ${strengthText(level).toLowerCase()} · ${pointNote}`;
   } else {
     $('#current-symbol').innerHTML = '';
     $('#current-value').textContent = '–';
@@ -554,7 +560,7 @@ function weatherUrl(place, target = new Date()) {
 }
 function marineUrl(place, target = new Date()) {
   const variables = 'wave_height,wave_direction,wave_period,wave_peak_period,wind_wave_height,wind_wave_direction,wind_wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature,ocean_current_velocity,ocean_current_direction';
-  const params = new URLSearchParams({ latitude: place.lat, longitude: place.lon, timezone: 'Europe/Oslo', forecast_days: String(detailForecastDaysFor(target)), cell_selection: 'sea', hourly: variables });
+  const params = new URLSearchParams({ latitude: place.lat, longitude: place.lon, timezone: 'Europe/Oslo', forecast_days: String(detailForecastDaysFor(target)), cell_selection: 'sea', wind_speed_unit: 'ms', hourly: variables });
   return `https://marine-api.open-meteo.com/v1/marine?${params}`;
 }
 
@@ -597,9 +603,26 @@ function normalizeOceanForecast(data) {
     modelUpdatedAt: data?.properties?.meta?.updated_at || null
   };
 }
+function marinePoint(data) {
+  return finite(data?.latitude) && finite(data?.longitude)
+    ? { lat: Number(data.latitude), lon: Number(data.longitude) }
+    : null;
+}
+function addOpenMeteoCurrentMetadata(data) {
+  const point = marinePoint(data);
+  const times = data?.hourly?.time || [];
+  const speeds = data?.hourly?.ocean_current_velocity || [];
+  const directions = data?.hourly?.ocean_current_direction || [];
+  return {
+    ...data,
+    forecastSource: data?.forecastSource || 'Open-Meteo Marine',
+    currentSources: times.map((_, index) => finite(speeds[index]) && finite(directions[index]) ? 'Open-Meteo Marine' : null),
+    currentSourcePoints: times.map(() => point)
+  };
+}
 function mergeMarineForecasts(oceanForecast, openMeteo) {
   const preferred = normalizeOceanForecast(oceanForecast);
-  const ancillary = ['swell_wave_height', 'swell_wave_direction', 'swell_wave_period', 'wind_wave_height', 'wind_wave_direction', 'wind_wave_period', 'sea_surface_temperature', 'ocean_current_velocity', 'ocean_current_direction'];
+  const ancillary = ['swell_wave_height', 'swell_wave_direction', 'swell_wave_period', 'wind_wave_height', 'wind_wave_direction', 'wind_wave_period', 'sea_surface_temperature'];
   const times = preferred.hourly.time.map((time) => new Date(time).getTime());
   for (const key of ancillary) {
     preferred.hourly[key] = times.map((time) => {
@@ -607,6 +630,30 @@ function mergeMarineForecasts(oceanForecast, openMeteo) {
       return hourlyValue(openMeteo, key, index);
     });
     if (openMeteo?.hourly_units?.[key]) preferred.hourly_units[key] = openMeteo.hourly_units[key];
+  }
+
+  const openPoint = marinePoint(openMeteo);
+  preferred.currentSources = [];
+  preferred.currentSourcePoints = [];
+  const speeds = [];
+  const directions = [];
+  for (const time of times) {
+    const index = hourlyIndexAtTime(openMeteo, new Date(time));
+    const metSpeed = hourlyValue(preferred, 'ocean_current_velocity', hourlyIndexAtTime(preferred, new Date(time)));
+    const metDirection = hourlyValue(preferred, 'ocean_current_direction', hourlyIndexAtTime(preferred, new Date(time)));
+    const openSpeed = hourlyValue(openMeteo, 'ocean_current_velocity', index);
+    const openDirection = hourlyValue(openMeteo, 'ocean_current_direction', index);
+    const useMet = finite(metSpeed) && finite(metDirection);
+    const useOpenMeteo = !useMet && finite(openSpeed) && finite(openDirection);
+    speeds.push(useMet ? metSpeed : useOpenMeteo ? openSpeed : null);
+    directions.push(useMet ? metDirection : useOpenMeteo ? openDirection : null);
+    preferred.currentSources.push(useMet ? 'MET Norge Oceanforecast' : useOpenMeteo ? 'Open-Meteo Marine' : null);
+    preferred.currentSourcePoints.push(useMet ? preferred.sourcePoint : useOpenMeteo ? openPoint : null);
+  }
+  preferred.hourly.ocean_current_velocity = speeds;
+  preferred.hourly.ocean_current_direction = directions;
+  if (openMeteo?.hourly_units?.ocean_current_velocity && !speeds.some((_, index) => preferred.currentSources[index] === 'MET Norge Oceanforecast')) {
+    preferred.hourly_units.ocean_current_velocity = openMeteo.hourly_units.ocean_current_velocity;
   }
   return preferred;
 }
@@ -619,7 +666,7 @@ function preferredMarineForecast(oceanForecast, openMeteo, target) {
     } catch (_) { /* Use Open-Meteo when MET Norway has no usable point or time. */ }
   }
   if (!openMeteo) throw new Error('Ingen tilgjengelig sjøprognose for valgt tidspunkt');
-  return openMeteo;
+  return addOpenMeteoCurrentMetadata(openMeteo);
 }
 
 
@@ -849,7 +896,7 @@ function conditionDetailSeries(type, state, start = new Date(), range = 'hours')
         color: '#64edc8',
         points: seriesFromHourly(state.marine, 'ocean_current_velocity', start, horizonHours, (value) => currentKnots(value, currentUnit), sampleEvery)
       }],
-      note: 'Modellert havstrøm fra Open-Meteo, vist i knop. Pilene langs tidsaksen og oversikten under grafen viser hvilken retning strømmen går mot.'
+      note: `Modellert overflatestrøm i knop. Kilde for perioden: ${[...new Set(state.marine.currentSources?.filter(Boolean) || [])].join(' / ') || 'ikke tilgjengelig'}. MET Norge prioriteres når modellen har strømdata; Open-Meteo brukes som reserve. Pilene viser hvilken retning strømmen går.`
     };
   }
   if (type === 'sea-temperature' && state?.marine) {
@@ -1046,11 +1093,20 @@ function detailSummaryItems(type, state = detailState, start = selectedForecastT
     ['Periode og retning', $('#wave-detail')?.textContent || '–'],
     ['Dønning', ($('#swell-detail')?.textContent || '–').replace(/^Dønning:\s*/, '')]
   ];
-  if (type === 'current') return [
-    ['Strømstyrke', $('#current-value')?.textContent || '–'],
-    ['Retning', $('#current-direction')?.textContent || '–'],
-    ['Datagrunnlag', 'Modellprognose · knop']
-  ];
+  if (type === 'current') {
+    const index = hourlyIndexAtTime(state?.marine, start);
+    const source = index >= 0 ? state?.marine?.currentSources?.[index] : null;
+    const point = index >= 0 ? state?.marine?.currentSourcePoints?.[index] : null;
+    const distance = point ? distanceKm(selectedPlace, point) : null;
+    const sourceLabel = source || 'Ingen strømdata';
+    const distanceLabel = finite(distance) ? `modellpunkt ca. ${number(distance, 1)} km unna` : 'modellpunkt ikke oppgitt';
+    return [
+      ['Strømstyrke', $('#current-value')?.textContent || '–'],
+      ['Retning', $('#current-direction')?.textContent || '–'],
+      ['Datagrunnlag', sourceLabel],
+      ['Modellpunkt', distanceLabel]
+    ];
+  }
   if (type === 'sea-temperature') {
     const index = hourlyIndexAtTime(state?.marine, start);
     const temperature = index >= 0 ? hourlyValue(state.marine, 'sea_surface_temperature', index) : null;
@@ -1089,7 +1145,7 @@ function renderConditionDetail() {
     weather: { title: 'Vær', source: 'weather' },
     wind: { title: 'Vind', source: 'weather' },
     wave: { title: 'Bølger', source: 'marine' },
-    current: { title: 'Havstrøm', source: 'marine' },
+    current: { title: 'Tidevannsstrøm', source: 'marine' },
     'sea-temperature': { title: 'Sjøtemperatur', source: 'marine' },
     tide: { title: 'Tidevann', source: 'tide' }
   };
