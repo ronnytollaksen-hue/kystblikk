@@ -15,6 +15,41 @@ from urllib.request import Request, urlopen
 SOURCE_URL = "https://www.mattilsynet.no/mat-og-drikke/forbrukere/blaskjellvarsel"
 USER_AGENT = "Mozilla/5.0 (compatible; Kystblikk shellfish status updater/1.0)"
 REGIONS = {"Østlandet", "Sørlandet", "Vestlandet", "Trøndelag", "Nord-Norge"}
+
+# Approximate place-name coordinates from Kartverket SSR. Mattilsynet's public
+# notice does not publish exact sampling-point coordinates.
+STATION_COORDINATES = {
+    "Djupeklo": (59.17576, 10.82022),
+    "Engelsviken": (59.25172, 10.74268),
+    "Vallø": (59.25859, 10.49712),
+    "Tenvik": (59.17481, 10.36547),
+    "Børstadbukta": (59.01245, 10.03691),
+    "Saltneven": (58.85714, 9.43648),
+    "Finnøysundet": (58.73352, 9.22244),
+    "Flødevigen": (58.42664, 8.75278),
+    "Flekkerøy": (58.06903, 7.98950),
+    "Nordre Sundet": (58.46667, 5.93333),
+    "Talgje": (59.10714, 5.82457),
+    "Rogøysund": (59.81547, 5.08002),
+    "Ulvsundet": (60.51636, 4.89408),
+    "Mørkesetsundet": (62.50366, 6.47115),
+    "Fillan, Vikan": (63.57175, 8.39272),
+    "Valsholmen": (63.77890, 9.36729),
+    "Rundhaugen": (63.89070, 10.91277),
+    "Askerholmen": (63.94492, 10.18687),
+    "Breivika": (64.67839, 11.20918),
+    "Aarsand": (65.04475, 12.14925),
+    "Jupvika": (65.09453, 12.00826),
+    "Gorrvika": (65.07752, 12.44381),
+    "Sanderøy": (65.89157, 12.20480),
+    "Selvågen": (66.02948, 12.87702),
+    "Skogvika": (66.04897, 12.95799),
+    "Kobbvika i Festvåg": (67.43713, 14.77366),
+    "Valbergene": (68.17313, 13.95047),
+    "Nappstraumen": (68.07959, 13.43100),
+    "Rya (Djuphavn)": (69.55533, 18.72424),
+    "Kjempebakken": (69.79264, 20.59313),
+}
 TOKEN_RE = re.compile(
     r"""(?isx)<summary\b[^>]*>(?P<summary>.*?)</summary>|
         <a\b(?=[^>]*\bhref\s*=\s*["']\?bId=[^"']+["'])[^>]*>(?P<body>.*?)</a>"""
@@ -34,7 +69,9 @@ def normalized_status(text: str) -> str:
     value = text.casefold()
     if "ikke målt" in value or "ingen er målt" in value:
         return "not_measured"
-    if "ikke spis" in value or "begrens inntaket" in value:
+    if "begrens inntaket" in value:
+        return "caution"
+    if "ikke spis" in value:
         return "avoid"
     if "kan spises" in value:
         return "safe"
@@ -74,6 +111,7 @@ def parse_notice(source_html: str) -> tuple[list[dict], str]:
         if not municipality or not station or not status_text.strip():
             continue
         status_text = status_text.strip()
+        coordinates = STATION_COORDINATES.get(station)
         locations.append({
             "region": region,
             "municipality": municipality,
@@ -83,6 +121,8 @@ def parse_notice(source_html: str) -> tuple[list[dict], str]:
             "status_text": status_text,
             "sample_date": None,
             "valid_until": None,
+            "latitude": coordinates[0] if coordinates else None,
+            "longitude": coordinates[1] if coordinates else None,
             "source_id": source_ids[0],
         })
 
