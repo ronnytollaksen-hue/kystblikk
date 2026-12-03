@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="apple-touch-icon" sizes="180x180" href="kystblikk-icon-mask-180-v2.png">
+  <link rel="icon" href="kystblikk-icon-mask-192-v2.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#00131f">
+  <meta name="description" content="Kart og oversikt over Karmøy Sportsdykkerklubbs ryddeaksjoner.">
+  <title>Registrer nye data | Kystblikk</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgYjX8vZ7aTs=" crossorigin="">
+  <link rel="stylesheet" href="leaflet-fallback.css?v=20261201-3">
+  <link rel="stylesheet" href="styles.css?v=20261203-3">
+  <style>.cleanup-status[hidden], .cleanup-status-card[hidden] { display: none !important; }</style>
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="brand" href="index.html" aria-label="Kystblikk forside">
+      <span class="brand-mark" aria-hidden="true"><img src="kystblikk-icon-mask-512-v2.png" alt=""></span>
+      <span><strong>Kystblikk</strong><small>For Karmøy Sportsdykkerklubb</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Hovedmeny">
+      <a href="index.html">Dykk</a><a href="sjokart.html">Sjøkart</a><a href="redskapsfunn.html">Redskapsfunn</a><a class="active" href="ryddeaksjoner.html" aria-current="page">Ryddeaksjoner</a><a href="skjellsanking.html">Skjellsanking</a><a href="mine-steder.html">Mine steder</a>
+    </nav>
+    <div class="header-actions">
+      <a class="update-button" id="cleanup-header-status" href="ryddeaksjoner.html">Ryddeaksjoner</a>
+      <a class="update-button account-link" href="profil.html">Logg inn</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="subpage-hero page-hero page-hero--cleanup wrap" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">KLUBBAKSJONER</p>
+        <h1 id="page-title">Registrer nye data</h1>
+        <p class="lead">Registrer dato, sted, innsamlet vekt og GPS-posisjon for en ny ryddeaksjon.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#cleanup-form">Gå til registrering</a>
+          <a class="button secondary" href="ryddeaksjoner.html">Se ryddeaksjoner</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="cleanup-summary wrap" aria-labelledby="cleanup-summary-title">
+      <div class="section-heading"><div><p class="eyebrow">INNSAMLET</p><h2 id="cleanup-summary-title">Resultater</h2></div><p>År: <span id="summary-year-label">–</span></p></div>
+      <div class="cleanup-summary-grid">
+        <article><span>Årets tonn</span><strong id="summary-year-tonnes">–</strong><small>tonn</small></article>
+        <article><span>Alle års tonn</span><strong id="summary-all-tonnes">–</strong><small>tonn</small></article>
+      </div>
+    </section>
+
+    <section class="chart-layout cleanup-map-layout wrap" id="ryddekart" aria-labelledby="cleanup-map-title">
+      <div class="map-section-heading">
+        <div><p class="eyebrow">SJØKART</p><h2 id="cleanup-map-title">Ryddeaksjoner i kartet</h2></div>
+        <p><strong id="cleanup-visible-count">0</strong> aksjoner vises · siste aksjon <span id="cleanup-latest-date">–</span></p>
+      </div>
+      <form class="map-layer-panel" id="cleanup-map-layer-panel">
+        <fieldset class="map-layer-group">
+          <legend>Grunnkart</legend>
+          <div class="map-layer-options">
+            <label class="map-layer-choice"><input type="radio" name="cleanup-base-map" value="street" checked><span><strong>Sjøkart</strong><small>Gater og land</small></span></label>
+            <label class="map-layer-choice"><input type="radio" name="cleanup-base-map" value="satellite"><span><strong>Flyfoto HD</strong><small>Høy oppløsning</small></span></label>
+          </div>
+        </fieldset>
+        <fieldset class="map-layer-group map-overlay-group">
+          <legend>Vis i kartet</legend>
+          <div class="map-layer-options">
+            <label class="map-layer-choice compact"><input type="checkbox" id="cleanup-toggle-depth" checked><span><strong>Dybdekoter</strong><small>Konturer og dybdetall</small></span></label>
+            <label class="map-layer-choice compact"><input type="checkbox" id="cleanup-toggle-seamarks" checked><span><strong>Sjømerker</strong><small>OpenSeaMap</small></span></label>
+            <label class="map-layer-choice compact"><input type="checkbox" id="cleanup-toggle-actions" checked><span><strong>Ryddeaksjoner</strong><small>Lagrede kartpunkt</small></span></label>
+          </div>
+        </fieldset>
+        <label class="depth-opacity" for="cleanup-depth-opacity"><span>Dybdekoter: <strong id="cleanup-depth-opacity-value">75 %</strong></span><input id="cleanup-depth-opacity" type="range" min="20" max="100" step="5" value="75"></label>
+        <p class="map-caution">Samme kartlag som på Redskapsfunn. Trykk i kartet for å plassere eller flytte markøren for en ny aksjon.</p>
+      </form>
+      <div class="map-card chart-card cleanup-map-card">
+        <div id="cleanup-map" aria-label="Kart over ryddeaksjoner og valg av GPS-posisjon"></div>
+        <div class="cleanup-map-actions">
+          <button class="button secondary" id="cleanup-locate" type="button">Bruk min posisjon</button>
+          <p id="cleanup-location-hint" aria-live="polite">Trykk i kartet for å velge GPS-posisjon.</p>
+        </div>
+        <p class="chart-status" id="cleanup-map-status" aria-live="polite">Laster kart og ryddeaksjoner …</p>
+        <noscript><p class="map-message">JavaScript må være slått på for å vise kartet.</p></noscript>
+      </div>
+    </section>
+
+    <section class="cleanup-layout wrap" aria-labelledby="cleanup-register-title">
+      <div class="cleanup-form-column">
+        <form class="cleanup-form" id="cleanup-form">
+           <div><p class="eyebrow">NY REGISTRERING</p><h2 id="cleanup-register-title">Registrer ryddeaksjon</h2><p>Velg GPS-punkt i kartet, og fyll inn dato, sted og tonn. Klubb-PIN kontrolleres bare på serveren.</p></div>
+          <fieldset id="cleanup-fieldset" disabled>
+            <label for="cleanup-pin">Klubb-PIN <span>(4 siffer)</span><input id="cleanup-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="4" pattern="[0-9]{4}" required placeholder="••••"></label>
+            <div class="cleanup-field-grid">
+              <label for="cleanup-date">Dato<input id="cleanup-date" name="action_date" type="date" required></label>
+              <label for="cleanup-weight">Innsamlet vekt <span>(tonn)</span><input id="cleanup-weight" name="weight_tonnes" type="number" min="0.001" max="10000" step="0.001" inputmode="decimal" required></label>
+            </div>
+            <label for="cleanup-place">Sted<input id="cleanup-place" name="place_name" type="text" maxlength="120" required placeholder="For eksempel Kopervik havn"></label>
+            <div class="cleanup-location-field">
+              <span>GPS-posisjon</span>
+              <strong id="cleanup-selected-location">Ingen posisjon valgt</strong>
+              <button class="button secondary" id="cleanup-open-map" type="button">Velg eller flytt i kartet</button>
+            </div>
+            <input id="cleanup-latitude" name="latitude" type="hidden" required>
+            <input id="cleanup-longitude" name="longitude" type="hidden" required>
+            <button class="button primary" type="submit">Lagre ryddeaksjon</button>
+            <p class="form-message" id="cleanup-form-message" aria-live="polite"></p>
+          </fieldset>
+        </form>
+      </div>
+    </section>
+
+    <section class="cleanup-status wrap" aria-live="polite" hidden>
+      <div class="cleanup-status-card testing" id="cleanup-system-status" hidden><span class="source-dot testing"></span><div><strong>Kontrollerer sikker lagring</strong><p>Sjekker sentral database og tilgangskontroll.</p></div></div>
+    </section>
+  </main>
+
+  <footer class="wrap"><span>Kystblikk</span><span>Registrering krever klubbens PIN.</span></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="map-layers.js?v=20261201-8" defer></script>
+  <script src="cleanup-config.js?v=20261201-2"></script>
+  <script src="ryddeaksjoner.js?v=20261204-1" defer></script>
+  <script src="konto.js?v=20261202-1" defer></script>
+</body>
+</html>
