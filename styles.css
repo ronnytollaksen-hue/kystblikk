@@ -345,12 +345,14 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .subpage-hero { min-height: 150px; display: grid; padding: 25px 21px; border-radius: 20px; }
   .subpage-hero h1 { font-size: 2.7rem; }
   .chart-layout { gap: 10px; padding-bottom: 38px; }
-  .map-layer-panel { display: grid; gap: 12px; padding: 13px; border-radius: 15px; }
-  .map-layer-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-  .map-overlay-group .map-layer-options { grid-template-columns: 1fr; }
-  .map-layer-choice { min-height: 47px; padding: 8px 9px; }
-  .depth-opacity { width: 100%; }
-  .map-caution { font-size: .68rem; }
+  .map-layer-panel { display: grid; gap: 8px; padding: 10px; border-radius: 15px; }
+  .map-layer-group legend { margin-bottom: 4px; font-size: .66rem; }
+  .map-layer-options { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding-bottom: 3px; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  .map-layer-choice, .map-layer-choice.compact { flex: 0 0 auto; min-height: 44px; padding: 7px 9px; gap: 7px; border-radius: 10px; }
+  .map-layer-choice small { display: none; }
+  .depth-opacity { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr) minmax(100px, 40%); align-items: center; gap: 8px; }
+  .depth-opacity input { min-width: 0; }
+  .map-caution { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; font-size: .66rem; }
   .chart-card { min-height: 0; border-radius: 16px; }
   #sea-map, .gear-chart-layout #map { height: min(68vh, 620px); min-height: 500px; }
   .map-section-heading { display: grid; gap: 6px; }
