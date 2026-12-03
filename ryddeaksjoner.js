@@ -176,12 +176,7 @@
         banner.querySelector('p').textContent = message;
       }
     }
-    if (header) {
-      header.hidden = false;
-      header.style.removeProperty('display');
-      header.className = `data-status ${kind === 'ok' ? 'ok' : kind === 'error' ? 'error' : ''}`;
-      header.querySelector('span').textContent = kind === 'ok' ? 'Sikker lagring' : kind === 'error' ? 'Ikke aktivert' : 'Kontrollerer lagring';
-    }
+    // Header is a stable navigation link to the dedicated registration page.
   }
 
   function renderSummary(summary) {
@@ -215,6 +210,11 @@
     setText('#cleanup-visible-count', String(mapState.actions.length));
     const latest = mapState.actions.slice().sort((a, b) => b.action_date.localeCompare(a.action_date))[0];
     setText('#cleanup-latest-date', latest ? dateFormat.format(new Date(`${latest.action_date}T12:00:00Z`)) : '–');
+    if (mapState.map && mapState.actions.length && !options.focus) {
+      const points = mapState.actions.map((action) => [action.latitude, action.longitude]);
+      const bounds = L.latLngBounds(points);
+      mapState.map.fitBounds(bounds, { padding: [36, 36], maxZoom: mapState.actions.length === 1 ? 13 : 14 });
+    }
     if (options.focus && mapState.map) {
       mapState.map.flyTo([options.focus.latitude, options.focus.longitude], 15, { duration: .7 });
       const match = [...mapState.actionLayer.getLayers()].find((layer) => {
@@ -343,35 +343,37 @@
     const fieldset = document.querySelector('#cleanup-fieldset');
     const message = document.querySelector('#cleanup-form-message');
     const config = window.KYSTBLIKK_CLEANUP_CONFIG || {};
-    document.querySelector('#cleanup-date').value = new Date().toISOString().slice(0, 10);
+    const dateInput = document.querySelector('#cleanup-date');
+    if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
     initMap();
-    document.querySelector('#cleanup-locate').addEventListener('click', locate);
-    document.querySelector('#cleanup-open-map').addEventListener('click', () => {
-      document.querySelector('#ryddekart').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    document.querySelector('#cleanup-locate')?.addEventListener('click', locate);
+    document.querySelector('#cleanup-open-map')?.addEventListener('click', () => {
+      document.querySelector('#ryddekart')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       window.setTimeout(() => mapState.map?.invalidateSize({ pan: false }), 350);
     });
 
     if (!configurationValid(config)) {
-      fieldset.disabled = true;
-      setStatus('error', 'Kartet er klart, men serverfunksjonen og sentral lagring er ikke slutt-testet. Registrering og lagrede aksjoner er derfor ikke aktivert.');
+      if (fieldset) fieldset.disabled = true;
+      if (form) setStatus('error', 'Kartet er klart, men serverfunksjonen og sentral lagring er ikke slutt-testet. Registrering og lagrede aksjoner er derfor ikke aktivert.');
       return;
     }
 
-    setStatus('testing', 'Tester offentlig kartdata, statistikk og sikker servertilkobling …');
+    if (form) setStatus('testing', 'Tester offentlig kartdata, statistikk og sikker servertilkobling …');
     try {
       const state = await fetchState(config);
       renderSummary(state.summary);
       renderActions(state.actions);
-      fieldset.disabled = false;
-      setStatus('ok', 'Kartpunkter og statistikk lastes sentralt. PIN kontrolleres bare på serveren.');
-      setText('#cleanup-map-status', `${state.actions.length} lagrede ryddeaksjoner vises. Trykk i kartet for å velge en ny GPS-posisjon.`);
+      if (fieldset) fieldset.disabled = false;
+      if (form) setStatus('ok', 'Kartpunkter og statistikk lastes sentralt. PIN kontrolleres bare på serveren.');
+      setText('#cleanup-map-status', `${state.actions.length} lagrede ryddeaksjoner vises.${form ? ' Trykk i kartet for å velge en ny GPS-posisjon.' : ''}`);
     } catch (error) {
-      fieldset.disabled = true;
-      setStatus('error', `Sikker lagring kunne ikke bekreftes: ${error.message}`);
+      if (fieldset) fieldset.disabled = true;
+      if (form) setStatus('error', `Sikker lagring kunne ikke bekreftes: ${error.message}`);
       setText('#cleanup-map-status', 'Lagrede ryddeaksjoner kunne ikke lastes. Kartlagene kan fortsatt brukes.');
       return;
     }
 
+    if (!form || !fieldset || !message) return;
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const result = validateAction(formData(form));
