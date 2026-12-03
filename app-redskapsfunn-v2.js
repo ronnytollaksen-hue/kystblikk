@@ -78,8 +78,8 @@ function yearColor(value) {
 function updateSummary() {
   const current = currentYearFeatures();
   const year = state.status?.current_year || new Date().getFullYear();
-  const currentCount = state.yearCounts.get(Number(year)) ?? current.length;
-  $('#year-count').textContent = formatNumber.format(currentCount);
+  const currentCount = state.yearCounts.get(Number(year));
+  $('#year-count').textContent = Number.isFinite(currentCount) ? formatNumber.format(currentCount) : '–';
   $('#year-label').textContent = `Redskaper funnet i ${year}`;
   const latest = current.map((f) => asDate(f.properties.foundDate)).filter(Boolean).sort((a,b) => b-a)[0];
   $('#latest-date').textContent = latest ? formatDate.format(latest) : 'Ikke oppgitt';
@@ -94,7 +94,7 @@ function updateBodycount() {
 }
 
 function renderBodycount() {
-  const years = availableYears();
+  const years = [...state.yearCounts.keys()].sort((a, b) => b - a);
   state.selectedCountYears = new Set(years);
   const controls = $('#bodycount-years');
   controls.innerHTML = years.map((year) => `<label class="year-choice">
@@ -348,42 +348,74 @@ function gearEndpoint(config) {
   return `${config.supabaseUrl}/functions/v1/${config.functionName}`;
 }
 
-async function fetchGearData(config, fetcher = fetch) {
+async function fetchGearData(config, view, fetcher = fetch) {
   if (!gearConfigurationValid(config)) throw new Error('Supabase-oppsettet for Redskapsfunn er ugyldig');
-  const response = await fetcher(gearEndpoint(config), {
+  if (!['counts', 'map'].includes(view)) throw new Error('Ukjent Redskapsfunn-visning');
+  const url = new URL(gearEndpoint(config));
+  url.searchParams.set('view', view);
+  const response = await fetcher(url.toString(), {
     method: 'GET', headers: { Accept: 'application/json' }, cache: 'default', credentials: 'omit'
   });
   const text = await response.text();
   let data = {};
   try { data = text ? JSON.parse(text) : {}; } catch (_) { throw new Error('Supabase svarte med ugyldige data'); }
   if (!response.ok) throw new Error(data.message || `HTTP ${response.status}`);
-  if (!Array.isArray(data.features) || !Array.isArray(data.year_counts)) {
-    throw new Error('Supabase-svaret mangler kartfunn eller årstellinger');
-  }
+  const valid = view === 'counts'
+    ? Array.isArray(data.year_counts)
+    : Array.isArray(data.features);
+  if (!valid) throw new Error(view === 'counts'
+    ? 'Supabase-svaret mangler årstellinger'
+    : 'Supabase-svaret mangler kartfunn');
   return data;
 }
 
 async function load() {
   bindLatest();
-  try {
-    const data = await fetchGearData(window.KYSTBLIKK_GEAR_CONFIG);
+  const config = window.KYSTBLIKK_GEAR_CONFIG;
+  const countRequest = fetchGearData(config, 'counts')
+    .then((data) => ({ data }), (error) => ({ error }));
+  const mapRequest = fetchGearData(config, 'map')
+    .then((data) => ({ data }), (error) => ({ error }));
+
+  const countResult = await countRequest;
+  if (countResult.error) {
+    console.error(countResult.error);
+    state.yearCounts = new Map();
+    state.status = { current_year: new Date().getFullYear(), generated_at: null };
+    updateSummary();
+    renderBodycount();
+    setStatus('loading', 'Henter kartfunn …');
+  } else {
+    const countData = countResult.data;
     state.status = {
-      current_year: Number(data.current_year) || new Date().getFullYear(),
-      generated_at: data.generated_at || null
+      current_year: Number(countData.current_year) || new Date().getFullYear(),
+      generated_at: countData.generated_at || null
     };
-    state.features = uniqueFeatures(data.features);
-    state.yearCounts = new Map(data.year_counts
+    state.yearCounts = new Map(countData.year_counts
       .map((row) => [Number(row.year), Number(row.total)])
       .filter(([year, total]) => Number.isInteger(year) && Number.isFinite(total) && total >= 0));
-    if (!state.features.length || !state.yearCounts.size) throw new Error('Supabase returnerte ingen KSDK-data');
     buildYearColors();
     updateSummary();
     renderBodycount();
+    setStatus('loading', 'Årstelling lastet · henter kartfunn …');
+  }
+
+  try {
+    const mapResult = await mapRequest;
+    if (mapResult.error) throw mapResult.error;
+    const mapData = mapResult.data;
+    state.features = uniqueFeatures(mapData.features);
+    if (!state.features.length) throw new Error('Supabase returnerte ingen kartfunn');
+    if (mapData.current_year) state.status.current_year = Number(mapData.current_year);
+    if (mapData.generated_at) state.status.generated_at = mapData.generated_at;
+    buildYearColors();
+    updateSummary();
     renderYearFilters();
     renderLatest();
     initMap();
     const years = availableYears();
-    setStatus('ok', `${formatNumber.format(state.features.length)} funn fordelt på ${formatNumber.format(years.length)} år`);
+    const countNote = countResult.error ? ' · årstelling utilgjengelig' : '';
+    setStatus('ok', `${formatNumber.format(state.features.length)} funn fordelt på ${formatNumber.format(years.length)} år${countNote}`);
   } catch (error) {
     console.error(error);
     setStatus('error', 'Data utilgjengelig');
@@ -391,5 +423,4 @@ async function load() {
     $('#latest-list').innerHTML = '<p class="sr-error">Dataene kunne ikke lastes. Prøv igjen senere.</p>';
   }
 }
-
 document.addEventListener('DOMContentLoaded', load);
