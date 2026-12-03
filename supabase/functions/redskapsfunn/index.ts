@@ -190,12 +190,12 @@ function addCount(target: Map<number, number>, year: number, total: number) {
   }
 }
 
-function yearCounts(rows: Row[], features: Feature[]): { year: number; total: number }[] {
+function yearCounts(rows: Row[]): { year: number; total: number }[] {
   const filtered = rows.filter(isKsdk);
   const numericYearColumns = new Map<number, number>();
   for (const row of filtered) {
     for (const [key, value] of Object.entries(row)) {
-      if (/^20\d{2}$/.test(key)) addCount(numericYearColumns, Number(key), numberValue(value) ?? 0);
+      if (/^20\\d{2}$/.test(key)) addCount(numericYearColumns, Number(key), numberValue(value) ?? 0);
     }
   }
   if (numericYearColumns.size) {
@@ -217,28 +217,24 @@ function yearCounts(rows: Row[], features: Feature[]): { year: number; total: nu
     groups.set(year, group);
   }
 
-  const result = [...groups].map(([year, values]) => {
+  return [...groups].map(([year, values]) => {
     const total = values.explicit.length
       ? Math.max(...values.explicit)
       : values.pivot.length
         ? Math.max(...values.pivot)
         : values.scalar.reduce((sum, value) => sum + value, 0);
     return { year, total };
-  }).filter((row) => row.total >= 0);
-
-  // Defensive fallback for an older count table that has no year column.
-  // The finds table remains the authoritative fallback and is still Supabase data.
-  if (!result.length) {
-    const derived = new Map<number, number>();
-    for (const feature of features) addCount(derived, Number(feature.properties.year), 1);
-    return [...derived].map(([year, total]) => ({ year, total })).sort((a, b) => b.year - a.year);
-  }
-  return result.sort((a, b) => b.year - a.year);
+  }).filter((row) => row.total >= 0).sort((a, b) => b.year - a.year);
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
   if (req.method !== "GET") return reply({ message: "Metoden er ikke tillatt" }, 405);
+
+  const view = new URL(req.url).searchParams.get("view");
+  if (view !== "counts" && view !== "map") {
+    return reply({ message: "Bruk view=counts eller view=map" }, 400);
+  }
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -247,28 +243,37 @@ Deno.serve(async (req) => {
     const client = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const [findRows, countRows] = await Promise.all([
-      readAll(client, "fiskeridir_gear_finds"),
-      readAll(client, "fiskeridir_club_gear_counts"),
-    ]);
+    const generatedAt = new Date().toISOString();
+    const currentYear = new Date().getUTCFullYear();
+
+    if (view === "counts") {
+      const countRows = await readAll(client, "fiskeridir_club_gear_counts");
+      const counts = yearCounts(countRows);
+      if (!counts.length) throw new Error("Ingen årstellinger i fiskeridir_club_gear_counts");
+      return reply({
+        generated_at: generatedAt,
+        current_year: currentYear,
+        year_counts: counts,
+        source_table: "fiskeridir_club_gear_counts",
+      });
+    }
+
+    const findRows = await readAll(client, "fiskeridir_gear_finds");
     const unique = new Map<string, Feature>();
     for (const row of findRows) {
       const feature = featureFromRow(row);
       if (feature && !unique.has(feature.id)) unique.set(feature.id, feature);
     }
     const features = [...unique.values()];
-    const counts = yearCounts(countRows, features);
     if (!features.length) throw new Error("Ingen gyldige KSDK-funn i fiskeridir_gear_finds");
-    if (!counts.length) throw new Error("Ingen årstellinger i fiskeridir_club_gear_counts");
     return reply({
-      generated_at: new Date().toISOString(),
-      current_year: new Date().getUTCFullYear(),
+      generated_at: generatedAt,
+      current_year: currentYear,
       features,
-      year_counts: counts,
-      source_tables: ["fiskeridir_gear_finds", "fiskeridir_club_gear_counts"],
+      source_table: "fiskeridir_gear_finds",
     });
   } catch (error) {
     console.error(error);
-    return reply({ message: "Redskapsfunn kunne ikke lastes fra Supabase" }, 500);
+    return reply({ message: `Redskapsfunn (${view}) kunne ikke lastes fra Supabase` }, 500);
   }
 });
