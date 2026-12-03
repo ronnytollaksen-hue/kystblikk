@@ -351,7 +351,7 @@ function gearEndpoint(config) {
 async function fetchGearData(config, fetcher = fetch) {
   if (!gearConfigurationValid(config)) throw new Error('Supabase-oppsettet for Redskapsfunn er ugyldig');
   const response = await fetcher(gearEndpoint(config), {
-    method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'omit'
+    method: 'GET', headers: { Accept: 'application/json' }, cache: 'default', credentials: 'omit'
   });
   const text = await response.text();
   let data = {};
