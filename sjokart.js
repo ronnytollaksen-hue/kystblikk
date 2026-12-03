@@ -18,10 +18,20 @@ function escapeHtml(value) {
   return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
 }
 function readPlaces() {
+  if (window.KystblikkPlaces) return window.KystblikkPlaces.read().filter((place) => Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lon)));
   try {
     const places = JSON.parse(localStorage.getItem(PLACES_KEY));
     return Array.isArray(places) ? places.filter((place) => Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lon))) : [];
   } catch (_) { return []; }
+}
+function renderSavedPlaces() {
+  if (!map || !placeLayer) return;
+  placeLayer.clearLayers();
+  readPlaces().forEach((place) => {
+    L.circleMarker([place.lat, place.lon], { radius: 8, color: '#002231', weight: 2, fillColor: '#64edc8', fillOpacity: .95 })
+      .bindPopup(`<strong>${escapeHtml(place.name || 'Lagret sted')}</strong><br>${Number(place.lat).toFixed(5)}, ${Number(place.lon).toFixed(5)}`)
+      .addTo(placeLayer);
+  });
 }
 function queryLocation(search = location.search) {
   const params = new URLSearchParams(search);
@@ -124,7 +134,8 @@ function bindExternalLayerControls(baseLayers) {
     $('#depth-opacity-value').textContent = `${opacity.value} %`;
   });
 }
-function initializeMap() {
+async function initializeMap() {
+  await window.KystblikkPlaces?.ready();
   if (!window.L || !window.KystblikkMapLayers) {
     $('#sea-map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes.</p>';
     $('#chart-status').textContent = 'Kartet er utilgjengelig';
@@ -149,12 +160,7 @@ function initializeMap() {
   seamarkLayer = monitorLayer(sharedLayers.seamarks, 'seamarks').addTo(map);
 
   placeLayer = L.layerGroup().addTo(map);
-  const places = readPlaces();
-  places.forEach((place) => {
-    L.circleMarker([place.lat, place.lon], { radius: 8, color: '#002231', weight: 2, fillColor: '#64edc8', fillOpacity: .95 })
-      .bindPopup(`<strong>${escapeHtml(place.name || 'Lagret sted')}</strong><br>${Number(place.lat).toFixed(5)}, ${Number(place.lon).toFixed(5)}`)
-      .addTo(placeLayer);
-  });
+  renderSavedPlaces();
   bindExternalLayerControls(baseLayers);
 
   if (selectedLocation) {
@@ -178,5 +184,6 @@ function locate() {
 }
 
 document.addEventListener('DOMContentLoaded', () => { initializeMap(); $('#locate-map').addEventListener('click', locate); });
+document.addEventListener('kystblikk-places-updated', renderSavedPlaces);
 
 if (typeof module !== 'undefined') module.exports = { sourceState, updateSourceStatus, queryLocation };
