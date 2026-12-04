@@ -40,14 +40,14 @@
       latitude: parseDecimal(input.latitude),
       longitude: parseDecimal(input.longitude)
     };
-    const pin = String(input.pin || '').trim();
+    const registrationToken = String(input.registration_token || '').trim();
     const errors = [];
-    if (!/^\d{4}$/.test(pin)) errors.push('PIN-koden må ha fire siffer.');
+    if (!registrationToken) errors.push('Registreringstilgangen mangler. Gå tilbake og åpne registreringen på nytt.');
     if (!validDate(action.action_date)) errors.push('Velg en gyldig dato.');
     if (!action.place_name || action.place_name.length > 120) errors.push('Skriv inn et sted på maksimalt 120 tegn.');
     if (!Number.isFinite(action.weight_tonnes) || action.weight_tonnes <= 0 || action.weight_tonnes > 10000) errors.push('Vekt må være mellom 0 og 10 000 tonn.');
     if (!validCoordinates(action.latitude, action.longitude)) errors.push('Velg GPS-posisjon ved å trykke i kartet.');
-    return { valid: errors.length === 0, errors, pin, value: action };
+    return { valid: errors.length === 0, errors, registrationToken, value: action };
   }
 
   function normalizeSummary(rows, year = new Date().getFullYear()) {
@@ -121,7 +121,7 @@
 
   async function registerAction(config, payload, fetcher = fetch) {
     const body = {
-      pin: payload.pin,
+      registration_token: payload.registration_token,
       dato: payload.action_date,
       sted: payload.place_name,
       latitude: payload.latitude,
@@ -139,6 +139,25 @@
       throw error;
     }
     return data;
+  }
+
+  async function authorizeRegistration(config, pin, fetcher = fetch) {
+    const response = await fetcher(endpoint(config), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'authorize', pin }),
+      cache: 'no-store',
+      credentials: 'omit'
+    });
+    const data = await readJson(response);
+    if (!response.ok) {
+      const error = new Error(data.message || `HTTP ${response.status}`);
+      error.status = response.status;
+      error.retryAfter = Number(response.headers.get('Retry-After') || 0);
+      throw error;
+    }
+    if (!data.registration_token) throw new Error('Serveren svarte uten registreringstilgang.');
+    return data.registration_token;
   }
 
   function escapeHtml(value) {
@@ -338,11 +357,66 @@
     }
   }
 
+  function bindRegistrationGate(config) {
+    const dialog = document.querySelector('#cleanup-pin-dialog');
+    const form = document.querySelector('#cleanup-pin-form');
+    if (!dialog || !form) return;
+
+    document.querySelectorAll('[data-register-gate]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        form.reset();
+        const message = document.querySelector('#cleanup-pin-message');
+        if (message) { message.className = 'form-message'; message.textContent = ''; }
+        dialog.showModal();
+        document.querySelector('#cleanup-gate-pin')?.focus();
+      });
+    });
+    document.querySelector('#cleanup-pin-cancel')?.addEventListener('click', () => dialog.close());
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const pinInput = document.querySelector('#cleanup-gate-pin');
+      const message = document.querySelector('#cleanup-pin-message');
+      const submit = document.querySelector('#cleanup-pin-submit');
+      if (!form.reportValidity()) return;
+      submit.disabled = true;
+      message.className = 'form-message';
+      message.textContent = 'Kontrollerer kode sikkert …';
+      try {
+        const token = await authorizeRegistration(config, pinInput.value);
+        pinInput.value = '';
+        window.location.assign(`registrer-ryddeaksjon.html#registration=${encodeURIComponent(token)}`);
+      } catch (error) {
+        message.className = 'form-message error';
+        if (error.status === 429) {
+          const minutes = error.retryAfter ? Math.max(1, Math.ceil(error.retryAfter / 60)) : 15;
+          message.textContent = `Ugyldig kode eller for mange forsøk. Prøv igjen om omtrent ${minutes} minutter.`;
+        } else {
+          message.textContent = `Koden kunne ikke kontrolleres: ${error.message}`;
+        }
+        pinInput.value = '';
+        pinInput.focus();
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
+  function consumeRegistrationToken() {
+    const match = window.location.hash.match(/^#registration=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
+    if (!match) return '';
+    const token = match[1];
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    return token;
+  }
+
   async function init() {
     const form = document.querySelector('#cleanup-form');
     const fieldset = document.querySelector('#cleanup-fieldset');
     const message = document.querySelector('#cleanup-form-message');
     const config = window.KYSTBLIKK_CLEANUP_CONFIG || {};
+    const registrationToken = consumeRegistrationToken();
+    bindRegistrationGate(config);
     const dateInput = document.querySelector('#cleanup-date');
     if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
     initMap();
@@ -358,13 +432,18 @@
       return;
     }
 
-    if (form) setStatus('testing', 'Tester offentlig kartdata, statistikk og sikker servertilkobling …');
+    if (form) setStatus(registrationToken ? 'testing' : 'error', registrationToken
+      ? 'Kontrollerer tilgang til registrering …'
+      : 'Åpne registreringen fra Ryddeaksjoner og skriv inn klubbens kode først.');
     try {
       const state = await fetchState(config);
       renderSummary(state.summary);
       renderActions(state.actions);
-      if (fieldset) fieldset.disabled = false;
-      if (form) setStatus('ok', 'Kartpunkter og statistikk lastes sentralt. PIN kontrolleres bare på serveren.');
+      if (fieldset) fieldset.disabled = !registrationToken;
+      const tokenInput = document.querySelector('#cleanup-registration-token');
+      if (tokenInput) tokenInput.value = registrationToken;
+      if (form && registrationToken) setStatus('ok', 'Kartpunkter og statistikk er lastet. Registreringstilgangen kontrolleres på serveren.');
+      if (form && !registrationToken) setStatus('error', 'Åpne registreringen fra Ryddeaksjoner og skriv inn klubbens kode først.');
       setText('#cleanup-map-status', `${state.actions.length} lagrede ryddeaksjoner vises.${form ? ' Trykk i kartet for å velge en ny GPS-posisjon.' : ''}`);
     } catch (error) {
       if (fieldset) fieldset.disabled = true;
@@ -385,9 +464,9 @@
       const submit = form.querySelector('button[type="submit"]');
       submit.disabled = true;
       message.className = 'form-message';
-      message.textContent = 'Kontrollerer PIN og lagrer GPS-posisjon …';
+      message.textContent = 'Kontrollerer registreringstilgang og lagrer GPS-posisjon …';
       try {
-        await registerAction(config, { pin: result.pin, ...result.value });
+        await registerAction(config, { registration_token: result.registrationToken, ...result.value });
         const state = await fetchState(config);
         renderSummary(state.summary);
         renderActions(state.actions, { focus: result.value });
@@ -402,19 +481,20 @@
           const minutes = error.retryAfter ? Math.max(1, Math.ceil(error.retryAfter / 60)) : 15;
           message.textContent = `For mange feil PIN-forsøk. Prøv igjen om omtrent ${minutes} minutter.`;
         } else if (error.status === 401) {
-          message.textContent = 'Feil PIN-kode. Ryddeaksjonen ble ikke lagret.';
+          message.textContent = 'Registreringstilgangen er utløpt eller ugyldig. Gå tilbake til Ryddeaksjoner og åpne registreringen på nytt.';
         } else {
           message.textContent = `Ryddeaksjonen ble ikke lagret: ${error.message}`;
         }
       } finally {
         submit.disabled = false;
-        document.querySelector('#cleanup-pin').value = '';
+        const tokenInput = document.querySelector('#cleanup-registration-token');
+        if (tokenInput) tokenInput.value = '';
       }
     });
   }
 
   if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', init);
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { parseDecimal, validDate, validCoordinates, validateAction, normalizeSummary, normalizeActions, configurationValid, fetchState, fetchSummary, fetchActions, registerAction, setStatus };
+    module.exports = { parseDecimal, validDate, validCoordinates, validateAction, normalizeSummary, normalizeActions, configurationValid, fetchState, fetchSummary, fetchActions, registerAction, authorizeRegistration, setStatus };
   }
 })();
