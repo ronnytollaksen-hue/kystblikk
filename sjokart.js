@@ -170,7 +170,7 @@ function initializeMap() {
     { name: 'Haraldshaugen, Haugesund', lat: 59.42775, lon: 5.25854, url: 'https://www.hhcamping.com/webcamera', source: 'Haraldshaugen Camping' },
     { name: 'Skudeneshavn, Karmøy', lat: 59.148733, lon: 5.2569, url: 'https://www.4280skudeneshavn.no/image.jpg', source: 'Skudeneshavn · direkte kamerabilde' },
     { name: 'Vigane, Karmøy', lat: 59.333, lon: 5.185, url: 'https://www.ventusky.com/webcam-845848094', source: 'Ventusky' },
-    { name: 'Syre, Karmøy', lat: 59.15056, lon: 5.21278, url: 'http://syrebaatforening.no/sbf/webcam/', source: 'Syre Båtforening' },
+    { name: 'Syre, Karmøy', lat: 59.15056, lon: 5.21278, url: 'http://79.161.177.154:8001/view/view.shtml?id=11380&imagepath=%2Fmjpg%2Fvideo.mjpg%3Fcamera%3D1&size=1', source: 'Syre Båtforening · direkte livevisning' },
     { name: 'Hervik havn, Tysvær', lat: 59.32583, lon: 5.60458, url: 'https://rtsp.me/embed/kriY4fE9/', source: 'Hervik Camping · direkte kameravisning' },
     { name: 'Vikedal båthavn, Vindafjord', lat: 59.498, lon: 5.906, url: 'https://vikedal-baathavn.no/assets/images/webkamera/webcam.jpg', source: 'Vikedal Båthavn · direkte kamerabilde' },
     { name: 'Kulleseidkanalen, Bømlo', lat: 59.7423, lon: 5.2359, url: 'https://www.kulleseidkanalen.no/wp-content/uploads/2022/02/snap.jpeg', source: 'Kulleseidkanalen · direkte kamerabilde' },
