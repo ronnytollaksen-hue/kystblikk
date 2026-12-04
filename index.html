@@ -11,7 +11,7 @@
   <title>Dykk | Kystblikk</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgqL5xjMZgYjX8vZ7aTs=" crossorigin="">
   <link rel="stylesheet" href="leaflet-fallback.css?v=20261201-3">
-  <link rel="stylesheet" href="styles.css?v=20261204-7">
+  <link rel="stylesheet" href="styles.css?v=20261204-8">
 </head>
 <body>
   <header class="site-header wrap">
@@ -118,15 +118,14 @@
         <fieldset class="map-layer-group">
           <legend>Grunnkart</legend>
           <div class="map-layer-options">
-            <label class="map-layer-choice"><input type="radio" name="location-base-map" value="street" checked><span><strong>Sjøkart</strong><small>Gater og land</small></span></label>
-            <label class="map-layer-choice"><input type="radio" name="location-base-map" value="satellite"><span><strong>Flyfoto HD</strong><small>Høy oppløsning</small></span></label>
+            <label class="map-layer-choice"><input type="radio" name="location-base-map" value="street" checked><span><strong>Sjøkart</strong></span></label>
+            <label class="map-layer-choice"><input type="radio" name="location-base-map" value="satellite"><span><strong>Flyfoto HD</strong></span></label>
           </div>
         </fieldset>
         <fieldset class="map-layer-group map-overlay-group">
           <legend>Vis i kartet</legend>
           <div class="map-layer-options">
-            <label class="map-layer-choice compact"><input type="checkbox" id="location-toggle-depth" checked><span><strong>Dybdekoter</strong><small>Konturer og dybdetall</small></span></label>
-            <label class="map-layer-choice compact"><input type="checkbox" id="location-toggle-seamarks" checked><span><strong>Sjømerker</strong><small>OpenSeaMap</small></span></label>
+            <label class="map-layer-choice compact"><input type="checkbox" id="location-toggle-depth" checked><span><strong>Dybdekoter</strong></span></label>
           </div>
         </fieldset>
         <label class="depth-opacity" for="location-depth-opacity"><span>Dybdekoter: <strong id="location-depth-opacity-value">75 %</strong></span><input id="location-depth-opacity" type="range" min="20" max="100" step="5" value="75"></label>
@@ -188,7 +187,7 @@
 
   <footer class="wrap"><span>Kystblikk</span><span>Planlegging erstatter ikke lokal risikovurdering og dykkeledelse.</span></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="map-layers.js?v=20261201-8" defer></script>
+  <script src="map-layers.js?v=20261204-9" defer></script>
   <script src="supabase-config.js?v=20261203-2" defer></script>
   <script src="dashboard.js?v=20261204-4" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
