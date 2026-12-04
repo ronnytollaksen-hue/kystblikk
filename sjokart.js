@@ -263,9 +263,14 @@ function createWindOverlay() {
     const height = canvas.clientHeight;
     const elapsed = lastFrame ? Math.min((timestamp - lastFrame) / 1000, .05) : 0;
     lastFrame = timestamp;
-    context.fillStyle = 'rgba(0, 19, 31, .075)';
+    // Fade only the existing particle trails; never paint a dark film over the map.
+    context.globalCompositeOperation = 'destination-in';
+    context.globalAlpha = .965;
+    context.fillStyle = '#000';
     context.fillRect(0, 0, width, height);
-    context.lineWidth = 1.6;
+    context.globalCompositeOperation = 'source-over';
+    context.globalAlpha = 1;
+    context.lineWidth = 2;
     particles.forEach((particle) => {
       const latlng = map.containerPointToLatLng([particle.x, particle.y]);
       const wind = latlng && sample(latlng.lat, latlng.lng);
@@ -274,7 +279,7 @@ function createWindOverlay() {
         return;
       }
       const metersPerPixel = 40075016.686 * Math.max(.12, Math.cos(latlng.lat * Math.PI / 180)) / (256 * (2 ** map.getZoom()));
-      const scale = elapsed * 42 / Math.max(1, metersPerPixel);
+      const scale = elapsed * 120 / Math.max(1, metersPerPixel);
       const nextX = particle.x + wind.east * scale;
       const nextY = particle.y - wind.north * scale;
       context.strokeStyle = windColor(wind.speed);
