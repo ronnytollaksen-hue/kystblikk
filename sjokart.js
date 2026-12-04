@@ -154,7 +154,7 @@ function createWindOverlay() {
   const context = canvas.getContext('2d');
   const status = $('#wind-layer-status');
   const legend = $('#wind-legend');
-  const particleCount = 520;
+  const baseParticleCount = 360;
   let enabled = false;
   let animationFrame = 0;
   let refreshTimer = 0;
@@ -181,12 +181,18 @@ function createWindOverlay() {
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       fieldContext.clearRect(0, 0, rect.width, rect.height);
       context.clearRect(0, 0, rect.width, rect.height);
-      particles = Array.from({ length: particleCount }, () => makeParticle(rect.width, rect.height));
+      syncParticleCount(rect.width, rect.height);
       drawWindField();
     }
   }
   function makeParticle(width = canvas.clientWidth, height = canvas.clientHeight) {
     return { x: Math.random() * Math.max(1, width), y: Math.random() * Math.max(1, height), age: Math.random() * 120 };
+  }
+  function syncParticleCount(width = canvas.clientWidth, height = canvas.clientHeight) {
+    const zoomSteps = Math.max(0, map.getZoom() - 8);
+    const target = Math.max(64, Math.round(baseParticleCount * (0.82 ** zoomSteps)));
+    if (particles.length > target) particles.length = target;
+    while (particles.length < target) particles.push(makeParticle(width, height));
   }
   function updateStatus(message, error = false) {
     status.textContent = message;
@@ -314,8 +320,9 @@ function createWindOverlay() {
         Object.assign(particle, makeParticle(width, height));
         return;
       }
-      const metersPerPixel = 40075016.686 * Math.max(.12, Math.cos(latlng.lat * Math.PI / 180)) / (256 * (2 ** map.getZoom()));
-      const scale = elapsed * 175 / Math.max(1, metersPerPixel);
+      // Keep the animation calm at low wind and consistent on screen at any zoom.
+      // The square-root response still makes stronger wind visibly move faster.
+      const scale = elapsed * 2 / Math.sqrt(Math.max(.1, wind.speed));
       const nextX = particle.x + wind.east * scale;
       const nextY = particle.y - wind.north * scale;
       context.strokeStyle = 'rgba(255,255,255,.94)';
@@ -370,6 +377,7 @@ function createWindOverlay() {
   }
   map.on('moveend zoomend', () => {
     if (!enabled) return;
+    syncParticleCount();
     drawWindField();
     loadWind(false);
   });
