@@ -348,9 +348,10 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .chart-layout { gap: 10px; padding-bottom: 38px; }
   .map-layer-panel { display: grid; gap: 8px; padding: 10px; border-radius: 15px; }
   .map-layer-group legend { margin-bottom: 4px; font-size: .66rem; }
-  .map-layer-options { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding-bottom: 3px; overscroll-behavior-inline: contain; scrollbar-width: thin; }
-  .map-layer-choice, .map-layer-choice.compact { flex: 0 0 auto; min-height: 44px; padding: 7px 9px; gap: 7px; border-radius: 10px; }
+  .map-layer-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow: visible; padding-bottom: 0; }
+  .map-layer-choice, .map-layer-choice.compact { width: 100%; min-width: 0; min-height: 44px; padding: 7px 9px; gap: 7px; border-radius: 10px; }
   .map-layer-choice small { display: none; }
+  .map-layer-choice strong { overflow-wrap: anywhere; }
   .depth-opacity { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr) minmax(100px, 40%); align-items: center; gap: 8px; }
   .depth-opacity input { min-width: 0; }
   .map-caution { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; font-size: .66rem; }
