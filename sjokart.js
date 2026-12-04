@@ -7,6 +7,8 @@ let activeBaseLayer;
 let depthLayer;
 let seamarkLayer;
 let placeLayer;
+let webcamLayer;
+let webcamBoundsFitted = false;
 
 const sourceState = {
   base: { label: 'Grunnkart', loaded: false, finished: false, errors: 0 },
@@ -114,6 +116,13 @@ function bindExternalLayerControls(baseLayers) {
     if (target.id === 'toggle-depth') setLayerVisible(depthLayer, target.checked);
     if (target.id === 'toggle-seamarks') setLayerVisible(seamarkLayer, target.checked);
     if (target.id === 'toggle-places') setLayerVisible(placeLayer, target.checked);
+    if (target.id === 'toggle-webcams') {
+      setLayerVisible(webcamLayer, target.checked);
+      if (target.checked && !webcamBoundsFitted && webcamLayer.getLayers().length) {
+        map.fitBounds(webcamLayer.getBounds().pad(0.12), { maxZoom: 10 });
+        webcamBoundsFitted = true;
+      }
+    }
     if (target.id === 'toggle-depth') $('#depth-opacity').disabled = !target.checked;
   });
 
@@ -154,6 +163,30 @@ function initializeMap() {
     L.circleMarker([place.lat, place.lon], { radius: 8, color: '#002231', weight: 2, fillColor: '#64edc8', fillOpacity: .95 })
       .bindPopup(`<strong>${escapeHtml(place.name || 'Lagret sted')}</strong><br>${Number(place.lat).toFixed(5)}, ${Number(place.lon).toFixed(5)}`)
       .addTo(placeLayer);
+  });
+  webcamLayer = L.layerGroup();
+  const webcams = [
+    { name: 'Smedasundet, Haugesund', lat: 59.4112, lon: 5.2684, url: 'https://www.jatec.no/webkamera/', source: 'Jatec' },
+    { name: 'Haraldshaugen, Haugesund', lat: 59.42775, lon: 5.25854, url: 'https://www.hhcamping.com/webcamera', source: 'Haraldshaugen Camping' },
+    { name: 'Skudeneshavn, Karmøy', lat: 59.148733, lon: 5.2569, url: 'https://www.4280skudeneshavn.no/', source: 'Skudeneshavn' },
+    { name: 'Vigane, Karmøy', lat: 59.333, lon: 5.185, url: 'https://www.ventusky.com/webcam-845848094', source: 'Ventusky' },
+    { name: 'Syre, Karmøy', lat: 59.15056, lon: 5.21278, url: 'http://syrebaatforening.no/sbf/webcam/', source: 'Syre Båtforening' },
+    { name: 'Hervik havn, Tysvær', lat: 59.32583, lon: 5.60458, url: 'https://www.hervikcamping.no/webkamera/', source: 'Hervik Camping' },
+    { name: 'Vikedal båthavn, Vindafjord', lat: 59.498, lon: 5.906, url: 'https://vikedal-baathavn.no/webkamera/', source: 'Vikedal Båthavn' },
+    { name: 'Kulleseidkanalen, Bømlo', lat: 59.7423, lon: 5.2359, url: 'https://www.kulleseidkanalen.no/', source: 'Kulleseidkanalen' },
+    { name: 'Mortavika ferjekai, Rennesøy', lat: 59.13718, lon: 5.59183, url: 'https://www.vegvesen.no/trafikk/vaerveikamera/?lat=59.13718&lng=5.59183&zoom=12', source: 'Statens vegvesen · veikamera' },
+    { name: 'Jørpeland Vågen, Ryfylke', lat: 59.0225, lon: 6.04082, url: 'https://www.youtube.com/@KGrodeland/live', source: 'YouTube · livekamera' },
+    { name: 'Skartveit gjestehavn, Ryfylke', lat: 59.1976, lon: 5.9578, url: 'https://skartveitgjestehavn.no/webkamera/', source: 'Skartveit Gjestehavn' },
+    { name: 'Sauda gjestehavn, Ryfylke', lat: 59.65, lon: 6.35, url: 'https://www.saudambf.no/', source: 'Sauda Motorbåtforening' }
+  ];
+  webcams.forEach((camera) => {
+    const marker = L.marker([camera.lat, camera.lon], {
+      icon: L.divIcon({ className: 'webcam-marker-icon', html: '<span aria-hidden="true">📹</span>', iconSize: [34, 34], iconAnchor: [17, 17] }),
+      title: camera.name,
+      alt: `Webkamera: ${camera.name}`
+    });
+    marker.bindPopup(`<div class="webcam-popup"><strong>${escapeHtml(camera.name)}</strong><small>${escapeHtml(camera.source)}</small><a href="${escapeHtml(camera.url)}" target="_blank" rel="noopener noreferrer">Åpne kameravisning ↗</a></div>`);
+    marker.addTo(webcamLayer);
   });
   bindExternalLayerControls(baseLayers);
 
