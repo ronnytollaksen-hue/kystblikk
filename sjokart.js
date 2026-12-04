@@ -175,6 +175,10 @@ function initializeMap() {
     { name: 'Vikedal båthavn, Vindafjord', lat: 59.498, lon: 5.906, url: 'https://vikedal-baathavn.no/assets/images/webkamera/webcam.jpg', source: 'Vikedal Båthavn · direkte kamerabilde' },
     { name: 'Kulleseidkanalen, Bømlo', lat: 59.7423, lon: 5.2359, url: 'https://www.kulleseidkanalen.no/wp-content/uploads/2022/02/snap.jpeg', source: 'Kulleseidkanalen · direkte kamerabilde' },
     { name: 'Mortavika ferjekai, Rennesøy', lat: 59.13718, lon: 5.59183, url: 'https://www.vegvesen.no/trafikk/vaerveikamera/?lat=59.13718&lng=5.59183&zoom=12', source: 'Statens vegvesen · veikamera' },
+    { name: 'Karmsundbrua, Statens vegvesen', lat: 59.37553, lon: 5.29608, source: 'To kameraretninger · direkte bilder', links: [
+      { label: 'Mot Haugesund', url: 'https://kamera.atlas.vegvesen.no/api/images/1129019_1' },
+      { label: 'Mot Karmøy', url: 'https://kamera.atlas.vegvesen.no/api/images/1129015_1' }
+    ] },
     { name: 'Jørpeland Vågen, Ryfylke', lat: 59.0225, lon: 6.04082, url: 'https://www.youtube.com/@KGrodeland/live', source: 'YouTube · livekamera' },
     { name: 'Skartveit gjestehavn, Ryfylke', lat: 59.1976, lon: 5.9578, url: 'https://skartveitgjestehavn.no/webkamera/', source: 'Skartveit Gjestehavn' },
     { name: 'Sauda gjestehavn, Ryfylke', lat: 59.65, lon: 6.35, url: 'https://www.saudambf.no/webcam/webcam1.jpg', source: 'Sauda Motorbåtforening · direkte kamerabilde' }
@@ -185,7 +189,9 @@ function initializeMap() {
       title: camera.name,
       alt: `Webkamera: ${camera.name}`
     });
-    marker.bindPopup(`<div class="webcam-popup"><strong>${escapeHtml(camera.name)}</strong><small>${escapeHtml(camera.source)}</small><a href="${escapeHtml(camera.url)}" target="_blank" rel="noopener noreferrer">Åpne kameravisning ↗</a></div>`);
+    const links = camera.links || [{ label: 'Åpne kameravisning', url: camera.url }];
+    const linkMarkup = links.map((link) => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)} ↗</a>`).join('');
+    marker.bindPopup(`<div class="webcam-popup"><strong>${escapeHtml(camera.name)}</strong><small>${escapeHtml(camera.source)}</small>${linkMarkup}</div>`);
     marker.addTo(webcamLayer);
   });
   bindExternalLayerControls(baseLayers);
