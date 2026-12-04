@@ -2,13 +2,14 @@
   'use strict';
 
   const DEPTH_WMS_URL = 'https://wms.geonorge.no/skwms1/wms.dybdedata2';
+  const WRECK_WMS_URL = 'https://wms.geonorge.no/skwms1/wms.vrak_hefter';
   const DEPTH_LAYERS = 'Dybdelag,Dybdekontur,Dybdepunkt';
   const DEPTH_OVERLAY_LAYERS = 'Dybdekontur,Dybdepunkt';
   const DEFAULT_CENTER = Object.freeze([59.28354, 5.30671]);
   const DEFAULT_ZOOM = 12;
   const AERIAL_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   const AERIAL_ATTRIBUTION = 'Flyfoto &copy; <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics og GIS User Community';
-  const MAP_RELEASE = '20261201-8';
+  const MAP_RELEASE = '20261204-9';
 
   function leaflet() {
     if (!global.L) throw new Error('Leaflet er ikke lastet');
@@ -92,6 +93,25 @@
     });
   }
 
+  function createWreckLayer() {
+    const L = leaflet();
+    return L.tileLayer.wms(WRECK_WMS_URL, {
+      layers: 'Vrak',
+      styles: '',
+      format: 'image/png',
+      transparent: true,
+      version: '1.1.1',
+      crs: L.CRS.EPSG3857,
+      uppercase: true,
+      maxZoom: 18,
+      keepBuffer: 4,
+      updateWhenIdle: false,
+      opacity: 1,
+      zIndex: 460,
+      attribution: 'Vrak &copy; <a href="https://www.kartverket.no/">Kartverket</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'
+    });
+  }
+
   function createSeamarkLayer() {
     const L = leaflet();
     return L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {
@@ -110,7 +130,8 @@
       satellite: createSatelliteLayer(),
       depth: createDepthLayer(),
       depthOverlay: createTransparentDepthOverlay(),
-      seamarks: createSeamarkLayer()
+      seamarks: createSeamarkLayer(),
+      wrecks: createWreckLayer()
     };
   }
 
@@ -118,6 +139,7 @@
     DEPTH_WMS_URL,
     DEPTH_LAYERS,
     DEPTH_OVERLAY_LAYERS,
+    WRECK_WMS_URL,
     DEFAULT_CENTER,
     DEFAULT_ZOOM,
     AERIAL_TILE_URL,
@@ -129,6 +151,7 @@
     createDepthLayer,
     createTransparentDepthOverlay,
     createSeamarkLayer,
+    createWreckLayer,
     createDetailedSeaLayers
   });
 
