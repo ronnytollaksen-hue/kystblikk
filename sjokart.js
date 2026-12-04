@@ -166,18 +166,18 @@ function initializeMap() {
   });
   webcamLayer = L.layerGroup();
   const webcams = [
-    { name: 'Smedasundet, Haugesund', lat: 59.4112, lon: 5.2684, url: 'https://www.jatec.no/webkamera/', source: 'Jatec' },
+    { name: 'Smedasundet, Haugesund', lat: 59.4112, lon: 5.2684, url: 'https://www.jatec.no/wp-content/uploads/Smedasundet/Smedasundet000M.jpg', source: 'Jatec · direkte kamerabilde' },
     { name: 'Haraldshaugen, Haugesund', lat: 59.42775, lon: 5.25854, url: 'https://www.hhcamping.com/webcamera', source: 'Haraldshaugen Camping' },
-    { name: 'Skudeneshavn, Karmøy', lat: 59.148733, lon: 5.2569, url: 'https://www.4280skudeneshavn.no/', source: 'Skudeneshavn' },
+    { name: 'Skudeneshavn, Karmøy', lat: 59.148733, lon: 5.2569, url: 'https://www.4280skudeneshavn.no/image.jpg', source: 'Skudeneshavn · direkte kamerabilde' },
     { name: 'Vigane, Karmøy', lat: 59.333, lon: 5.185, url: 'https://www.ventusky.com/webcam-845848094', source: 'Ventusky' },
     { name: 'Syre, Karmøy', lat: 59.15056, lon: 5.21278, url: 'http://syrebaatforening.no/sbf/webcam/', source: 'Syre Båtforening' },
     { name: 'Hervik havn, Tysvær', lat: 59.32583, lon: 5.60458, url: 'https://rtsp.me/embed/kriY4fE9/', source: 'Hervik Camping · direkte kameravisning' },
-    { name: 'Vikedal båthavn, Vindafjord', lat: 59.498, lon: 5.906, url: 'https://vikedal-baathavn.no/webkamera/', source: 'Vikedal Båthavn' },
-    { name: 'Kulleseidkanalen, Bømlo', lat: 59.7423, lon: 5.2359, url: 'https://www.kulleseidkanalen.no/', source: 'Kulleseidkanalen' },
+    { name: 'Vikedal båthavn, Vindafjord', lat: 59.498, lon: 5.906, url: 'https://vikedal-baathavn.no/assets/images/webkamera/webcam.jpg', source: 'Vikedal Båthavn · direkte kamerabilde' },
+    { name: 'Kulleseidkanalen, Bømlo', lat: 59.7423, lon: 5.2359, url: 'https://www.kulleseidkanalen.no/wp-content/uploads/2022/02/snap.jpeg', source: 'Kulleseidkanalen · direkte kamerabilde' },
     { name: 'Mortavika ferjekai, Rennesøy', lat: 59.13718, lon: 5.59183, url: 'https://www.vegvesen.no/trafikk/vaerveikamera/?lat=59.13718&lng=5.59183&zoom=12', source: 'Statens vegvesen · veikamera' },
     { name: 'Jørpeland Vågen, Ryfylke', lat: 59.0225, lon: 6.04082, url: 'https://www.youtube.com/@KGrodeland/live', source: 'YouTube · livekamera' },
     { name: 'Skartveit gjestehavn, Ryfylke', lat: 59.1976, lon: 5.9578, url: 'https://skartveitgjestehavn.no/webkamera/', source: 'Skartveit Gjestehavn' },
-    { name: 'Sauda gjestehavn, Ryfylke', lat: 59.65, lon: 6.35, url: 'https://www.saudambf.no/', source: 'Sauda Motorbåtforening' }
+    { name: 'Sauda gjestehavn, Ryfylke', lat: 59.65, lon: 6.35, url: 'https://www.saudambf.no/webcam/webcam1.jpg', source: 'Sauda Motorbåtforening · direkte kamerabilde' }
   ];
   webcams.forEach((camera) => {
     const marker = L.marker([camera.lat, camera.lon], {
