@@ -9,7 +9,7 @@
   const DEFAULT_ZOOM = 12;
   const AERIAL_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   const AERIAL_ATTRIBUTION = 'Flyfoto &copy; <a href="https://www.esri.com/">Esri</a>, Maxar, Earthstar Geographics og GIS User Community';
-  const MAP_RELEASE = '20261204-10';
+  const MAP_RELEASE = '20261204-11';
 
   function leaflet() {
     if (!global.L) throw new Error('Leaflet er ikke lastet');
@@ -172,11 +172,13 @@
     });
 
     byPosition.forEach((position) => {
-      const entries = position.wrecks.map((wreck) =>
-        `<strong>${wreck.name}</strong>${wreck.depth ? `<br><span>Dybde: ${wreck.depth}</span>` : ''}`
-      ).join('<hr>');
+      const entries = position.wrecks.map((wreck) => {
+        const slug = encodeURIComponent(wreck.name.replaceAll(' ', '_'));
+        const wreckUrl = `https://dykkepedia.com/wiki/${slug}`;
+        return `<strong>${wreck.name}</strong>${wreck.depth ? `<br><span>Dybde: ${wreck.depth}</span>` : ''}<br><a href="${wreckUrl}" target="_blank" rel="noopener noreferrer">Les om vraket på Dykkepedia ↗</a>`;
+      }).join('<hr>');
       L.marker([position.lat, position.lon], { icon, title: position.wrecks.map((wreck) => wreck.name).join(', ') })
-        .bindPopup(`<div class="wreck-popup">${entries}<br><a href="${sourceUrl}" target="_blank" rel="noopener noreferrer">Kilde: Dykkepedia · Rogaland ↗</a></div>`)
+        .bindPopup(`<div class="wreck-popup">${entries}</div>`)
         .addTo(group);
     });
 
