@@ -928,3 +928,11 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 
 /* Temporarily hide the unfinished account entry in the shared navigation. */
 .account-link { display: none !important; }
+
+
+/* Webcam points in the sea chart */
+.webcam-marker-icon { display: grid; place-items: center; border: 1px solid #64edc8; border-radius: 50%; color: #00131f; background: #64edc8; box-shadow: 0 2px 12px rgba(0,19,31,.55); font-size: 17px; }
+.webcam-popup { display: grid; gap: 5px; min-width: 175px; }
+.webcam-popup strong { color: #082b3d; font-size: .95rem; }
+.webcam-popup small { color: #46606b; font-size: .75rem; }
+.webcam-popup a { margin-top: 3px; color: #07576d; font-weight: 800; }
