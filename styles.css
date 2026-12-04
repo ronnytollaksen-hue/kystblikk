@@ -555,7 +555,6 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   }
   .brand { gap: 9px; }
   .brand-mark { width: 38px; height: 38px; border-radius: 12px; }
-  .brand small { display: none; }
 
   .page-hero,
   .hero.page-hero,
