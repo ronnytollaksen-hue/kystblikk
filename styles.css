@@ -949,3 +949,8 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .wind-legend-heading span.error { color: #ff9aac; }
 .wind-scale { height: 8px; margin-top: 7px; border-radius: 99px; background: linear-gradient(90deg, #4e9fe8 0%, #43cf91 20%, #d9e65c 40%, #ffae43 60%, #f05b49 80%, #bb55d9 100%); }
 .wind-scale-labels { display: flex; justify-content: space-between; gap: 4px; margin-top: 2px; color: var(--muted); font-size: .63rem; font-variant-numeric: tabular-nums; }
+
+.map-use-place-prompt { display: grid; min-width: 180px; gap: 10px; }
+.map-use-place-prompt > strong { color: #effaff; font-size: .9rem; line-height: 1.3; }
+.map-use-place-actions { display: flex; gap: 8px; }
+.map-use-place-actions .button { min-height: 34px; padding-inline: 13px; font-size: .82rem; }
