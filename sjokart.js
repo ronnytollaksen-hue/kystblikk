@@ -6,6 +6,7 @@ let userMarker;
 let activeBaseLayer;
 let depthLayer;
 let seamarkLayer;
+let wreckLayer;
 let placeLayer;
 let webcamLayer;
 let webcamBoundsFitted = false;
@@ -116,6 +117,7 @@ function bindExternalLayerControls(baseLayers) {
     }
     if (target.id === 'toggle-depth') setLayerVisible(depthLayer, target.checked);
     if (target.id === 'toggle-seamarks') setLayerVisible(seamarkLayer, target.checked);
+    if (target.id === 'toggle-wrecks') setLayerVisible(wreckLayer, target.checked);
     if (target.id === 'toggle-places') setLayerVisible(placeLayer, target.checked);
     if (target.id === 'toggle-wind') windOverlay.setEnabled(target.checked);
     if (target.id === 'toggle-webcams') {
@@ -431,6 +433,7 @@ function initializeMap() {
   activeBaseLayer = baseLayers.street.addTo(map);
   depthLayer = monitorLayer(sharedLayers.depthOverlay, 'depth').addTo(map);
   seamarkLayer = monitorLayer(sharedLayers.seamarks, 'seamarks').addTo(map);
+  wreckLayer = KystblikkMapLayers.createWreckLayer();
 
   placeLayer = L.layerGroup().addTo(map);
   const places = readPlaces();
