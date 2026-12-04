@@ -7,8 +7,10 @@ Kystblikk bruker Supabase-prosjektet `bbpogcxacxchpxeqywga` og Edge Function `re
 `cleanup-config.js` inneholder bare offentlig prosjektadresse og funksjonsnavn. Nettleseren:
 
 - henter kartpunkter og tonnsummer med `GET`;
-- registrerer PIN, dato, sted, GPS og tonn med `POST`;
-- laster kart og summer på nytt etter vellykket registrering;
+- sender PIN-en fra kodevinduet til serveren for kontroll og får en signert, tidsbegrenset registreringstillatelse;
+- åpner registreringssiden som en separat side etter godkjent PIN;
+- registrerer dato, sted, GPS og tonn med registreringstillatelsen;
+- fjerner tillatelsen fra adresselinjen straks registreringssiden åpnes;
 - lagrer ikke PIN eller ryddeaksjoner i `localStorage` eller `sessionStorage`.
 
 ## Serverfunksjonen
@@ -21,7 +23,7 @@ Kildekoden ligger i `supabase/functions/registrer-ryddeaksjon/index.ts` og bruke
 
 Funksjonen må ha **Verify JWT avslått**, slik den testede funksjonen allerede har. PIN og service-nøkkel skal aldri legges i GitHub.
 
-`GET` returnerer bare ID, dato, sted, tonn og GPS-posisjon, samt årets og samlet tonn. `POST` kontrollerer PIN-sperren gjennom `sjekk_pin_grense`, validerer alle felt og lagrer i `public.ryddeaksjoner`.
+`GET` returnerer bare ID, dato, sted, tonn og GPS-posisjon, samt årets og samlet tonn. `POST` med `mode: "authorize"` kontrollerer PIN-sperren gjennom `sjekk_pin_grense` og utsteder en HMAC-signert tillatelse som utløper etter 15 minutter. Ved registrering validerer funksjonen tillatelsen og alle feltene før den lagrer i `public.ryddeaksjoner`.
 
 ## Database
 
