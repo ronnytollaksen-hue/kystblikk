@@ -25,7 +25,7 @@
       <a href="index.html">Dykk</a><a href="sjokart.html">Sjøkart</a><a href="redskapsfunn.html">Redskapsfunn</a><a class="active" href="ryddeaksjoner.html" aria-current="page">Ryddeaksjoner</a><a href="skjellsanking.html">Skjellsanking</a><a href="mine-steder.html">Mine steder</a>
     </nav>
     <div class="header-actions">
-      <a class="update-button" id="cleanup-header-status" href="registrer-ryddeaksjon.html">Registrer nye data</a>
+      <a class="update-button" id="cleanup-header-status" data-register-gate href="registrer-ryddeaksjon.html">Registrer nye data</a>
       <a class="update-button account-link" href="profil.html">Logg inn</a>
     </div>
   </header>
@@ -38,7 +38,7 @@
         <p class="lead">Se hvor klubben har ryddet og hvor mye som er samlet inn.</p>
         <div class="hero-actions">
           <a class="button primary" href="#ryddekart">Åpne i kart</a>
-          <a class="button secondary" href="registrer-ryddeaksjon.html">Registrer nye data</a>
+          <a class="button secondary" data-register-gate href="registrer-ryddeaksjon.html">Registrer nye data</a>
         </div>
       </div>
     </section>
@@ -92,13 +92,27 @@
     <section class="cleanup-status wrap" aria-live="polite" hidden>
       <div class="cleanup-status-card testing" id="cleanup-system-status" hidden><span class="source-dot testing"></span><div><strong>Kontrollerer sikker lagring</strong><p>Sjekker sentral database og tilgangskontroll.</p></div></div>
     </section>
+    <dialog class="forecast-dialog" id="cleanup-pin-dialog" aria-labelledby="cleanup-pin-title">
+      <form id="cleanup-pin-form">
+        <p class="eyebrow">KLUBBAKSJONER</p>
+        <h2 id="cleanup-pin-title">Registrer nye data</h2>
+        <p>Skriv inn klubbens kode for å åpne registreringssiden.</p>
+        <label for="cleanup-gate-pin">Klubb-PIN <span>(4 siffer)</span></label>
+        <input id="cleanup-gate-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="4" pattern="[0-9]{4}" required placeholder="••••">
+        <p class="form-message" id="cleanup-pin-message" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="button primary" id="cleanup-pin-submit" type="submit">Åpne registrering</button>
+          <button class="button secondary" id="cleanup-pin-cancel" type="button">Avbryt</button>
+        </div>
+      </form>
+    </dialog>
   </main>
 
   <footer class="wrap"><span>Kystblikk</span><span>Registrering krever klubbens PIN.</span></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="map-layers.js?v=20261201-8" defer></script>
   <script src="cleanup-config.js?v=20261201-2"></script>
-  <script src="ryddeaksjoner.js?v=20261204-1" defer></script>
+  <script src="ryddeaksjoner.js?v=20261204-2" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>
