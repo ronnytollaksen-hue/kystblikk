@@ -41,6 +41,80 @@ async function sha256(value: string) {
     .join("");
 }
 
+function base64UrlEncode(bytes: Uint8Array) {
+  let binary = "";
+  for (const value of bytes) binary += String.fromCharCode(value);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function base64UrlDecode(value: string) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+  return Uint8Array.from(atob(padded), (character) => character.charCodeAt(0));
+}
+
+async function registrationTokenKey(serviceKey: string) {
+  return crypto.subtle.importKey(
+    "raw",
+    encoder.encode(serviceKey),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"],
+  );
+}
+
+async function createRegistrationToken(serviceKey: string) {
+  const expiresAt = Date.now() + 15 * 60 * 1000;
+  const payload = base64UrlEncode(encoder.encode(JSON.stringify({
+    expires_at: expiresAt,
+    nonce: base64UrlEncode(crypto.getRandomValues(new Uint8Array(18))),
+  })));
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    await registrationTokenKey(serviceKey),
+    encoder.encode(payload),
+  );
+  return { token: `${payload}.${base64UrlEncode(new Uint8Array(signature))}`, expiresAt };
+}
+
+async function isValidRegistrationToken(token: string, serviceKey: string) {
+  try {
+    const [payload, signature, extra] = token.split(".");
+    if (!payload || !signature || extra !== undefined) return false;
+    const validSignature = await crypto.subtle.verify(
+      "HMAC",
+      await registrationTokenKey(serviceKey),
+      base64UrlDecode(signature),
+      encoder.encode(payload),
+    );
+    if (!validSignature) return false;
+    const details = JSON.parse(new TextDecoder().decode(base64UrlDecode(payload)));
+    return Number.isFinite(details.expires_at)
+      && details.expires_at > Date.now()
+      && details.expires_at <= Date.now() + 16 * 60 * 1000
+      && typeof details.nonce === "string";
+  } catch (_) {
+    return false;
+  }
+}
+
+async function checkPin(supabase: ReturnType<typeof createClient>, request: Request, suppliedPin: unknown, expectedPin: string) {
+  const pin = String(suppliedPin || "").trim();
+  const pinCorrect = /^\d{4}$/.test(pin)
+    && /^\d{4}$/.test(expectedPin)
+    && constantTimeEqual(pin, expectedPin);
+
+  const address = clientAddress(request);
+  const userAgent = request.headers.get("user-agent") || "unknown-agent";
+  const clientKey = await sha256(`${address}|${userAgent}`);
+  const { data: pinAllowed, error: pinError } = await supabase.rpc("sjekk_pin_grense", {
+    p_client_key: clientKey,
+    p_pin_riktig: pinCorrect,
+  });
+  if (pinError) throw pinError;
+  return pinAllowed === true;
+}
+
 function clientAddress(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return request.headers.get("cf-connecting-ip")
@@ -115,26 +189,37 @@ Deno.serve(async (request) => {
 
   try {
     const body = await request.json();
-    const suppliedPin = String(body.pin || "").trim();
     const expectedPin = Deno.env.get("KYSTBLIKK_PIN") || "";
-    const pinCorrect = /^\d{4}$/.test(suppliedPin)
-      && /^\d{4}$/.test(expectedPin)
-      && constantTimeEqual(suppliedPin, expectedPin);
 
-    const address = clientAddress(request);
-    const userAgent = request.headers.get("user-agent") || "unknown-agent";
-    const clientKey = await sha256(`${address}|${userAgent}`);
-    const { data: pinAllowed, error: pinError } = await supabase.rpc("sjekk_pin_grense", {
-      p_client_key: clientKey,
-      p_pin_riktig: pinCorrect,
-    });
-    if (pinError) throw pinError;
-    if (pinAllowed !== true) {
-      return reply(
-        { message: "Ugyldig kode eller for mange forsøk. Prøv senere." },
-        429,
-        { "Retry-After": "900" },
-      );
+    if (body.mode === "authorize") {
+      const pinAllowed = await checkPin(supabase, request, body.pin, expectedPin);
+      if (!pinAllowed) {
+        return reply(
+          { message: "Ugyldig kode eller for mange forsøk. Prøv senere." },
+          429,
+          { "Retry-After": "900" },
+        );
+      }
+      const grant = await createRegistrationToken(serviceKey);
+      return reply({ registration_token: grant.token, expires_at: new Date(grant.expiresAt).toISOString() });
+    }
+
+    let registrationAllowed = await isValidRegistrationToken(
+      String(body.registration_token || ""),
+      serviceKey,
+    );
+    if (!registrationAllowed && body.pin) {
+      registrationAllowed = await checkPin(supabase, request, body.pin, expectedPin);
+      if (!registrationAllowed) {
+        return reply(
+          { message: "Ugyldig kode eller for mange forsøk. Prøv senere." },
+          429,
+          { "Retry-After": "900" },
+        );
+      }
+    }
+    if (!registrationAllowed) {
+      return reply({ message: "Åpne registreringen med klubbens kode først." }, 401);
     }
 
     const dato = String(body.dato || "").trim();
