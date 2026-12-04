@@ -387,6 +387,27 @@ function createWindOverlay() {
   return { setEnabled: enable };
 }
 
+function showCurrentPlacePrompt(targetMap, latlng, options = {}) {
+  const prompt = L.DomUtil.create('div', 'map-use-place-prompt');
+  const question = L.DomUtil.create('strong', '', prompt);
+  question.textContent = 'Vil du bruke dette som gjeldende sted?';
+  const actions = L.DomUtil.create('div', 'map-use-place-actions', prompt);
+  const yes = L.DomUtil.create('button', 'button primary', actions);
+  yes.type = 'button';
+  yes.textContent = 'Ja';
+  const no = L.DomUtil.create('button', 'button secondary', actions);
+  no.type = 'button';
+  no.textContent = 'Nei';
+  L.DomEvent.disableClickPropagation(prompt);
+  L.DomEvent.disableScrollPropagation(prompt);
+  const popup = L.popup({ className: 'map-use-place-popup', closeButton: true, autoClose: true })
+    .setLatLng(latlng).setContent(prompt).openOn(targetMap);
+  yes.addEventListener('click', () => {
+    targetMap.closePopup(popup);
+    options.onYes?.();
+  });
+  no.addEventListener('click', () => targetMap.closePopup(popup));
+}
 function initializeMap() {
   if (!window.L || !window.KystblikkMapLayers) {
     $('#sea-map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes.</p>';
@@ -459,7 +480,18 @@ function initializeMap() {
     marker.bindPopup(`<div class="webcam-popup"><strong>${escapeHtml(camera.name)}</strong><small>${escapeHtml(camera.source)}</small>${linkMarkup}</div>`);
     marker.addTo(webcamLayer);
   });
-  windOverlay = createWindOverlay();
+  map.on('click', (event) => {
+    const point = event.latlng;
+    const params = new URLSearchParams({
+      lat: point.lat.toFixed(6),
+      lon: point.lng.toFixed(6),
+      name: 'valgt dykkested'
+    });
+    showCurrentPlacePrompt(map, point, {
+      onYes: () => { window.location.href = `index.html?${params.toString()}`; }
+    });
+  });
+    windOverlay = createWindOverlay();
   bindExternalLayerControls(baseLayers);
 
   if (selectedLocation) {
