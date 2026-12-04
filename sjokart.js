@@ -171,7 +171,7 @@ function initializeMap() {
     { name: 'Skudeneshavn, Karmøy', lat: 59.148733, lon: 5.2569, url: 'https://www.4280skudeneshavn.no/', source: 'Skudeneshavn' },
     { name: 'Vigane, Karmøy', lat: 59.333, lon: 5.185, url: 'https://www.ventusky.com/webcam-845848094', source: 'Ventusky' },
     { name: 'Syre, Karmøy', lat: 59.15056, lon: 5.21278, url: 'http://syrebaatforening.no/sbf/webcam/', source: 'Syre Båtforening' },
-    { name: 'Hervik havn, Tysvær', lat: 59.32583, lon: 5.60458, url: 'https://www.hervikcamping.no/webkamera/', source: 'Hervik Camping' },
+    { name: 'Hervik havn, Tysvær', lat: 59.32583, lon: 5.60458, url: 'https://rtsp.me/embed/kriY4fE9/', source: 'Hervik Camping · direkte kameravisning' },
     { name: 'Vikedal båthavn, Vindafjord', lat: 59.498, lon: 5.906, url: 'https://vikedal-baathavn.no/webkamera/', source: 'Vikedal Båthavn' },
     { name: 'Kulleseidkanalen, Bømlo', lat: 59.7423, lon: 5.2359, url: 'https://www.kulleseidkanalen.no/', source: 'Kulleseidkanalen' },
     { name: 'Mortavika ferjekai, Rennesøy', lat: 59.13718, lon: 5.59183, url: 'https://www.vegvesen.no/trafikk/vaerveikamera/?lat=59.13718&lng=5.59183&zoom=12', source: 'Statens vegvesen · veikamera' },
