@@ -955,3 +955,35 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .map-use-place-prompt > strong { color: #effaff; font-size: .9rem; line-height: 1.3; }
 .map-use-place-actions { display: flex; gap: 8px; }
 .map-use-place-actions .button { min-height: 34px; padding-inline: 13px; font-size: .82rem; }
+
+/* Vrakmarkør: liten, tydelig silhuett av et sunket fartøy. */
+.wreck-marker-icon {
+  background: transparent !important;
+  border: 0 !important;
+}
+.wreck-marker-icon svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgba(0, 12, 20, .75));
+  transition: transform .16s ease, filter .16s ease;
+}
+.wreck-marker-icon:hover svg,
+.wreck-marker-icon:focus svg {
+  transform: translateY(-2px) scale(1.12);
+  filter: drop-shadow(0 3px 5px rgba(0, 12, 20, .9));
+}
+.wreck-popup strong {
+  display: inline-block;
+  margin: 2px 0;
+}
+.wreck-popup a {
+  display: inline-block;
+  margin-top: 8px;
+  color: #087d72;
+  font-weight: 700;
+}
+.wreck-popup hr {
+  border: 0;
+  border-top: 1px solid rgba(0, 30, 45, .14);
+  margin: 8px 0;
+}
