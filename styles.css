@@ -936,3 +936,15 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .webcam-popup strong { color: #082b3d; font-size: .95rem; }
 .webcam-popup small { color: #46606b; font-size: .75rem; }
 .webcam-popup a { margin-top: 3px; color: #07576d; font-weight: 800; }
+
+
+/* Free animated wind overlay in the sea chart */
+.wind-particle-canvas { position: absolute; inset: 0; z-index: 450; display: none; pointer-events: none; }
+.wind-legend { flex: 1 1 240px; min-width: min(100%, 230px); max-width: 420px; padding: 10px 13px 9px; border: 1px solid rgba(100,237,200,.24); border-radius: 12px; background: rgba(0,19,31,.72); }
+.wind-legend[hidden] { display: none; }
+.wind-legend-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 3px 12px; }
+.wind-legend-heading strong { color: var(--mint); font-size: .75rem; }
+.wind-legend-heading span { color: var(--muted); font-size: .68rem; }
+.wind-legend-heading span.error { color: #ff9aac; }
+.wind-scale { height: 8px; margin-top: 7px; border-radius: 99px; background: linear-gradient(90deg, #35c6ef 0%, #64edc8 25%, #f4df64 50%, #ff9a57 75%, #ff5c75 100%); }
+.wind-scale-labels { display: flex; justify-content: space-between; gap: 4px; margin-top: 2px; color: var(--muted); font-size: .63rem; font-variant-numeric: tabular-nums; }
