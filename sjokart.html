@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgqL5xjMZgYjX8vZ7aTs=" crossorigin="">
   <link rel="stylesheet" href="leaflet-fallback.css?v=20261201-3">
-  <link rel="stylesheet" href="styles.css?v=20261204-4">
+  <link rel="stylesheet" href="styles.css?v=20261204-5">
 </head>
 <body>
   <header class="site-header wrap">
@@ -46,8 +46,14 @@
             <label class="map-layer-choice compact"><input type="checkbox" id="toggle-seamarks" checked><span><strong>Sjømerker</strong><small>OpenSeaMap</small></span></label>
             <label class="map-layer-choice compact"><input type="checkbox" id="toggle-places" checked><span><strong>Mine steder</strong><small>Lagrede punkt</small></span></label>
             <label class="map-layer-choice compact"><input type="checkbox" id="toggle-webcams"><span><strong>Webkamera</strong><small>Haugalandet og Ryfylke</small></span></label>
+            <label class="map-layer-choice compact"><input type="checkbox" id="toggle-wind"><span><strong>Vind</strong><small>Styrke og retning</small></span></label>
           </div>
         </fieldset>
+        <div class="wind-legend" id="wind-legend" hidden>
+          <div class="wind-legend-heading"><strong>Vindstyrke</strong><span id="wind-layer-status" aria-live="polite">Slå på laget for å hente vinddata.</span></div>
+          <div class="wind-scale" role="img" aria-label="Vindstyrke: blågrønn under 3, mint 3 til 6, gul 6 til 10, oransje 10 til 15 og rød over 15 meter per sekund"><i></i></div>
+          <div class="wind-scale-labels"><span>0</span><span>3</span><span>6</span><span>10</span><span>15+ m/s</span></div>
+        </div>
         <label class="depth-opacity" for="depth-opacity"><span>Dybdekoter: <strong id="depth-opacity-value">75 %</strong></span><input id="depth-opacity" type="range" min="20" max="100" step="5" value="75"></label>
         <p class="map-caution">Webkamera åpnes hos kameraeier. Tilgjengelighet og oppdateringsfrekvens varierer. Mortavika er et veikamera. Flyfoto kan gi en pekepinn på bunnforhold i klart og grunt vann, men viser ikke sikkert sand eller annen bunn der vannet er dypt eller uklart.</p>
       </form>
@@ -57,7 +63,7 @@
   <footer class="wrap"><span>Kystblikk</span><span>Sjøkart for planlegging – ikke navigasjon</span></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="map-layers.js?v=20261201-8" defer></script>
-  <script src="sjokart.js?v=20261204-17" defer></script>
+  <script src="sjokart.js?v=20261204-18" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>
