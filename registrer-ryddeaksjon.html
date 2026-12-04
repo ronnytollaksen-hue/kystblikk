@@ -89,9 +89,9 @@
     <section class="cleanup-layout wrap" aria-labelledby="cleanup-register-title">
       <div class="cleanup-form-column">
         <form class="cleanup-form" id="cleanup-form">
-           <div><p class="eyebrow">NY REGISTRERING</p><h2 id="cleanup-register-title">Registrer ryddeaksjon</h2><p>Velg GPS-punkt i kartet, og fyll inn dato, sted og tonn. Klubb-PIN kontrolleres bare på serveren.</p></div>
+           <div><p class="eyebrow">NY REGISTRERING</p><h2 id="cleanup-register-title">Registrer ryddeaksjon</h2><p>Velg GPS-punkt i kartet, og fyll inn dato, sted og tonn. Klubbkoden er kontrollert på serveren før siden åpnes.</p></div>
           <fieldset id="cleanup-fieldset" disabled>
-            <label for="cleanup-pin">Klubb-PIN <span>(4 siffer)</span><input id="cleanup-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="4" pattern="[0-9]{4}" required placeholder="••••"></label>
+            <input id="cleanup-registration-token" name="registration_token" type="hidden">
             <div class="cleanup-field-grid">
               <label for="cleanup-date">Dato<input id="cleanup-date" name="action_date" type="date" required></label>
               <label for="cleanup-weight">Innsamlet vekt <span>(tonn)</span><input id="cleanup-weight" name="weight_tonnes" type="number" min="0.001" max="10000" step="0.001" inputmode="decimal" required></label>
@@ -120,7 +120,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="map-layers.js?v=20261201-8" defer></script>
   <script src="cleanup-config.js?v=20261201-2"></script>
-  <script src="ryddeaksjoner.js?v=20261204-1" defer></script>
+  <script src="ryddeaksjoner.js?v=20261204-2" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>
