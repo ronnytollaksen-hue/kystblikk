@@ -137,16 +137,19 @@ function bindExternalLayerControls(baseLayers) {
 }
 
 const WIND_COLORS = [
-  { max: 3, color: '#35c6ef' },
-  { max: 6, color: '#64edc8' },
-  { max: 10, color: '#f4df64' },
-  { max: 15, color: '#ff9a57' },
-  { max: Infinity, color: '#ff5c75' }
+  { max: 2, color: '#4e9fe8' },
+  { max: 5, color: '#43cf91' },
+  { max: 8, color: '#d9e65c' },
+  { max: 12, color: '#ffae43' },
+  { max: 17, color: '#f05b49' },
+  { max: Infinity, color: '#bb55d9' }
 ];
 function windColor(speed) {
   return WIND_COLORS.find((band) => speed < band.max).color;
 }
 function createWindOverlay() {
+  const fieldCanvas = L.DomUtil.create('canvas', 'wind-field-canvas', map.getContainer());
+  const fieldContext = fieldCanvas.getContext('2d');
   const canvas = L.DomUtil.create('canvas', 'wind-particle-canvas', map.getContainer());
   const context = canvas.getContext('2d');
   const status = $('#wind-layer-status');
@@ -168,13 +171,18 @@ function createWindOverlay() {
     const width = Math.max(1, Math.round(rect.width * ratio));
     const height = Math.max(1, Math.round(rect.height * ratio));
     if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
+      for (const layer of [fieldCanvas, canvas]) {
+        layer.width = width;
+        layer.height = height;
+        layer.style.width = `${rect.width}px`;
+        layer.style.height = `${rect.height}px`;
+      }
+      fieldContext.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      fieldContext.clearRect(0, 0, rect.width, rect.height);
       context.clearRect(0, 0, rect.width, rect.height);
       particles = Array.from({ length: particleCount }, () => makeParticle(rect.width, rect.height));
+      drawWindField();
     }
   }
   function makeParticle(width = canvas.clientWidth, height = canvas.clientHeight) {
@@ -195,6 +203,34 @@ function createWindOverlay() {
     });
     if (cells.length !== rows * cols || cells.some((cell) => !cell)) throw new Error('Ufullstendige vinddata');
     return { rows, cols, south, north, west, east, cells, fetchedAt: Date.now() };
+  }
+  function drawWindField() {
+    const width = fieldCanvas.clientWidth;
+    const height = fieldCanvas.clientHeight;
+    fieldContext.clearRect(0, 0, width, height);
+    if (!grid) return;
+    fieldContext.globalAlpha = .28;
+    for (let row = 0; row < grid.rows - 1; row += 1) {
+      for (let col = 0; col < grid.cols - 1; col += 1) {
+        const at = (r, c) => grid.cells[r * grid.cols + c];
+        const averageSpeed = (at(row, col).speed + at(row, col + 1).speed + at(row + 1, col).speed + at(row + 1, col + 1).speed) / 4;
+        const north = grid.north - (grid.north - grid.south) * row / (grid.rows - 1);
+        const south = grid.north - (grid.north - grid.south) * (row + 1) / (grid.rows - 1);
+        const west = grid.west + (grid.east - grid.west) * col / (grid.cols - 1);
+        const east = grid.west + (grid.east - grid.west) * (col + 1) / (grid.cols - 1);
+        const points = [
+          map.latLngToContainerPoint([north, west]), map.latLngToContainerPoint([north, east]),
+          map.latLngToContainerPoint([south, east]), map.latLngToContainerPoint([south, west])
+        ];
+        fieldContext.fillStyle = windColor(averageSpeed);
+        fieldContext.beginPath();
+        fieldContext.moveTo(points[0].x, points[0].y);
+        points.slice(1).forEach((point) => fieldContext.lineTo(point.x, point.y));
+        fieldContext.closePath();
+        fieldContext.fill();
+      }
+    }
+    fieldContext.globalAlpha = 1;
   }
   function boundsGrid() {
     const bounds = map.getBounds();
@@ -231,6 +267,7 @@ function createWindOverlay() {
       const response = await fetch(url, { signal: abortController.signal, headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error(`Vindkilden svarte ${response.status}`);
       grid = parseWindData(await response.json(), extent.rows, extent.cols, extent.south, extent.north, extent.west, extent.east);
+      drawWindField();
       lastFetchCenter = center;
       lastFetchZoom = zoom;
       const time = new Intl.DateTimeFormat('no-NO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo' }).format(new Date());
@@ -270,8 +307,7 @@ function createWindOverlay() {
     context.fillRect(0, 0, width, height);
     context.globalCompositeOperation = 'source-over';
     context.globalAlpha = 1;
-    context.lineWidth = 2;
-    particles.forEach((particle) => {
+    particles.forEach((particle, index) => {
       const latlng = map.containerPointToLatLng([particle.x, particle.y]);
       const wind = latlng && sample(latlng.lat, latlng.lng);
       if (!wind || wind.speed < .35) {
@@ -279,43 +315,28 @@ function createWindOverlay() {
         return;
       }
       const metersPerPixel = 40075016.686 * Math.max(.12, Math.cos(latlng.lat * Math.PI / 180)) / (256 * (2 ** map.getZoom()));
-      const scale = elapsed * 120 / Math.max(1, metersPerPixel);
+      const scale = elapsed * 175 / Math.max(1, metersPerPixel);
       const nextX = particle.x + wind.east * scale;
       const nextY = particle.y - wind.north * scale;
-      const color = windColor(wind.speed);
-      const dx = nextX - particle.x;
-      const dy = nextY - particle.y;
-      const angle = Math.atan2(dy, dx);
-      const headLength = 5.5;
-      context.globalAlpha = Math.min(.96, .62 + wind.speed / 35);
-
-      // A dark outline keeps both the flow line and its arrowhead visible on
-      // bright sea tiles and satellite imagery.
+      context.strokeStyle = 'rgba(255,255,255,.94)';
+      context.globalAlpha = Math.min(.96, .58 + wind.speed / 32);
+      context.lineWidth = 1.8;
       context.lineCap = 'round';
-      context.lineJoin = 'round';
-      context.lineWidth = 4;
-      context.strokeStyle = 'rgba(0, 19, 31, .88)';
       context.beginPath();
       context.moveTo(particle.x, particle.y);
       context.lineTo(nextX, nextY);
       context.stroke();
-      context.lineWidth = 2.4;
-      context.strokeStyle = color;
-      context.beginPath();
-      context.moveTo(particle.x, particle.y);
-      context.lineTo(nextX, nextY);
-      context.stroke();
-
-      context.fillStyle = color;
-      context.strokeStyle = 'rgba(0, 19, 31, .96)';
-      context.lineWidth = 1.5;
-      context.beginPath();
-      context.moveTo(nextX, nextY);
-      context.lineTo(nextX - headLength * Math.cos(angle - Math.PI / 6), nextY - headLength * Math.sin(angle - Math.PI / 6));
-      context.lineTo(nextX - headLength * Math.cos(angle + Math.PI / 6), nextY - headLength * Math.sin(angle + Math.PI / 6));
-      context.closePath();
-      context.fill();
-      context.stroke();
+      if (index % 3 === 0) {
+        const angle = Math.atan2(nextY - particle.y, nextX - particle.x);
+        const head = 4.5;
+        context.lineWidth = 1.5;
+        context.beginPath();
+        context.moveTo(nextX, nextY);
+        context.lineTo(nextX - head * Math.cos(angle - Math.PI / 5), nextY - head * Math.sin(angle - Math.PI / 5));
+        context.moveTo(nextX, nextY);
+        context.lineTo(nextX - head * Math.cos(angle + Math.PI / 5), nextY - head * Math.sin(angle + Math.PI / 5));
+        context.stroke();
+      }
       particle.x = nextX;
       particle.y = nextY;
       particle.age += 1;
@@ -330,11 +351,13 @@ function createWindOverlay() {
     enabled = value;
     legend.hidden = !value;
     canvas.style.display = value ? 'block' : 'none';
+    fieldCanvas.style.display = value ? 'block' : 'none';
     if (!value) {
       cancelAnimationFrame(animationFrame);
       clearInterval(refreshTimer);
       if (abortController) abortController.abort();
       context.clearRect(0, 0, canvas.width, canvas.height);
+      fieldContext.clearRect(0, 0, fieldCanvas.width, fieldCanvas.height);
       lastFrame = 0;
       updateStatus('Slå på laget for å hente vinddata.');
       return;
@@ -347,6 +370,7 @@ function createWindOverlay() {
   }
   map.on('moveend zoomend', () => {
     if (!enabled) return;
+    drawWindField();
     loadWind(false);
   });
   map.on('resize', resizeCanvas);
