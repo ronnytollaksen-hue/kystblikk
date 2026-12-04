@@ -168,7 +168,10 @@ function initializeMap() {
   const webcams = [
     { name: 'Smedasundet, Haugesund', lat: 59.4112, lon: 5.2684, url: 'https://www.jatec.no/wp-content/uploads/Smedasundet/Smedasundet000M.jpg', source: 'Jatec · direkte kamerabilde' },
     { name: 'Haraldshaugen, Haugesund', lat: 59.42775, lon: 5.25854, url: 'https://www.hhcamping.com/webcamera', source: 'Haraldshaugen Camping' },
-    { name: 'Skudeneshavn, Karmøy', lat: 59.148733, lon: 5.2569, url: 'https://www.ventusky.com/webcam-514947195', source: 'Skudeneshavn Båtforening · Ventusky' },
+    { name: 'Skudeneshavn, Karmøy', lat: 59.148733, lon: 5.2569, source: 'Skudeneshavn Båtforening', links: [
+      { label: 'Kamera ved kaien', url: 'https://www.4280skudeneshavn.no/kaien.jpg' },
+      { label: 'Ventusky-visning', url: 'https://www.ventusky.com/webcam-514947195' }
+    ] },
     { name: 'Vigane, Karmøy', lat: 59.333, lon: 5.185, url: 'https://www.ventusky.com/webcam-845848094', source: 'Ventusky' },
     { name: 'Syre, Karmøy', lat: 59.15056, lon: 5.21278, source: 'Syre Båtforening · tre livevisninger', links: [
       { label: 'Kamera 1', url: 'http://79.161.177.154:8001/view/view.shtml?id=11380&imagepath=%2Fmjpg%2Fvideo.mjpg%3Fcamera%3D1&size=1' },
