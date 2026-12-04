@@ -518,7 +518,7 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .page-hero--dykk { --hero-image: url('kystblikk-hero-underwater.jpg'); --hero-position: center 47%; }
 .page-hero--redskapsfunn { --hero-image: url('kystblikk-hero-redskapsfunn.jpg'); --hero-position: center 52%; }
 .page-hero--sjokart { --hero-image: url('kystblikk-hero-sjokart.jpg'); --hero-position: center 50%; }
-.page-hero--mine-steder { --hero-image: url('kystblikk-hero-mine-steder.jpg'); --hero-position: center 50%; }
+.page-hero--mine-steder { --hero-image: url('kystblikk-hero-mine-steder.svg'); --hero-position: center 50%; }
 .page-hero--skjellsanking { --hero-image: url('kystblikk-hero-skjellsanking.jpg'); --hero-position: center 55%; }
 .page-hero--update { --hero-image: url('kystblikk-hero-redskapsfunn.jpg'); --hero-position: center 52%; }
 .page-hero--profil { --hero-image: url('kystblikk-hero-mine-steder.jpg'); --hero-position: center 50%; }
