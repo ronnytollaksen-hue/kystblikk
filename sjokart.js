@@ -179,6 +179,7 @@ function initializeMap() {
     { name: 'Vikedal båthavn, Vindafjord', lat: 59.498, lon: 5.906, url: 'https://vikedal-baathavn.no/assets/images/webkamera/webcam.jpg', source: 'Vikedal Båthavn · direkte kamerabilde' },
     { name: 'Kulleseidkanalen, Bømlo', lat: 59.7423, lon: 5.2359, url: 'https://www.kulleseidkanalen.no/wp-content/uploads/2022/02/snap.jpeg', source: 'Kulleseidkanalen · direkte kamerabilde' },
     { name: 'Mortavika ferjekai, Rennesøy', lat: 59.13718, lon: 5.59183, url: 'https://www.vegvesen.no/trafikk/vaerveikamera/?lat=59.13718&lng=5.59183&zoom=12', source: 'Statens vegvesen · veikamera' },
+    { name: 'Kobbernaglen, Kopervik', lat: 59.28431, lon: 5.29987, url: 'https://kobbernaglen.no/wp/wp-content/uploads/2025/C12/snap_c1.jpg', source: 'Kobbernaglen · direkte kamerabilde' },
     { name: 'Karmsundbrua, Statens vegvesen', lat: 59.37553, lon: 5.29608, source: 'To kameraretninger · direkte bilder', links: [
       { label: 'Mot Haugesund', url: 'https://kamera.atlas.vegvesen.no/api/images/1129019_1' },
       { label: 'Mot Karmøy', url: 'https://kamera.atlas.vegvesen.no/api/images/1129015_1' }
