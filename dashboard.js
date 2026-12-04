@@ -1330,6 +1330,27 @@ function setPendingLocation(lat, lon, options = {}) {
   }
   return point;
 }
+function showCurrentPlacePrompt(targetMap, latlng, options = {}) {
+  const prompt = L.DomUtil.create('div', 'map-use-place-prompt');
+  const question = L.DomUtil.create('strong', '', prompt);
+  question.textContent = 'Vil du bruke dette som gjeldende sted?';
+  const actions = L.DomUtil.create('div', 'map-use-place-actions', prompt);
+  const yes = L.DomUtil.create('button', 'button primary', actions);
+  yes.type = 'button';
+  yes.textContent = 'Ja';
+  const no = L.DomUtil.create('button', 'button secondary', actions);
+  no.type = 'button';
+  no.textContent = 'Nei';
+  L.DomEvent.disableClickPropagation(prompt);
+  L.DomEvent.disableScrollPropagation(prompt);
+  const popup = L.popup({ className: 'map-use-place-popup', closeButton: true, autoClose: true })
+    .setLatLng(latlng).setContent(prompt).openOn(targetMap);
+  yes.addEventListener('click', () => {
+    targetMap.closePopup(popup);
+    options.onYes?.();
+  });
+  no.addEventListener('click', () => targetMap.closePopup(popup));
+}
 function initializeLocationMap() {
   if (locationMap) return true;
   if (!window.L || !window.KystblikkMapLayers) {
@@ -1372,7 +1393,13 @@ function initializeLocationMap() {
     depthLayer.setOpacity(Number(opacity.value) / 100);
     $('#location-depth-opacity-value').textContent = `${opacity.value} %`;
   });
-  locationMap.on('click', (event) => setPendingLocation(event.latlng.lat, event.latlng.lng, { center: false }));
+  locationMap.on('click', (event) => {
+    const { lat, lng } = event.latlng;
+    const point = setPendingLocation(lat, lng, { center: false });
+    if (point) showCurrentPlacePrompt(locationMap, [lat, lng], {
+      onYes: () => $('#use-selected-location').click()
+    });
+  });
   return true;
 }
 function bindLocationPicker() {
