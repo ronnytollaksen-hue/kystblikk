@@ -434,6 +434,7 @@ function initializeMap() {
   depthLayer = monitorLayer(sharedLayers.depthOverlay, 'depth').addTo(map);
   seamarkLayer = monitorLayer(sharedLayers.seamarks, 'seamarks').addTo(map);
   wreckLayer = KystblikkMapLayers.createWreckLayer();
+  if ($('#toggle-wrecks')?.checked) wreckLayer.addTo(map);
 
   placeLayer = L.layerGroup().addTo(map);
   const places = readPlaces();
