@@ -282,11 +282,39 @@ function createWindOverlay() {
       const scale = elapsed * 120 / Math.max(1, metersPerPixel);
       const nextX = particle.x + wind.east * scale;
       const nextY = particle.y - wind.north * scale;
-      context.strokeStyle = windColor(wind.speed);
-      context.globalAlpha = Math.min(.92, .38 + wind.speed / 28);
+      const color = windColor(wind.speed);
+      const dx = nextX - particle.x;
+      const dy = nextY - particle.y;
+      const angle = Math.atan2(dy, dx);
+      const headLength = 5.5;
+      context.globalAlpha = Math.min(.96, .62 + wind.speed / 35);
+
+      // A dark outline keeps both the flow line and its arrowhead visible on
+      // bright sea tiles and satellite imagery.
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      context.lineWidth = 4;
+      context.strokeStyle = 'rgba(0, 19, 31, .88)';
       context.beginPath();
       context.moveTo(particle.x, particle.y);
       context.lineTo(nextX, nextY);
+      context.stroke();
+      context.lineWidth = 2.4;
+      context.strokeStyle = color;
+      context.beginPath();
+      context.moveTo(particle.x, particle.y);
+      context.lineTo(nextX, nextY);
+      context.stroke();
+
+      context.fillStyle = color;
+      context.strokeStyle = 'rgba(0, 19, 31, .96)';
+      context.lineWidth = 1.5;
+      context.beginPath();
+      context.moveTo(nextX, nextY);
+      context.lineTo(nextX - headLength * Math.cos(angle - Math.PI / 6), nextY - headLength * Math.sin(angle - Math.PI / 6));
+      context.lineTo(nextX - headLength * Math.cos(angle + Math.PI / 6), nextY - headLength * Math.sin(angle + Math.PI / 6));
+      context.closePath();
+      context.fill();
       context.stroke();
       particle.x = nextX;
       particle.y = nextY;
