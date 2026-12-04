@@ -9,6 +9,7 @@ let seamarkLayer;
 let placeLayer;
 let webcamLayer;
 let webcamBoundsFitted = false;
+let windOverlay;
 
 const sourceState = {
   base: { label: 'Grunnkart', loaded: false, finished: false, errors: 0 },
@@ -116,6 +117,7 @@ function bindExternalLayerControls(baseLayers) {
     if (target.id === 'toggle-depth') setLayerVisible(depthLayer, target.checked);
     if (target.id === 'toggle-seamarks') setLayerVisible(seamarkLayer, target.checked);
     if (target.id === 'toggle-places') setLayerVisible(placeLayer, target.checked);
+    if (target.id === 'toggle-wind') windOverlay.setEnabled(target.checked);
     if (target.id === 'toggle-webcams') {
       setLayerVisible(webcamLayer, target.checked);
       if (target.checked && !webcamBoundsFitted && webcamLayer.getLayers().length) {
@@ -133,6 +135,193 @@ function bindExternalLayerControls(baseLayers) {
     $('#depth-opacity-value').textContent = `${opacity.value} %`;
   });
 }
+
+const WIND_COLORS = [
+  { max: 3, color: '#35c6ef' },
+  { max: 6, color: '#64edc8' },
+  { max: 10, color: '#f4df64' },
+  { max: 15, color: '#ff9a57' },
+  { max: Infinity, color: '#ff5c75' }
+];
+function windColor(speed) {
+  return WIND_COLORS.find((band) => speed < band.max).color;
+}
+function createWindOverlay() {
+  const canvas = L.DomUtil.create('canvas', 'wind-particle-canvas', map.getContainer());
+  const context = canvas.getContext('2d');
+  const status = $('#wind-layer-status');
+  const legend = $('#wind-legend');
+  const particleCount = 520;
+  let enabled = false;
+  let animationFrame = 0;
+  let refreshTimer = 0;
+  let abortController;
+  let grid;
+  let particles = [];
+  let lastFrame = 0;
+  let lastFetchCenter;
+  let lastFetchZoom = -1;
+
+  function resizeCanvas() {
+    const rect = map.getContainer().getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(1, Math.round(rect.width * ratio));
+    const height = Math.max(1, Math.round(rect.height * ratio));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.clearRect(0, 0, rect.width, rect.height);
+      particles = Array.from({ length: particleCount }, () => makeParticle(rect.width, rect.height));
+    }
+  }
+  function makeParticle(width = canvas.clientWidth, height = canvas.clientHeight) {
+    return { x: Math.random() * Math.max(1, width), y: Math.random() * Math.max(1, height), age: Math.random() * 120 };
+  }
+  function updateStatus(message, error = false) {
+    status.textContent = message;
+    status.classList.toggle('error', error);
+  }
+  function parseWindData(payload, rows, cols, south, north, west, east) {
+    const locations = Array.isArray(payload) ? payload : [payload];
+    const cells = locations.map((location) => {
+      const current = location && location.current;
+      if (!current || !Number.isFinite(Number(current.wind_speed_10m)) || !Number.isFinite(Number(current.wind_direction_10m))) return null;
+      const speed = Number(current.wind_speed_10m);
+      const direction = Number(current.wind_direction_10m) * Math.PI / 180;
+      return { speed, east: -Math.sin(direction) * speed, north: -Math.cos(direction) * speed };
+    });
+    if (cells.length !== rows * cols || cells.some((cell) => !cell)) throw new Error('Ufullstendige vinddata');
+    return { rows, cols, south, north, west, east, cells, fetchedAt: Date.now() };
+  }
+  function boundsGrid() {
+    const bounds = map.getBounds();
+    const latSpan = Math.max(.16, bounds.getNorth() - bounds.getSouth());
+    const lonSpan = Math.max(.16, bounds.getEast() - bounds.getWest());
+    const south = bounds.getSouth() - latSpan * .25;
+    const north = bounds.getNorth() + latSpan * .25;
+    const west = bounds.getWest() - lonSpan * .25;
+    const east = bounds.getEast() + lonSpan * .25;
+    const rows = 7;
+    const cols = 7;
+    const latitudes = [];
+    const longitudes = [];
+    for (let row = 0; row < rows; row += 1) latitudes.push((north - ((north - south) * row / (rows - 1))).toFixed(4));
+    for (let col = 0; col < cols; col += 1) longitudes.push((west + ((east - west) * col / (cols - 1))).toFixed(4));
+    const coordinates = [];
+    latitudes.forEach((lat) => longitudes.forEach((lon) => coordinates.push({ lat, lon })));
+    return { rows, cols, south: Number(south), north: Number(north), west: Number(west), east: Number(east), coordinates };
+  }
+  async function loadWind(force = false) {
+    if (!enabled) return;
+    const center = map.getCenter();
+    const zoom = map.getZoom();
+    if (!force && grid && lastFetchCenter && Date.now() - grid.fetchedAt < 15 * 60 * 1000
+      && center.distanceTo(lastFetchCenter) < 18000 && Math.abs(zoom - lastFetchZoom) < 2) return;
+    if (abortController) abortController.abort();
+    abortController = new AbortController();
+    updateStatus('Henter vinddata …');
+    const extent = boundsGrid();
+    const latitudes = extent.coordinates.map((point) => point.lat).join(',');
+    const longitudes = extent.coordinates.map((point) => point.lon).join(',');
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitudes}&longitude=${longitudes}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=Europe%2FOslo`;
+    try {
+      const response = await fetch(url, { signal: abortController.signal, headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(`Vindkilden svarte ${response.status}`);
+      grid = parseWindData(await response.json(), extent.rows, extent.cols, extent.south, extent.north, extent.west, extent.east);
+      lastFetchCenter = center;
+      lastFetchZoom = zoom;
+      const time = new Intl.DateTimeFormat('no-NO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo' }).format(new Date());
+      updateStatus(`Vindprognose hentet kl. ${time} · m/s`);
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      updateStatus('Vinddata kunne ikke lastes akkurat nå.', true);
+    }
+  }
+  function sample(lat, lon) {
+    if (!grid || lat < grid.south || lat > grid.north || lon < grid.west || lon > grid.east) return null;
+    const x = Math.max(0, Math.min(grid.cols - 1, (lon - grid.west) / (grid.east - grid.west) * (grid.cols - 1)));
+    const y = Math.max(0, Math.min(grid.rows - 1, (grid.north - lat) / (grid.north - grid.south) * (grid.rows - 1)));
+    const x0 = Math.floor(x), x1 = Math.min(grid.cols - 1, x0 + 1);
+    const y0 = Math.floor(y), y1 = Math.min(grid.rows - 1, y0 + 1);
+    const fx = x - x0, fy = y - y0;
+    const at = (row, col) => grid.cells[row * grid.cols + col];
+    const mix = (key) => {
+      const top = at(y0, x0)[key] * (1 - fx) + at(y0, x1)[key] * fx;
+      const bottom = at(y1, x0)[key] * (1 - fx) + at(y1, x1)[key] * fx;
+      return top * (1 - fy) + bottom * fy;
+    };
+    const east = mix('east'), north = mix('north');
+    return { east, north, speed: Math.hypot(east, north) };
+  }
+  function animate(timestamp) {
+    if (!enabled) return;
+    resizeCanvas();
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const elapsed = lastFrame ? Math.min((timestamp - lastFrame) / 1000, .05) : 0;
+    lastFrame = timestamp;
+    context.fillStyle = 'rgba(0, 19, 31, .075)';
+    context.fillRect(0, 0, width, height);
+    context.lineWidth = 1.6;
+    particles.forEach((particle) => {
+      const latlng = map.containerPointToLatLng([particle.x, particle.y]);
+      const wind = latlng && sample(latlng.lat, latlng.lng);
+      if (!wind || wind.speed < .35) {
+        Object.assign(particle, makeParticle(width, height));
+        return;
+      }
+      const metersPerPixel = 40075016.686 * Math.max(.12, Math.cos(latlng.lat * Math.PI / 180)) / (256 * (2 ** map.getZoom()));
+      const scale = elapsed * 42 / Math.max(1, metersPerPixel);
+      const nextX = particle.x + wind.east * scale;
+      const nextY = particle.y - wind.north * scale;
+      context.strokeStyle = windColor(wind.speed);
+      context.globalAlpha = Math.min(.92, .38 + wind.speed / 28);
+      context.beginPath();
+      context.moveTo(particle.x, particle.y);
+      context.lineTo(nextX, nextY);
+      context.stroke();
+      particle.x = nextX;
+      particle.y = nextY;
+      particle.age += 1;
+      if (particle.x < 0 || particle.y < 0 || particle.x > width || particle.y > height || particle.age > 180) {
+        Object.assign(particle, makeParticle(width, height));
+      }
+    });
+    context.globalAlpha = 1;
+    animationFrame = requestAnimationFrame(animate);
+  }
+  function enable(value) {
+    enabled = value;
+    legend.hidden = !value;
+    canvas.style.display = value ? 'block' : 'none';
+    if (!value) {
+      cancelAnimationFrame(animationFrame);
+      clearInterval(refreshTimer);
+      if (abortController) abortController.abort();
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      lastFrame = 0;
+      updateStatus('Slå på laget for å hente vinddata.');
+      return;
+    }
+    resizeCanvas();
+    updateStatus('Henter vinddata …');
+    loadWind(true);
+    animationFrame = requestAnimationFrame(animate);
+    refreshTimer = window.setInterval(() => loadWind(true), 15 * 60 * 1000);
+  }
+  map.on('moveend zoomend', () => {
+    if (!enabled) return;
+    loadWind(false);
+  });
+  map.on('resize', resizeCanvas);
+  window.addEventListener('resize', resizeCanvas, { passive: true });
+  updateStatus('Slå på laget for å hente vinddata.');
+  return { setEnabled: enable };
+}
+
 function initializeMap() {
   if (!window.L || !window.KystblikkMapLayers) {
     $('#sea-map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes.</p>';
@@ -205,6 +394,7 @@ function initializeMap() {
     marker.bindPopup(`<div class="webcam-popup"><strong>${escapeHtml(camera.name)}</strong><small>${escapeHtml(camera.source)}</small>${linkMarkup}</div>`);
     marker.addTo(webcamLayer);
   });
+  windOverlay = createWindOverlay();
   bindExternalLayerControls(baseLayers);
 
   if (selectedLocation) {
