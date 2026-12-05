@@ -2,7 +2,7 @@
   "source": {
     "name": "Mattilsynets blåskjellvarsel",
     "url": "https://www.mattilsynet.no/mat-og-drikke/forbrukere/blaskjellvarsel",
-    "checked_at": "2026-12-02T22:38:08Z",
+    "checked_at": "2026-12-05T07:20:22Z",
     "season_message": "Vi tar ikke prøver av blåskjell i vinterhalvåret. Når sesongen starter igjen til våren, publiserer vi nye blåskjellvarsler.",
     "access_test": {
       "automatic_access_confirmed": true,
@@ -20,9 +20,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Djupeklo",
       "latitude": 59.17576,
-      "longitude": 10.82022
+      "longitude": 10.82022,
+      "source_id": "Djupeklo"
     },
     {
       "region": "Østlandet",
@@ -33,9 +33,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Engelsviken",
       "latitude": 59.25172,
-      "longitude": 10.74268
+      "longitude": 10.74268,
+      "source_id": "Engelsviken"
     },
     {
       "region": "Østlandet",
@@ -46,9 +46,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Vallø",
       "latitude": 59.25859,
-      "longitude": 10.49712
+      "longitude": 10.49712,
+      "source_id": "Vallø"
     },
     {
       "region": "Østlandet",
@@ -59,9 +59,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Tenvik",
       "latitude": 59.17481,
-      "longitude": 10.36547
+      "longitude": 10.36547,
+      "source_id": "Tenvik"
     },
     {
       "region": "Østlandet",
@@ -72,9 +72,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Børstadbukta",
       "latitude": 59.01245,
-      "longitude": 10.03691
+      "longitude": 10.03691,
+      "source_id": "Børstadbukta"
     },
     {
       "region": "Østlandet",
@@ -85,9 +85,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Saltneven",
       "latitude": 58.85714,
-      "longitude": 9.43648
+      "longitude": 9.43648,
+      "source_id": "Saltneven"
     },
     {
       "region": "Sørlandet",
@@ -98,9 +98,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Finnøysundet",
       "latitude": 58.73352,
-      "longitude": 9.22244
+      "longitude": 9.22244,
+      "source_id": "Finnøysundet"
     },
     {
       "region": "Sørlandet",
@@ -111,9 +111,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Flødevigen",
       "latitude": 58.42664,
-      "longitude": 8.75278
+      "longitude": 8.75278,
+      "source_id": "Flødevigen"
     },
     {
       "region": "Sørlandet",
@@ -124,9 +124,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Flekkerøy",
       "latitude": 58.06903,
-      "longitude": 7.9895
+      "longitude": 7.9895,
+      "source_id": "Flekkerøy"
     },
     {
       "region": "Vestlandet",
@@ -137,9 +137,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Nordre Sundet",
       "latitude": 58.46667,
-      "longitude": 5.93333
+      "longitude": 5.93333,
+      "source_id": "Nordre Sundet"
     },
     {
       "region": "Vestlandet",
@@ -150,9 +150,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Talgje",
       "latitude": 59.10714,
-      "longitude": 5.82457
+      "longitude": 5.82457,
+      "source_id": "Talgje"
     },
     {
       "region": "Vestlandet",
@@ -163,9 +163,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Rogøysund",
       "latitude": 59.81547,
-      "longitude": 5.08002
+      "longitude": 5.08002,
+      "source_id": "Rogøysund"
     },
     {
       "region": "Vestlandet",
@@ -176,9 +176,9 @@
       "status_text": "ingen er målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Ulvsundet",
       "latitude": 60.51636,
-      "longitude": 4.89408
+      "longitude": 4.89408,
+      "source_id": "Ulvsundet"
     },
     {
       "region": "Vestlandet",
@@ -189,9 +189,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Mørkesetsundet",
       "latitude": 62.50366,
-      "longitude": 6.47115
+      "longitude": 6.47115,
+      "source_id": "Mørkesetsundet"
     },
     {
       "region": "Trøndelag",
@@ -202,9 +202,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Fillan, Vikan",
       "latitude": 63.57175,
-      "longitude": 8.39272
+      "longitude": 8.39272,
+      "source_id": "Fillan, Vikan"
     },
     {
       "region": "Trøndelag",
@@ -215,9 +215,9 @@
       "status_text": "ingen er målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Valsholmen",
       "latitude": 63.7789,
-      "longitude": 9.36729
+      "longitude": 9.36729,
+      "source_id": "Valsholmen"
     },
     {
       "region": "Trøndelag",
@@ -228,9 +228,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Rundhaugen",
       "latitude": 63.8907,
-      "longitude": 10.91277
+      "longitude": 10.91277,
+      "source_id": "Rundhaugen"
     },
     {
       "region": "Trøndelag",
@@ -241,9 +241,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Askerholmen",
       "latitude": 63.94492,
-      "longitude": 10.18687
+      "longitude": 10.18687,
+      "source_id": "Askerholmen"
     },
     {
       "region": "Trøndelag",
@@ -254,9 +254,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Breivika",
       "latitude": 64.67839,
-      "longitude": 11.20918
+      "longitude": 11.20918,
+      "source_id": "Breivika"
     },
     {
       "region": "Nord-Norge",
@@ -267,9 +267,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Aarsand",
       "latitude": 65.04475,
-      "longitude": 12.14925
+      "longitude": 12.14925,
+      "source_id": "Aarsand"
     },
     {
       "region": "Nord-Norge",
@@ -280,9 +280,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Jupvika",
       "latitude": 65.09453,
-      "longitude": 12.00826
+      "longitude": 12.00826,
+      "source_id": "Jupvika"
     },
     {
       "region": "Nord-Norge",
@@ -293,9 +293,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Gorrvika",
       "latitude": 65.07752,
-      "longitude": 12.44381
+      "longitude": 12.44381,
+      "source_id": "Gorrvika"
     },
     {
       "region": "Nord-Norge",
@@ -306,9 +306,9 @@
       "status_text": "ingen er målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Sanderøy",
       "latitude": 65.89157,
-      "longitude": 12.2048
+      "longitude": 12.2048,
+      "source_id": "Sanderøy"
     },
     {
       "region": "Nord-Norge",
@@ -319,9 +319,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Selvågen",
       "latitude": 66.02948,
-      "longitude": 12.87702
+      "longitude": 12.87702,
+      "source_id": "Selvågen"
     },
     {
       "region": "Nord-Norge",
@@ -332,9 +332,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Skogvika",
       "latitude": 66.04897,
-      "longitude": 12.95799
+      "longitude": 12.95799,
+      "source_id": "Skogvika"
     },
     {
       "region": "Nord-Norge",
@@ -345,9 +345,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Kobbvika i Festvåg",
       "latitude": 67.43713,
-      "longitude": 14.77366
+      "longitude": 14.77366,
+      "source_id": "Kobbvika i Festvåg"
     },
     {
       "region": "Nord-Norge",
@@ -358,9 +358,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Valbergene",
       "latitude": 68.17313,
-      "longitude": 13.95047
+      "longitude": 13.95047,
+      "source_id": "Valbergene"
     },
     {
       "region": "Nord-Norge",
@@ -371,9 +371,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Nappstraumen",
       "latitude": 68.07959,
-      "longitude": 13.431
+      "longitude": 13.431,
+      "source_id": "Nappstraumen"
     },
     {
       "region": "Nord-Norge",
@@ -384,9 +384,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Rya (Djuphavn)",
       "latitude": 69.55533,
-      "longitude": 18.72424
+      "longitude": 18.72424,
+      "source_id": "Rya (Djuphavn)"
     },
     {
       "region": "Nord-Norge",
@@ -397,9 +397,9 @@
       "status_text": "ikke målt",
       "sample_date": null,
       "valid_until": null,
-      "source_id": "Kjempebakken",
       "latitude": 69.79264,
-      "longitude": 20.59313
+      "longitude": 20.59313,
+      "source_id": "Kjempebakken"
     }
   ]
 }
