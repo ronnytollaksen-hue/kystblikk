@@ -1462,19 +1462,39 @@ function bindLocationPicker() {
     loadConditions(place, selectedForecastTime).finally(() => $('#forhold').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   });
 }
+function requestDevicePosition(onSuccess, onError) {
+  const attempts = [
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 },
+    { enableHighAccuracy: false, timeout: 20000, maximumAge: 120000 }
+  ];
+  const request = (index) => navigator.geolocation.getCurrentPosition(onSuccess, (error) => {
+    // Tilgangsavslag kan ikke løses ved å prøve en annen posisjonsmetode.
+    if (error.code === 1 || index === attempts.length - 1) onError(error);
+    else request(index + 1);
+  }, attempts[index]);
+  request(0);
+}
+function positionErrorMessage(error) {
+  if (error?.code === 1) return 'Posisjonstilgang er avslått. Tillat posisjon for Kystblikk i nettleseren og prøv igjen.';
+  if (error?.code === 3) return 'Det tok for lang tid å finne posisjonen. Kontroller at stedstjenester er på, og prøv igjen.';
+  return 'Enheten fant ikke posisjonen. Kontroller stedstjenester og prøv igjen.';
+}
 function bindLocation() {
   $('#use-location').addEventListener('click', () => {
     if (!navigator.geolocation) { window.alert('Posisjon er ikke tilgjengelig i denne nettleseren.'); return; }
     const button = $('#use-location');
     button.disabled = true;
     button.textContent = 'Finner posisjon …';
-    navigator.geolocation.getCurrentPosition(
+    requestDevicePosition(
       (position) => {
         const place = { name: 'din posisjon', lat: position.coords.latitude.toFixed(4), lon: position.coords.longitude.toFixed(4) };
         loadConditions(place, selectedForecastTime).finally(() => { button.disabled = false; button.textContent = 'Oppdater min posisjon'; });
       },
-      () => { button.disabled = false; button.textContent = 'Bruk min posisjon'; window.alert('Kystblikk fikk ikke tilgang til posisjonen.'); },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+      (error) => {
+        button.disabled = false;
+        button.textContent = 'Bruk min posisjon';
+        window.alert(positionErrorMessage(error));
+      }
     );
   });
 }
