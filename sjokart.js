@@ -505,17 +505,38 @@ function initializeMap() {
   requestAnimationFrame(() => map.invalidateSize());
   window.setTimeout(() => updateSourceStatus(true), SOURCE_TIMEOUT_MS);
 }
+function requestDevicePosition(onSuccess, onError) {
+  const attempts = [
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 },
+    { enableHighAccuracy: false, timeout: 20000, maximumAge: 120000 }
+  ];
+  const request = (index) => navigator.geolocation.getCurrentPosition(onSuccess, (error) => {
+    // Tilgangsavslag kan ikke løses ved å prøve en annen posisjonsmetode.
+    if (error.code === 1 || index === attempts.length - 1) onError(error);
+    else request(index + 1);
+  }, attempts[index]);
+  request(0);
+}
+function positionErrorMessage(error) {
+  if (error?.code === 1) return 'Posisjonstilgang er avslått. Tillat posisjon for Kystblikk i nettleseren og prøv igjen.';
+  if (error?.code === 3) return 'Det tok for lang tid å finne posisjonen. Kontroller at stedstjenester er på, og prøv igjen.';
+  return 'Enheten fant ikke posisjonen. Kontroller stedstjenester og prøv igjen.';
+}
 function locate() {
   if (!navigator.geolocation || !map) { window.alert('Posisjon er ikke tilgjengelig.'); return; }
   const button = $('#locate-map');
   button.disabled = true; button.textContent = 'Finner posisjon …';
-  navigator.geolocation.getCurrentPosition((position) => {
+  requestDevicePosition((position) => {
     const latlng = [position.coords.latitude, position.coords.longitude];
     if (userMarker) userMarker.remove();
     userMarker = L.circleMarker(latlng, { radius: 9, color: '#fff', weight: 3, fillColor: '#35c6ef', fillOpacity: 1 }).bindPopup('Din posisjon').addTo(map);
     map.flyTo(latlng, 14); userMarker.openPopup();
     button.disabled = false; button.textContent = 'Oppdater min posisjon';
-  }, () => { button.disabled = false; button.textContent = 'Vis min posisjon'; window.alert('Kystblikk fikk ikke tilgang til posisjonen.'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
+  }, (error) => {
+    button.disabled = false;
+    button.textContent = 'Vis min posisjon';
+    window.alert(positionErrorMessage(error));
+  });
 }
 
 document.addEventListener('DOMContentLoaded', () => { initializeMap(); $('#locate-map').addEventListener('click', locate); });
