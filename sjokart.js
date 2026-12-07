@@ -11,6 +11,13 @@ let placeLayer;
 let webcamLayer;
 let webcamBoundsFitted = false;
 let windOverlay;
+let visibilityLayer;
+let visibilityDraftMarker;
+let visibilitySelectingLocation = false;
+let visibilitySelectedLocation = null;
+let visibilityReports = [];
+let visibilityFetchedAt = 0;
+let visibilityFetchPromise = null;
 
 const sourceState = {
   base: { label: 'Grunnkart', loaded: false, finished: false, errors: 0 },
@@ -120,6 +127,10 @@ function bindExternalLayerControls(baseLayers) {
     if (target.id === 'toggle-wrecks') setLayerVisible(wreckLayer, target.checked);
     if (target.id === 'toggle-places') setLayerVisible(placeLayer, target.checked);
     if (target.id === 'toggle-wind') windOverlay.setEnabled(target.checked);
+    if (target.id === 'toggle-visibility') {
+      if (target.checked) loadVisibilityReports(true);
+      else if (visibilityLayer && map.hasLayer(visibilityLayer)) map.removeLayer(visibilityLayer);
+    }
     if (target.id === 'toggle-webcams') {
       setLayerVisible(webcamLayer, target.checked);
       if (target.checked && !webcamBoundsFitted && webcamLayer.getLayers().length) {
@@ -410,6 +421,211 @@ function showCurrentPlacePrompt(targetMap, latlng, options = {}) {
   });
   no.addEventListener('click', () => targetMap.closePopup(popup));
 }
+
+const VISIBILITY_ENDPOINT = '/rest/v1/visibility_reports';
+const VISIBILITY_MAX_AGE_DAYS = 30;
+const VISIBILITY_STALE_HOURS = 48;
+function visibilityApiUrl() {
+  const config = window.KYSTBLIKK_SUPABASE;
+  if (!config || !config.url || !config.publishableKey) throw new Error('Siktlagring er ikke konfigurert.');
+  return config.url.replace(/\/$/, '') + VISIBILITY_ENDPOINT;
+}
+function visibilityHeaders(extra) {
+  const config = window.KYSTBLIKK_SUPABASE;
+  return Object.assign({
+    apikey: config.publishableKey,
+    Authorization: 'Bearer ' + config.publishableKey,
+    Accept: 'application/json'
+  }, extra || {});
+}
+function visibilityColor(report) {
+  const age = Date.now() - new Date(report.observed_at).getTime();
+  if (!Number.isFinite(age) || age > VISIBILITY_STALE_HOURS * 60 * 60 * 1000) return '#91a3ad';
+  if (Number(report.visibility_m) >= 8) return '#39d98a';
+  if (Number(report.visibility_m) >= 3) return '#f2bb4b';
+  return '#f26067';
+}
+function visibilityConditionLabel(value) {
+  return ({
+    clear: 'Klart vann',
+    algae: 'Alger eller plankton',
+    runoff: 'Avrenning eller partikler',
+    stirred: 'Oppvirvlet bunn',
+    unknown: 'Ukjent årsak'
+  })[value] || 'Ukjent årsak';
+}
+function renderVisibilityReports() {
+  if (!visibilityLayer) return;
+  visibilityLayer.clearLayers();
+  visibilityReports.forEach((report) => {
+    const color = visibilityColor(report);
+    const observed = new Date(report.observed_at);
+    const date = Number.isNaN(observed.getTime()) ? 'Ukjent tidspunkt' : new Intl.DateTimeFormat('nb-NO', {
+      dateStyle: 'medium', timeStyle: 'short'
+    }).format(observed);
+    const depth = report.depth_m === null || report.depth_m === undefined ? 'Ikke oppgitt' : Number(report.depth_m).toLocaleString('nb-NO') + ' m';
+    const marker = L.circleMarker([Number(report.latitude), Number(report.longitude)], {
+      radius: 10, color: '#00131f', weight: 2, fillColor: color, fillOpacity: .92
+    });
+    marker.bindPopup('<div class="visibility-popup"><strong>Sikt: ' + Number(report.visibility_m).toLocaleString('nb-NO') +
+      ' m</strong><span>Dybde: ' + escapeHtml(depth) + '</span><span>' +
+      escapeHtml(visibilityConditionLabel(report.conditions)) + '</span><time>' + escapeHtml(date) +
+      '</time></div>');
+    marker.addTo(visibilityLayer);
+  });
+  const count = visibilityReports.length;
+  const latest = visibilityReports[0];
+  const status = $('#visibility-layer-status');
+  if (status) {
+    status.classList.remove('error');
+    if (!count) status.textContent = 'Ingen rapporter de siste 30 dagene.';
+    else {
+      const stamp = new Intl.DateTimeFormat('nb-NO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+        .format(new Date(latest.observed_at));
+      status.textContent = count + ' rapport' + (count === 1 ? '' : 'er') + ' · siste ' + stamp;
+    }
+  }
+  if ($('#toggle-visibility')?.checked && !map.hasLayer(visibilityLayer)) visibilityLayer.addTo(map);
+}
+async function loadVisibilityReports(force = false) {
+  if (visibilityFetchPromise) return visibilityFetchPromise;
+  if (!force && Date.now() - visibilityFetchedAt < 120000) return visibilityReports;
+  const status = $('#visibility-layer-status');
+  if (status) { status.classList.remove('error'); status.textContent = 'Henter siktobservasjoner …'; }
+  visibilityFetchPromise = (async () => {
+    const since = new Date(Date.now() - VISIBILITY_MAX_AGE_DAYS * 86400000).toISOString();
+    const url = new URL(visibilityApiUrl());
+    url.searchParams.set('select', 'id,latitude,longitude,visibility_m,depth_m,conditions,observed_at');
+    url.searchParams.set('observed_at', 'gte.' + since);
+    url.searchParams.set('order', 'observed_at.desc');
+    url.searchParams.set('limit', '500');
+    const response = await fetch(url.toString(), {
+      headers: visibilityHeaders(), method: 'GET', cache: 'no-store', credentials: 'omit'
+    });
+    if (!response.ok) {
+      let detail = '';
+      try { detail = (await response.json()).message || ''; } catch (_) {}
+      throw new Error(detail || 'Databasen svarte ' + response.status + '.');
+    }
+    const rows = await response.json();
+    visibilityReports = Array.isArray(rows) ? rows.filter((report) =>
+      Number.isFinite(Number(report.latitude)) && Number.isFinite(Number(report.longitude)) &&
+      Number.isFinite(Number(report.visibility_m)) && !Number.isNaN(new Date(report.observed_at).getTime())
+    ) : [];
+    visibilityFetchedAt = Date.now();
+    renderVisibilityReports();
+    return visibilityReports;
+  })().catch((error) => {
+    if (status) {
+      status.classList.add('error');
+      status.textContent = 'Siktdata kan ikke lastes. Databasetabellen må være satt opp.';
+    }
+    return [];
+  }).finally(() => { visibilityFetchPromise = null; });
+  return visibilityFetchPromise;
+}
+function updateVisibilityLocation(latlng) {
+  visibilitySelectedLocation = { latitude: latlng.lat, longitude: latlng.lng };
+  if (visibilityDraftMarker) visibilityDraftMarker.remove();
+  visibilityDraftMarker = L.circleMarker(latlng, {
+    radius: 10, color: '#00131f', weight: 3, fillColor: '#ffd76a', fillOpacity: 1
+  }).addTo(map);
+  const output = $('#visibility-location-value');
+  if (output) output.textContent = latlng.lat.toFixed(5) + ', ' + latlng.lng.toFixed(5);
+  const submit = $('#visibility-submit');
+  if (submit) submit.disabled = false;
+  $('#visibility-report-message').textContent = '';
+}
+function cancelVisibilityPick() {
+  visibilitySelectingLocation = false;
+  map.getContainer().classList.remove('visibility-picking');
+  const button = $('#visibility-report-open');
+  if (button) button.textContent = 'Rapporter sikt';
+}
+function startVisibilityPick() {
+  $('#visibility-report-dialog').close();
+  visibilitySelectingLocation = true;
+  map.getContainer().classList.add('visibility-picking');
+  $('#visibility-report-open').textContent = 'Avbryt stedsvalg';
+  $('#chart-status').textContent = 'Trykk på kartet for å velge stedet du målte sikten.';
+}
+function openVisibilityReport() {
+  if (visibilitySelectingLocation) {
+    cancelVisibilityPick();
+    $('#chart-status').textContent = 'Stedsvalg avbrutt.';
+    return;
+  }
+  const form = $('#visibility-report-form');
+  form.reset();
+  $('#visibility-report-message').className = 'form-message';
+  $('#visibility-report-message').textContent = '';
+  $('#visibility-report-time').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  if (visibilitySelectedLocation) {
+    $('#visibility-location-value').textContent = visibilitySelectedLocation.latitude.toFixed(5) + ', ' + visibilitySelectedLocation.longitude.toFixed(5);
+    $('#visibility-submit').disabled = false;
+  } else {
+    $('#visibility-location-value').textContent = 'Velg stedet i kartet';
+    $('#visibility-submit').disabled = true;
+  }
+  $('#visibility-report-dialog').showModal();
+}
+function bindVisibilityReporting() {
+  const dialog = $('#visibility-report-dialog');
+  const form = $('#visibility-report-form');
+  $('#visibility-report-open').addEventListener('click', openVisibilityReport);
+  $('#visibility-pick-location').addEventListener('click', startVisibilityPick);
+  $('#visibility-report-cancel').addEventListener('click', () => dialog.close());
+  $('#visibility-report-cancel-bottom').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', cancelVisibilityPick);
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!visibilitySelectedLocation || !form.reportValidity()) return;
+    const submit = $('#visibility-submit');
+    const message = $('#visibility-report-message');
+    const value = Number($('#visibility-report-value').value);
+    const depthValue = $('#visibility-report-depth').value;
+    const observedLocal = $('#visibility-report-time').value;
+    const payload = {
+      latitude: visibilitySelectedLocation.latitude,
+      longitude: visibilitySelectedLocation.longitude,
+      visibility_m: value,
+      depth_m: depthValue === '' ? null : Number(depthValue),
+      conditions: $('#visibility-report-condition').value,
+      observed_at: new Date(observedLocal).toISOString()
+    };
+    submit.disabled = true;
+    message.className = 'form-message';
+    message.textContent = 'Lagrer siktobservasjonen …';
+    try {
+      const response = await fetch(visibilityApiUrl(), {
+        method: 'POST',
+        headers: visibilityHeaders({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+        body: JSON.stringify(payload),
+        cache: 'no-store',
+        credentials: 'omit'
+      });
+      if (!response.ok) {
+        let detail = '';
+        try { detail = (await response.json()).message || ''; } catch (_) {}
+        throw new Error(detail || 'Databasen svarte ' + response.status + '.');
+      }
+      $('#toggle-visibility').checked = true;
+      dialog.close();
+      if (visibilityDraftMarker) { visibilityDraftMarker.remove(); visibilityDraftMarker = null; }
+      visibilitySelectedLocation = null;
+      await loadVisibilityReports(true);
+      map.flyTo([payload.latitude, payload.longitude], Math.max(map.getZoom(), 12));
+      message.textContent = '';
+      $('#chart-status').textContent = 'Siktobservasjonen er registrert og vises i kartet.';
+    } catch (error) {
+      message.className = 'form-message error';
+      message.textContent = 'Rapporten ble ikke lagret. Kontroller at siktlagring er satt opp i databasen.';
+    } finally {
+      submit.disabled = !visibilitySelectedLocation;
+    }
+  });
+}
+
 function initializeMap() {
   if (!window.L || !window.KystblikkMapLayers) {
     $('#sea-map').innerHTML = '<p class="map-message">Kartbiblioteket kunne ikke lastes.</p>';
@@ -443,6 +659,8 @@ function initializeMap() {
       .bindPopup(`<strong>${escapeHtml(place.name || 'Lagret sted')}</strong><br>${Number(place.lat).toFixed(5)}, ${Number(place.lon).toFixed(5)}`)
       .addTo(placeLayer);
   });
+  visibilityLayer = L.layerGroup();
+  bindVisibilityReporting();
   webcamLayer = L.layerGroup();
   const webcams = [
     { name: 'Smedasundet, Haugesund', lat: 59.4112, lon: 5.2684, url: 'https://www.jatec.no/wp-content/uploads/Smedasundet/Smedasundet000M.jpg', source: 'Jatec · direkte kamerabilde' },
@@ -485,6 +703,13 @@ function initializeMap() {
     marker.addTo(webcamLayer);
   });
   map.on('click', (event) => {
+    if (visibilitySelectingLocation) {
+      const chosen = event.latlng;
+      cancelVisibilityPick();
+      updateVisibilityLocation(chosen);
+      $('#visibility-report-dialog').showModal();
+      return;
+    }
     const point = event.latlng;
     const params = new URLSearchParams({
       lat: point.lat.toFixed(6),
@@ -492,7 +717,7 @@ function initializeMap() {
       name: 'valgt dykkested'
     });
     showCurrentPlacePrompt(map, point, {
-      onYes: () => { window.location.href = `index.html?${params.toString()}`; }
+      onYes: () => { window.location.href = 'index.html?' + params.toString(); }
     });
   });
     windOverlay = createWindOverlay();
