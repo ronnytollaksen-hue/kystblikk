@@ -371,6 +371,7 @@ async function fetchGearData(config, view, fetcher = fetch) {
 
 async function load() {
   bindLatest();
+  bindClubLeaderboardToggle();
   loadClubLeaderboard();
   const config = window.KYSTBLIKK_GEAR_CONFIG;
   const countRequest = fetchGearData(config, 'counts')
@@ -435,8 +436,8 @@ function formatClubDifference(value) {
 
 function renderClubLeaderboard(rows, year) {
   $('#club-leaderboard-period').textContent = 'Antall funnede redskaper · ' + year;
-  const podium = $('#club-podium');
-  const list = $('#club-rank-list');
+  const chart = $('#club-chart-list');
+  const tableBody = $('#club-table-body');
   const status = $('#club-ksdk-status');
   const note = $('#club-leaderboard-note');
   const ranked = rows
@@ -447,28 +448,27 @@ function renderClubLeaderboard(rows, year) {
   if (!ranked.length || ksdkIndex < 0) throw new Error('Klubbrangeringen mangler gyldige tall eller KSDK');
 
   const topTen = ranked.slice(0, 10);
-  const podiumOrder = [topTen[1], topTen[0], topTen[2]].filter(Boolean);
-  podium.innerHTML = podiumOrder.map((club) => {
-    const rank = ranked.indexOf(club) + 1;
-    const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
-    const highlight = normalizedClubName(club.name).includes('karmoy sportsdykker') ? ' ksdk' : '';
-    const gap = rank === 1 ? 'Flest funn' : formatClubDifference(ranked[rank - 2].total - club.total) + ' bak 1. plass';
-    return '<article class="club-podium-place rank-' + rank + highlight + '">' +
-      '<span class="club-medal" aria-hidden="true">' + medal + '</span>' +
-      '<span class="club-rank-number">' + rank + '. plass</span>' +
-      '<strong class="club-name">' + escapeHtml(club.name) + '</strong>' +
-      '<span class="club-total">' + formatNumber.format(club.total) + ' <small>redskap</small></span>' +
-      '<span class="club-gap">' + gap + '</span><span class="club-podium-step" aria-hidden="true"></span></article>';
+  const maxTotal = Math.max(1, topTen[0]?.total || 0);
+  chart.innerHTML = topTen.map((club, index) => {
+    const rank = index + 1;
+    const isKsdk = normalizedClubName(club.name).includes('karmoy sportsdykker');
+    const gap = rank === 1 ? 'Flest funn' : formatClubDifference(topTen[index - 1].total - club.total) + ' bak nr. ' + (rank - 1);
+    const width = Math.max(club.total > 0 ? 2 : 0, club.total / maxTotal * 100);
+    return '<li class="club-bar-row' + (isKsdk ? ' is-ksdk' : '') + '">' +
+      '<div class="club-bar-label"><span class="club-bar-rank">' + rank + '</span>' +
+      '<strong class="club-bar-name" title="' + escapeHtml(club.name) + '">' + escapeHtml(club.name) + '</strong>' +
+      '<span class="club-bar-total">' + formatNumber.format(club.total) + '</span></div>' +
+      '<div class="club-bar-track" role="img" aria-label="' + escapeHtml(club.name) + ': ' + formatNumber.format(club.total) + ' funn">' +
+      '<span style="width:' + width + '%"></span></div><small class="club-bar-gap">' + gap + '</small></li>';
   }).join('');
 
-  const remainder = topTen.slice(3);
-  list.innerHTML = remainder.map((club, index) => {
-    const rank = index + 4;
-    const previous = topTen[rank - 2];
-    const highlight = normalizedClubName(club.name).includes('karmoy sportsdykker') ? ' class="is-ksdk"' : '';
-    return '<li' + highlight + '><span class="club-list-rank">' + rank + '</span><strong>' + escapeHtml(club.name) +
-      '</strong><span class="club-list-total">' + formatNumber.format(club.total) +
-      '</span><small>' + formatClubDifference(previous.total - club.total) + ' bak ' + (rank - 1) + '.</small></li>';
+  tableBody.innerHTML = topTen.map((club, index) => {
+    const rank = index + 1;
+    const isKsdk = normalizedClubName(club.name).includes('karmoy sportsdykker');
+    const gap = rank === 1 ? 'Leder' : formatClubDifference(topTen[index - 1].total - club.total);
+    return '<tr' + (isKsdk ? ' class="is-ksdk"' : '') + '><td>' + rank + '</td><th scope="row">' +
+      escapeHtml(club.name) + (isKsdk ? '<span class="club-ksdk-tag">KSDK</span>' : '') +
+      '</th><td>' + formatNumber.format(club.total) + '</td><td>' + gap + '</td></tr>';
   }).join('');
 
   const ksdk = ranked[ksdkIndex];
@@ -477,14 +477,26 @@ function renderClubLeaderboard(rows, year) {
     ? ' · ' + formatClubDifference(topTen[9].total - ksdk.total) + ' bak topp 10'
     : '';
   status.innerHTML = '<strong>KSDK er nr. ' + ksdkRank + '</strong><span>' +
-    formatNumber.format(ksdk.total) + ' redskap totalt' + ksdkGap + '</span>';
+    formatNumber.format(ksdk.total) + ' redskap i ' + year + ksdkGap + '</span>';
   status.classList.toggle('is-top-ten', ksdkRank <= 10);
-  if (ksdkRank <= 10) {
-    const ksdkPlace = podium.querySelector('.ksdk') || list.querySelector('.is-ksdk');
-    if (ksdkPlace) ksdkPlace.setAttribute('aria-label', 'Karmøy Sportsdykkerklubb, plass ' + ksdkRank);
-    status.querySelector('strong').textContent += ' · markert på pallen';
-  }
-  note.textContent = 'Kilde: Fiskeridirektoratets funnstatistikk · ' + year. KSDK er markert med turkis.';
+  if (ksdkRank <= 10) status.querySelector('strong').textContent += ' · markert med turkis';
+  note.textContent = 'Kilde: Fiskeridirektoratets funnstatistikk · ' + year + '. KSDK er markert med turkis.';
+}
+
+function bindClubLeaderboardToggle() {
+  const buttons = [...document.querySelectorAll('[data-club-view]')];
+  const chart = $('#club-chart-view');
+  const table = $('#club-table-view');
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    const showTable = button.dataset.clubView === 'table';
+    chart.hidden = showTable;
+    table.hidden = !showTable;
+    buttons.forEach((item) => {
+      const active = item === button;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+  }));
 }
 
 async function loadClubLeaderboard() {
