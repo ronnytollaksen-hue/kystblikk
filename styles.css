@@ -1045,3 +1045,59 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .chlorophyll-legend input { min-height: 34px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--bg); }
 .chlorophyll-legend p { margin: 7px 0 3px; color: var(--muted); font-size: .68rem; }
 .chlorophyll-legend a { color: var(--mint); font-size: .68rem; }
+
+
+/* Compact national gear recovery club leaderboard */
+.club-leaderboard { margin-bottom: 38px; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(145deg, #082b3d, var(--panel)); }
+.club-leaderboard-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.club-leaderboard-heading .eyebrow { margin: 0 0 5px; }
+.club-leaderboard-heading h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+.club-leaderboard-heading > p { margin: 0; color: var(--muted); font-size: .78rem; text-align: right; }
+.club-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; max-width: 720px; margin-inline: auto; }
+.club-podium-place { display: grid; justify-items: center; align-content: end; gap: 3px; min-width: 0; padding: 10px 8px 0; border: 1px solid transparent; border-radius: 14px 14px 8px 8px; background: rgba(0,19,31,.38); text-align: center; }
+.club-podium-place.rank-1 { min-height: 150px; border-color: rgba(255,215,106,.4); background: linear-gradient(180deg, rgba(255,215,106,.12), rgba(0,19,31,.48)); }
+.club-podium-place.rank-2 { min-height: 126px; }
+.club-podium-place.rank-3 { min-height: 110px; }
+.club-podium-place.ksdk, .club-rank-list li.is-ksdk { border-color: var(--mint); box-shadow: inset 0 0 0 1px rgba(100,237,200,.24), 0 0 16px rgba(100,237,200,.13); }
+.club-medal { font-size: 1.2rem; line-height: 1.1; }
+.club-rank-number, .club-gap { color: var(--muted); font-size: .66rem; }
+.club-podium-place.rank-1 .club-rank-number { color: #ffe49a; }
+.club-name { display: -webkit-box; max-width: 100%; overflow: hidden; color: var(--ink); font-size: .78rem; line-height: 1.2; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.club-total { color: var(--mint); font-size: .95rem; font-weight: 850; }
+.club-total small { color: var(--muted); font-size: .62rem; font-weight: 600; }
+.club-podium-step { display: block; width: calc(100% + 16px); height: 12px; margin-top: 3px; border-radius: 7px 7px 0 0; background: rgba(100,237,200,.16); }
+.rank-1 .club-podium-step { height: 23px; background: linear-gradient(90deg, #e7bd52, #ffe89a); }
+.rank-2 .club-podium-step { height: 17px; background: linear-gradient(90deg, #8199a5, #d4e0e5); }
+.rank-3 .club-podium-step { height: 12px; background: linear-gradient(90deg, #a66c46, #e7a26f); }
+.club-podium-place.ksdk .club-podium-step { background: var(--mint); }
+.club-rank-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 8px; max-width: 720px; margin: 10px auto 0; padding: 0; list-style: none; counter-reset: club-rank 3; }
+.club-rank-list li { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: center; gap: 4px 7px; padding: 7px 9px; border: 1px solid rgba(23,73,93,.8); border-radius: 10px; background: rgba(0,19,31,.26); }
+.club-list-rank { grid-row: span 2; color: var(--muted); font-size: .78rem; font-weight: 800; }
+.club-rank-list li strong { min-width: 0; overflow: hidden; color: var(--ink); font-size: .71rem; text-overflow: ellipsis; white-space: nowrap; }
+.club-list-total { color: var(--mint); font-size: .78rem; font-weight: 850; }
+.club-rank-list li small { grid-column: 2 / -1; color: var(--muted); font-size: .61rem; line-height: 1.1; }
+.club-ksdk-status { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 12px auto 0; padding: 8px 12px; border: 1px solid rgba(100,237,200,.34); border-radius: 12px; color: var(--muted); background: rgba(100,237,200,.07); font-size: .75rem; text-align: center; }
+.club-ksdk-status strong { color: var(--mint); }
+.club-ksdk-status.is-top-ten { background: rgba(100,237,200,.12); }
+.club-leaderboard-note { margin: 8px 0 0; color: var(--muted); font-size: .65rem; text-align: center; }
+@media (max-width: 520px) {
+  .club-leaderboard { margin-bottom: 26px; padding: 13px 11px; border-radius: 16px; }
+  .club-leaderboard-heading { align-items: start; margin-bottom: 10px; }
+  .club-leaderboard-heading h2 { max-width: 12ch; font-size: 1.36rem; }
+  .club-leaderboard-heading > p { max-width: 11ch; font-size: .66rem; }
+  .club-podium { gap: 5px; }
+  .club-podium-place { padding: 8px 4px 0; }
+  .club-podium-place.rank-1 { min-height: 132px; }
+  .club-podium-place.rank-2 { min-height: 114px; }
+  .club-podium-place.rank-3 { min-height: 100px; }
+  .club-name { font-size: .68rem; }
+  .club-total { font-size: .84rem; }
+  .club-gap { font-size: .56rem; }
+  .club-rank-list { gap: 4px; margin-top: 8px; }
+  .club-rank-list li { grid-template-columns: 19px minmax(0,1fr) auto; gap: 3px 5px; padding: 6px 6px; }
+  .club-list-rank { font-size: .7rem; }
+  .club-rank-list li strong { font-size: .63rem; }
+  .club-list-total { font-size: .7rem; }
+  .club-rank-list li small { font-size: .56rem; }
+  .club-ksdk-status { margin-top: 9px; padding: 7px 9px; font-size: .69rem; }
+}
