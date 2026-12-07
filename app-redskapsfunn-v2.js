@@ -441,7 +441,11 @@ function renderClubLeaderboard(rows, year) {
   const status = $('#club-ksdk-status');
   const note = $('#club-leaderboard-note');
   const ranked = rows
-    .filter((row) => String(row.club_name || '').trim() && Number.isFinite(Number(row.total)) && Number(row.total) >= 0)
+    .filter((row) => {
+      const club = normalizedClubName(row.club_name);
+      return club && club !== 'for havet' && club !== 'ukjent'
+        && Number.isFinite(Number(row.total)) && Number(row.total) >= 0;
+    })
     .map((row) => ({ name: String(row.club_name).trim(), total: Number(row.total) }))
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'nb'));
   const ksdkIndex = ranked.findIndex((row) => normalizedClubName(row.name).includes('karmoy sportsdykker'));
