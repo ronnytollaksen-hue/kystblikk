@@ -14,6 +14,7 @@ let windOverlay;
 let visibilityLayer;
 let visibilityDraftMarker;
 let visibilitySelectingLocation = false;
+let visibilityDialogClosingForPick = false;
 let visibilitySelectedLocation = null;
 let visibilityReports = [];
 let visibilityFetchedAt = 0;
@@ -543,6 +544,7 @@ function cancelVisibilityPick() {
   if (button) button.textContent = 'Rapporter sikt';
 }
 function startVisibilityPick() {
+  visibilityDialogClosingForPick = true;
   $('#visibility-report-dialog').close();
   visibilitySelectingLocation = true;
   map.getContainer().classList.add('visibility-picking');
@@ -576,7 +578,13 @@ function bindVisibilityReporting() {
   $('#visibility-pick-location').addEventListener('click', startVisibilityPick);
   $('#visibility-report-cancel').addEventListener('click', () => dialog.close());
   $('#visibility-report-cancel-bottom').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', cancelVisibilityPick);
+  dialog.addEventListener('close', () => {
+    if (visibilityDialogClosingForPick) {
+      visibilityDialogClosingForPick = false;
+      return;
+    }
+    cancelVisibilityPick();
+  });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!visibilitySelectedLocation || !form.reportValidity()) return;
@@ -707,6 +715,7 @@ function initializeMap() {
       const chosen = event.latlng;
       cancelVisibilityPick();
       updateVisibilityLocation(chosen);
+      $('#chart-status').textContent = 'Sted valgt. Fyll ut og lagre siktrapporten.';
       $('#visibility-report-dialog').showModal();
       return;
     }
