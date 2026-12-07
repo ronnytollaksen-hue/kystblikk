@@ -1035,3 +1035,13 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .visibility-field-grid { grid-template-columns: 1fr; }
   .visibility-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; }
 }
+
+
+/* Satellite chlorophyll indicator and report marker legend */
+.visibility-legend-items i.excellent { background: #35c6ef; }
+.chlorophyll-legend { flex: 1 1 260px; min-width: min(100%, 250px); padding: 10px 13px; border: 1px solid rgba(53,198,239,.3); border-radius: 12px; background: rgba(0,19,31,.58); }
+.chlorophyll-legend .visibility-legend-heading strong { color: #7bdef5; }
+.chlorophyll-legend label { display: flex; align-items: center; gap: 9px; margin-top: 8px; color: var(--muted); font-size: .72rem; }
+.chlorophyll-legend input { min-height: 34px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--bg); }
+.chlorophyll-legend p { margin: 7px 0 3px; color: var(--muted); font-size: .68rem; }
+.chlorophyll-legend a { color: var(--mint); font-size: .68rem; }
