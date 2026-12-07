@@ -1004,9 +1004,9 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .visibility-legend-items i.old { background: #91a3ad; }
 .visibility-report-button { min-height: 50px; white-space: nowrap; cursor: pointer; border: 0; }
 .visibility-picking { cursor: crosshair !important; }
-.visibility-popup { display: grid; gap: 5px; min-width: 160px; }
-.visibility-popup strong { color: #082b3d; font-size: 1rem; }
-.visibility-popup span, .visibility-popup time { color: #385765; font-size: .78rem; }
+.visibility-popup { display: grid; gap: 6px; min-width: 180px; }
+.visibility-popup strong { color: #effaff; font-size: 1.05rem; }
+.visibility-popup span, .visibility-popup time { color: #c2dbe5; font-size: .88rem; line-height: 1.4; }
 .visibility-dialog { width: min(530px, calc(100vw - 24px)); max-height: min(92vh, 820px); padding: 0; border: 1px solid var(--line); border-radius: 22px; color: var(--ink); background: linear-gradient(145deg, #082b3d, #031b28); box-shadow: 0 28px 80px rgba(0,0,0,.6); overflow: auto; }
 .visibility-dialog::backdrop { background: rgba(0,12,20,.8); backdrop-filter: blur(5px); }
 .visibility-report-form { display: grid; gap: 15px; padding: 24px; }
