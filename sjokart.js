@@ -135,7 +135,9 @@ function bindExternalLayerControls(baseLayers) {
     }
     if (target.id === 'toggle-chlorophyll') {
       const status = $('#chlorophyll-layer-status');
+      const legend = $('#chlorophyll-legend');
       const date = $('#chlorophyll-date')?.value;
+      if (legend) legend.hidden = !target.checked;
       if (target.checked) {
         chlorophyllLayer.addTo(map);
         if (status) status.textContent = 'Klorofyll-a fra ' + new Intl.DateTimeFormat('nb-NO').format(new Date(date + 'T12:00:00')) + '. Skyer kan gi hull.';
