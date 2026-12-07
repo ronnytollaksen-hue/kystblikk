@@ -987,3 +987,51 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   border-top: 1px solid rgba(0, 30, 45, .14);
   margin: 8px 0;
 }
+
+
+/* Diver-reported visibility map and report dialog */
+.visibility-legend { flex: 1 1 260px; min-width: min(100%, 250px); padding: 10px 13px; border: 1px solid rgba(100,237,200,.24); border-radius: 12px; background: rgba(0,19,31,.58); }
+.visibility-legend-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; }
+.visibility-legend-heading strong { color: var(--mint); font-size: .75rem; }
+.visibility-legend-heading span { color: var(--muted); font-size: .68rem; }
+.visibility-legend-heading span.error { color: #ff9aac; }
+.visibility-legend-items { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 8px; }
+.visibility-legend-items span { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: .66rem; }
+.visibility-legend-items i { width: 9px; height: 9px; border-radius: 50%; background: #91a3ad; }
+.visibility-legend-items i.good { background: #39d98a; }
+.visibility-legend-items i.fair { background: #f2bb4b; }
+.visibility-legend-items i.poor { background: #f26067; }
+.visibility-legend-items i.old { background: #91a3ad; }
+.visibility-report-button { min-height: 50px; white-space: nowrap; cursor: pointer; border: 0; }
+.visibility-picking { cursor: crosshair !important; }
+.visibility-popup { display: grid; gap: 5px; min-width: 160px; }
+.visibility-popup strong { color: #082b3d; font-size: 1rem; }
+.visibility-popup span, .visibility-popup time { color: #385765; font-size: .78rem; }
+.visibility-dialog { width: min(530px, calc(100vw - 24px)); max-height: min(92vh, 820px); padding: 0; border: 1px solid var(--line); border-radius: 22px; color: var(--ink); background: linear-gradient(145deg, #082b3d, #031b28); box-shadow: 0 28px 80px rgba(0,0,0,.6); overflow: auto; }
+.visibility-dialog::backdrop { background: rgba(0,12,20,.8); backdrop-filter: blur(5px); }
+.visibility-report-form { display: grid; gap: 15px; padding: 24px; }
+.visibility-dialog-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.visibility-dialog-heading .eyebrow { margin-bottom: 5px; }
+.visibility-dialog-heading h2 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1; }
+.visibility-dialog-close { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; color: var(--mint); background: transparent; font-size: 1.5rem; cursor: pointer; }
+.visibility-dialog-intro { margin: 0; color: var(--muted); font-size: .86rem; }
+.visibility-location-control { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,19,31,.5); }
+.visibility-location-control > span { color: var(--mint); font-size: .7rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.visibility-location-control strong { font-size: .9rem; font-variant-numeric: tabular-nums; }
+.visibility-location-control .button { justify-self: start; min-height: 38px; color: var(--mint); cursor: pointer; }
+.visibility-report-form > label, .visibility-field-grid label { display: grid; gap: 6px; color: var(--ink); font-size: .82rem; font-weight: 800; }
+.visibility-report-form input, .visibility-report-form select { width: 100%; min-height: 44px; padding: 9px 11px; border: 1px solid #2b5668; border-radius: 10px; color: var(--ink); color-scheme: dark; background: #001923; font: inherit; }
+.visibility-report-form input:focus, .visibility-report-form select:focus { border-color: var(--mint); outline: 2px solid rgba(100,237,200,.2); }
+.visibility-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.visibility-report-form .form-message { min-height: 1.2em; margin: -7px 0 0; }
+.visibility-report-form .form-message.error { color: #ffb6c2; }
+.visibility-dialog-actions { display: flex; justify-content: end; flex-wrap: wrap; gap: 9px; }
+.visibility-dialog-actions .button { min-height: 42px; cursor: pointer; }
+.visibility-dialog-actions .button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 600px) {
+  .visibility-legend { flex-basis: 100%; }
+  .visibility-report-button { flex: 1 1 100%; }
+  .visibility-report-form { gap: 12px; padding: 17px; }
+  .visibility-field-grid { grid-template-columns: 1fr; }
+  .visibility-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; }
+}
