@@ -68,10 +68,26 @@
     <section class="club-leaderboard wrap" id="klubbrangering" aria-labelledby="club-leaderboard-title">
       <div class="club-leaderboard-heading">
         <div><p class="eyebrow">NASJONAL INNSATS</p><h2 id="club-leaderboard-title">Topp 10 dykkeklubber</h2></div>
-        <p id="club-leaderboard-period">Antall funnede redskaper · inneværende år</p>
+        <div class="club-heading-actions">
+          <p id="club-leaderboard-period">Antall funnede redskaper · inneværende år</p>
+          <div class="club-view-toggle" role="group" aria-label="Vis klubbrangering som">
+            <button type="button" class="active" data-club-view="chart" aria-pressed="true">Søyler</button>
+            <button type="button" data-club-view="table" aria-pressed="false">Tabell</button>
+          </div>
+        </div>
       </div>
-      <div class="club-podium" id="club-podium" aria-label="De tre klubbene med flest funn"></div>
-      <ol class="club-rank-list" id="club-rank-list" start="4" aria-label="Plass 4 til 10"></ol>
+      <div class="club-chart-view" id="club-chart-view">
+        <ol class="club-chart-list" id="club-chart-list" aria-label="Topp 10 dykkeklubber etter funn"></ol>
+      </div>
+      <div class="club-table-view" id="club-table-view" hidden>
+        <div class="club-table-scroll">
+          <table>
+            <caption>Topp 10 dykkeklubber etter antall redskap funnet i inneværende år</caption>
+            <thead><tr><th scope="col">Plass</th><th scope="col">Dykkeklubb</th><th scope="col">Antall</th><th scope="col">Bak nr. foran</th></tr></thead>
+            <tbody id="club-table-body"></tbody>
+          </table>
+        </div>
+      </div>
       <div class="club-ksdk-status" id="club-ksdk-status" aria-live="polite">Henter KSDKs plassering …</div>
       <p class="club-leaderboard-note" id="club-leaderboard-note">Kilde: Fiskeridirektoratets funnstatistikk. KSDK er markert med turkis.</p>
     </section>
@@ -135,7 +151,7 @@
   <script src="map-layers.js?v=20261204-9" defer></script>
   <script src="supabase-config.js?v=20261202-1" defer></script>
   <script src="gear-config.js?v=20261202-1" defer></script>
-  <script src="app-redskapsfunn-v2.js?v=20261207-2" defer></script>
+  <script src="app-redskapsfunn-v2.js?v=20261207-3" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>
