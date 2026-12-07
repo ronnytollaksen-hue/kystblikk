@@ -433,7 +433,8 @@ function formatClubDifference(value) {
   return formatNumber.format(Math.max(0, Number(value) || 0));
 }
 
-function renderClubLeaderboard(rows) {
+function renderClubLeaderboard(rows, year) {
+  $('#club-leaderboard-period').textContent = 'Antall funnede redskaper · ' + year;
   const podium = $('#club-podium');
   const list = $('#club-rank-list');
   const status = $('#club-ksdk-status');
@@ -483,7 +484,7 @@ function renderClubLeaderboard(rows) {
     if (ksdkPlace) ksdkPlace.setAttribute('aria-label', 'Karmøy Sportsdykkerklubb, plass ' + ksdkRank);
     status.querySelector('strong').textContent += ' · markert på pallen';
   }
-  note.textContent = 'Kilde: Fiskeridirektoratets funnstatistikk · alle år. KSDK er markert med turkis.';
+  note.textContent = 'Kilde: Fiskeridirektoratets funnstatistikk · ' + year. KSDK er markert med turkis.';
 }
 
 async function loadClubLeaderboard() {
@@ -491,10 +492,11 @@ async function loadClubLeaderboard() {
   try {
     const config = window.KYSTBLIKK_SUPABASE;
     if (!config?.url || !config?.publishableKey) throw new Error('Supabase-lesetilgang mangler');
+    const year = new Date().getFullYear();
     const endpoint = new URL(config.url + '/rest/v1/fiskeridir_club_gear_counts');
     endpoint.search = new URLSearchParams({
       select: 'club_name,total',
-      year: 'eq.Alle',
+      year: 'eq.' + year,
       order: 'total.desc',
       limit: '1000'
     }).toString();
@@ -502,7 +504,7 @@ async function loadClubLeaderboard() {
       headers: { apikey: config.publishableKey, Authorization: 'Bearer ' + config.publishableKey }
     });
     if (!response.ok) throw new Error('Klubbrangeringen kunne ikke hentes');
-    renderClubLeaderboard(await response.json());
+    renderClubLeaderboard(await response.json(), year);
   } catch (error) {
     console.error(error);
     status.textContent = 'Klubbrangeringen er ikke tilgjengelig akkurat nå.';
