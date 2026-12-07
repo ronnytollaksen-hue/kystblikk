@@ -426,8 +426,7 @@ async function load() {
 }
 
 function normalizedClubName(value) {
-  return String(value ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
-    .replaceAll('ø', 'o').replaceAll('å', 'a').replaceAll('æ', 'ae').replace(/[^a-z0-9]+/g, ' ').trim();
+  return String(value ?? '').toLowerCase().replaceAll('ø', 'o').replaceAll('å', 'a').replaceAll('æ', 'ae').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function formatClubDifference(value) {
