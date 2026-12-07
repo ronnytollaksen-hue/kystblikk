@@ -65,6 +65,17 @@
       <p class="summary-note">Årskortet viser fortsatt bare inneværende år. Totalen teller unike redskaper for årene du velger. Kartet nedenfor viser dedupliserte funn fra alle tilgjengelige år.</p>
     </section>
 
+    <section class="club-leaderboard wrap" id="klubbrangering" aria-labelledby="club-leaderboard-title">
+      <div class="club-leaderboard-heading">
+        <div><p class="eyebrow">NASJONAL INNSATS</p><h2 id="club-leaderboard-title">Topp 10 dykkeklubber</h2></div>
+        <p>Antall funnede redskaper · alle år</p>
+      </div>
+      <div class="club-podium" id="club-podium" aria-label="De tre klubbene med flest funn"></div>
+      <ol class="club-rank-list" id="club-rank-list" start="4" aria-label="Plass 4 til 10"></ol>
+      <div class="club-ksdk-status" id="club-ksdk-status" aria-live="polite">Henter KSDKs plassering …</div>
+      <p class="club-leaderboard-note" id="club-leaderboard-note">Kilde: Fiskeridirektoratets funnstatistikk. KSDK er markert med turkis.</p>
+    </section>
+
     <section class="chart-layout gear-chart-layout wrap" id="kart" aria-labelledby="map-title">
       <div class="map-section-heading">
         <div><p class="eyebrow">SJØKART</p><h2 id="map-title">KSDK-funn i kartet</h2></div>
@@ -122,8 +133,9 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="map-layers.js?v=20261204-9" defer></script>
+  <script src="supabase-config.js?v=20261202-1" defer></script>
   <script src="gear-config.js?v=20261202-1" defer></script>
-  <script src="app-redskapsfunn-v2.js?v=20261203-2" defer></script>
+  <script src="app-redskapsfunn-v2.js?v=20261207-1" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>
