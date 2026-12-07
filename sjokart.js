@@ -12,6 +12,7 @@ let webcamLayer;
 let webcamBoundsFitted = false;
 let windOverlay;
 let visibilityLayer;
+let chlorophyllLayer;
 let visibilityDraftMarker;
 let visibilitySelectingLocation = false;
 let visibilityDialogClosingForPick = false;
@@ -131,6 +132,14 @@ function bindExternalLayerControls(baseLayers) {
     if (target.id === 'toggle-visibility') {
       if (target.checked) loadVisibilityReports(true);
       else if (visibilityLayer && map.hasLayer(visibilityLayer)) map.removeLayer(visibilityLayer);
+    }
+    if (target.id === 'toggle-chlorophyll') {
+      if (target.checked) chlorophyllLayer.addTo(map);
+      else if (chlorophyllLayer && map.hasLayer(chlorophyllLayer)) map.removeLayer(chlorophyllLayer);
+    }
+    if (target.id === 'chlorophyll-date' && chlorophyllLayer) {
+      chlorophyllLayer.setParams({ TIME: target.value });
+      $('#chlorophyll-layer-status').textContent = 'Viser satellittdata for ' + new Intl.DateTimeFormat('nb-NO').format(new Date(target.value + 'T12:00:00')) + '. Skyer kan gi hull.';
     }
     if (target.id === 'toggle-webcams') {
       setLayerVisible(webcamLayer, target.checked);
@@ -442,6 +451,7 @@ function visibilityHeaders(extra) {
 function visibilityColor(report) {
   const age = Date.now() - new Date(report.observed_at).getTime();
   if (!Number.isFinite(age) || age > VISIBILITY_STALE_HOURS * 60 * 60 * 1000) return '#91a3ad';
+  if (Number(report.visibility_m) >= 15) return '#35c6ef';
   if (Number(report.visibility_m) >= 8) return '#39d98a';
   if (Number(report.visibility_m) >= 3) return '#f2bb4b';
   return '#f26067';
@@ -466,7 +476,7 @@ function renderVisibilityReports() {
     }).format(observed);
     const depth = report.depth_m === null || report.depth_m === undefined ? 'Ikke oppgitt' : Number(report.depth_m).toLocaleString('nb-NO') + ' m';
     const marker = L.circleMarker([Number(report.latitude), Number(report.longitude)], {
-      radius: 10, color: '#00131f', weight: 2, fillColor: color, fillOpacity: .92
+      radius: 18, color, weight: 2, opacity: .88, fillColor: color, fillOpacity: .32
     });
     marker.bindPopup('<div class="visibility-popup"><strong>Sikt: ' + Number(report.visibility_m).toLocaleString('nb-NO') +
       ' m</strong><span>Dybde: ' + escapeHtml(depth) + '</span><span>' +
@@ -668,6 +678,23 @@ function initializeMap() {
       .addTo(placeLayer);
   });
   visibilityLayer = L.layerGroup();
+  const chlorophyllDate = $('#chlorophyll-date');
+  const satelliteDate = new Date();
+  satelliteDate.setDate(satelliteDate.getDate() - 2);
+  const satelliteDateValue = satelliteDate.toISOString().slice(0, 10);
+  if (chlorophyllDate) {
+    chlorophyllDate.value = satelliteDateValue;
+    chlorophyllDate.max = new Date().toISOString().slice(0, 10);
+  }
+  chlorophyllLayer = L.tileLayer.wms('https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi', {
+    layers: 'MODIS_Terra_L2_Chlorophyll_A,MODIS_Aqua_L2_Chlorophyll_A,VIIRS_SNPP_L2_Chlorophyll_A',
+    format: 'image/png',
+    transparent: true,
+    version: '1.1.1',
+    TIME: satelliteDateValue,
+    opacity: 0.72,
+    attribution: 'NASA EOSDIS GIBS · chlorofyll-a'
+  });
   bindVisibilityReporting();
   webcamLayer = L.layerGroup();
   const webcams = [
