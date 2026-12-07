@@ -371,6 +371,7 @@ async function fetchGearData(config, view, fetcher = fetch) {
 
 async function load() {
   bindLatest();
+  loadClubLeaderboard();
   const config = window.KYSTBLIKK_GEAR_CONFIG;
   const countRequest = fetchGearData(config, 'counts')
     .then((data) => ({ data }), (error) => ({ error }));
@@ -423,4 +424,93 @@ async function load() {
     $('#latest-list').innerHTML = '<p class="sr-error">Dataene kunne ikke lastes. Prøv igjen senere.</p>';
   }
 }
+
+function normalizedClubName(value) {
+  return String(value ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+    .replaceAll('ø', 'o').replaceAll('å', 'a').replaceAll('æ', 'ae').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function formatClubDifference(value) {
+  return formatNumber.format(Math.max(0, Number(value) || 0));
+}
+
+function renderClubLeaderboard(rows) {
+  const podium = $('#club-podium');
+  const list = $('#club-rank-list');
+  const status = $('#club-ksdk-status');
+  const note = $('#club-leaderboard-note');
+  const ranked = rows
+    .filter((row) => String(row.club_name || '').trim() && Number.isFinite(Number(row.total)) && Number(row.total) >= 0)
+    .map((row) => ({ name: String(row.club_name).trim(), total: Number(row.total) }))
+    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'nb'));
+  const ksdkIndex = ranked.findIndex((row) => normalizedClubName(row.name).includes('karmoy sportsdykker'));
+  if (!ranked.length || ksdkIndex < 0) throw new Error('Klubbrangeringen mangler gyldige tall eller KSDK');
+
+  const topTen = ranked.slice(0, 10);
+  const podiumOrder = [topTen[1], topTen[0], topTen[2]].filter(Boolean);
+  podium.innerHTML = podiumOrder.map((club) => {
+    const rank = ranked.indexOf(club) + 1;
+    const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
+    const highlight = normalizedClubName(club.name).includes('karmoy sportsdykker') ? ' ksdk' : '';
+    const gap = rank === 1 ? 'Flest funn' : formatClubDifference(ranked[rank - 2].total - club.total) + ' bak 1. plass';
+    return '<article class="club-podium-place rank-' + rank + highlight + '">' +
+      '<span class="club-medal" aria-hidden="true">' + medal + '</span>' +
+      '<span class="club-rank-number">' + rank + '. plass</span>' +
+      '<strong class="club-name">' + escapeHtml(club.name) + '</strong>' +
+      '<span class="club-total">' + formatNumber.format(club.total) + ' <small>redskap</small></span>' +
+      '<span class="club-gap">' + gap + '</span><span class="club-podium-step" aria-hidden="true"></span></article>';
+  }).join('');
+
+  const remainder = topTen.slice(3);
+  list.innerHTML = remainder.map((club, index) => {
+    const rank = index + 4;
+    const previous = topTen[rank - 2];
+    const highlight = normalizedClubName(club.name).includes('karmoy sportsdykker') ? ' class="is-ksdk"' : '';
+    return '<li' + highlight + '><span class="club-list-rank">' + rank + '</span><strong>' + escapeHtml(club.name) +
+      '</strong><span class="club-list-total">' + formatNumber.format(club.total) +
+      '</span><small>' + formatClubDifference(previous.total - club.total) + ' bak ' + (rank - 1) + '.</small></li>';
+  }).join('');
+
+  const ksdk = ranked[ksdkIndex];
+  const ksdkRank = ksdkIndex + 1;
+  const ksdkGap = ksdkRank > 10
+    ? ' · ' + formatClubDifference(topTen[9].total - ksdk.total) + ' bak topp 10'
+    : '';
+  status.innerHTML = '<strong>KSDK er nr. ' + ksdkRank + '</strong><span>' +
+    formatNumber.format(ksdk.total) + ' redskap totalt' + ksdkGap + '</span>';
+  status.classList.toggle('is-top-ten', ksdkRank <= 10);
+  if (ksdkRank <= 10) {
+    const ksdkPlace = podium.querySelector('.ksdk') || list.querySelector('.is-ksdk');
+    if (ksdkPlace) ksdkPlace.setAttribute('aria-label', 'Karmøy Sportsdykkerklubb, plass ' + ksdkRank);
+    status.querySelector('strong').textContent += ' · markert på pallen';
+  }
+  note.textContent = 'Kilde: Fiskeridirektoratets funnstatistikk · alle år. KSDK er markert med turkis.';
+}
+
+async function loadClubLeaderboard() {
+  const status = $('#club-ksdk-status');
+  try {
+    const config = window.KYSTBLIKK_SUPABASE;
+    if (!config?.url || !config?.publishableKey) throw new Error('Supabase-lesetilgang mangler');
+    const endpoint = new URL(config.url + '/rest/v1/fiskeridir_club_gear_counts');
+    endpoint.search = new URLSearchParams({
+      select: 'club_name,total',
+      year: 'eq.Alle',
+      order: 'total.desc',
+      limit: '1000'
+    }).toString();
+    const response = await fetch(endpoint, {
+      headers: { apikey: config.publishableKey, Authorization: 'Bearer ' + config.publishableKey }
+    });
+    if (!response.ok) throw new Error('Klubbrangeringen kunne ikke hentes');
+    renderClubLeaderboard(await response.json());
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'Klubbrangeringen er ikke tilgjengelig akkurat nå.';
+    $('#club-podium').innerHTML = '';
+    $('#club-rank-list').innerHTML = '';
+    $('#club-leaderboard-note').textContent = 'Prøv å laste siden på nytt senere.';
+  }
+}
+
 document.addEventListener('DOMContentLoaded', load);
