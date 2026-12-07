@@ -134,8 +134,15 @@ function bindExternalLayerControls(baseLayers) {
       else if (visibilityLayer && map.hasLayer(visibilityLayer)) map.removeLayer(visibilityLayer);
     }
     if (target.id === 'toggle-chlorophyll') {
-      if (target.checked) chlorophyllLayer.addTo(map);
-      else if (chlorophyllLayer && map.hasLayer(chlorophyllLayer)) map.removeLayer(chlorophyllLayer);
+      const status = $('#chlorophyll-layer-status');
+      const date = $('#chlorophyll-date')?.value;
+      if (target.checked) {
+        chlorophyllLayer.addTo(map);
+        if (status) status.textContent = 'Klorofyll-a fra ' + new Intl.DateTimeFormat('nb-NO').format(new Date(date + 'T12:00:00')) + '. Skyer kan gi hull.';
+      } else {
+        if (chlorophyllLayer && map.hasLayer(chlorophyllLayer)) map.removeLayer(chlorophyllLayer);
+        if (status) status.textContent = 'Slå på laget for å vise satellittdata.';
+      }
     }
     if (target.id === 'chlorophyll-date' && chlorophyllLayer) {
       chlorophyllLayer.setParams({ TIME: target.value });
