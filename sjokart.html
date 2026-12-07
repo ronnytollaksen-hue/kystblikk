@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgqL5xjMZgYjX8vZ7aTs=" crossorigin="">
   <link rel="stylesheet" href="leaflet-fallback.css?v=20261201-3">
-  <link rel="stylesheet" href="styles.css?v=20261204-9">
+  <link rel="stylesheet" href="styles.css?v=20261207-1">
 </head>
 <body>
   <header class="site-header wrap">
@@ -47,6 +47,7 @@
             <label class="map-layer-choice compact"><input type="checkbox" id="toggle-places" checked><span><strong>Mine steder</strong></span></label>
             <label class="map-layer-choice compact"><input type="checkbox" id="toggle-webcams"><span><strong>Webkamera</strong></span></label>
             <label class="map-layer-choice compact"><input type="checkbox" id="toggle-wind"><span><strong>Vind</strong></span></label>
+            <label class="map-layer-choice compact"><input type="checkbox" id="toggle-visibility"><span><strong>Sikt</strong></span></label>
           </div>
         </fieldset>
         <div class="wind-legend" id="wind-legend" hidden>
@@ -54,16 +55,47 @@
           <div class="wind-scale" role="img" aria-label="Vindstyrke fra blå og grønn ved svak vind til gul, oransje, rød og lilla ved økende vind, i meter per sekund"><i></i></div>
           <div class="wind-scale-labels"><span>0</span><span>3</span><span>6</span><span>10</span><span>15+ m/s</span></div>
         </div>
+        <div class="visibility-legend" id="visibility-legend" aria-live="polite">
+          <div class="visibility-legend-heading"><strong>Siktobservasjoner</strong><span id="visibility-layer-status">Slå på laget for å hente rapporter.</span></div>
+          <div class="visibility-legend-items"><span><i class="good"></i> 8 m+</span><span><i class="fair"></i> 3–8 m</span><span><i class="poor"></i> Under 3 m</span><span><i class="old"></i> Eldre enn 48 t</span></div>
+        </div>
+        <button class="button primary visibility-report-button" type="button" id="visibility-report-open">Rapporter sikt</button>
         <label class="depth-opacity" for="depth-opacity"><span>Dybdekoter: <strong id="depth-opacity-value">75 %</strong></span><input id="depth-opacity" type="range" min="20" max="100" step="5" value="75"></label>
-        <p class="map-caution">Webkamera åpnes hos kameraeier. Tilgjengelighet og oppdateringsfrekvens varierer. Mortavika er et veikamera. Flyfoto kan gi en pekepinn på bunnforhold i klart og grunt vann, men viser ikke sikkert sand eller annen bunn der vannet er dypt eller uklart.</p>
+        <p class="map-caution">Siktlaget viser dykkeres rapporter fra de siste 30 dagene. Fargene viser siktmålingen; grå markører er eldre enn 48 timer. Ingen markør betyr at det ikke finnes en fersk rapport. Webkamera åpnes hos kameraeier. Flyfoto er ikke et sikkert mål på bunnforhold.</p>
       </form>
       <div class="map-card chart-card"><div id="sea-map" aria-label="Sjøkart ved Karmøy"></div><p class="chart-status" id="chart-status" aria-live="polite">Laster kart …</p></div>
     </section>
+      <dialog class="visibility-dialog" id="visibility-report-dialog" aria-labelledby="visibility-report-title">
+        <form class="visibility-report-form" id="visibility-report-form">
+          <div class="visibility-dialog-heading">
+            <div><p class="eyebrow">DYKKEROBSERVASJON</p><h2 id="visibility-report-title">Rapporter sikt</h2></div>
+            <button class="visibility-dialog-close" type="button" id="visibility-report-cancel" aria-label="Lukk">×</button>
+          </div>
+          <p class="visibility-dialog-intro">Registrer sikten du faktisk målte. Rapporten vises med sted og tidspunkt, uten navn.</p>
+          <div class="visibility-location-control">
+            <span>Sted i kartet</span><strong id="visibility-location-value">Velg stedet i kartet</strong>
+            <button class="button secondary" type="button" id="visibility-pick-location">Velg sted i kartet</button>
+          </div>
+          <label for="visibility-report-value">Sikt (meter)<input id="visibility-report-value" name="visibility_m" type="number" min="0" max="100" step="0.5" required inputmode="decimal" placeholder="For eksempel 4,5"></label>
+          <div class="visibility-field-grid">
+            <label for="visibility-report-depth">Dybde (meter)<input id="visibility-report-depth" name="depth_m" type="number" min="0" max="150" step="0.5" inputmode="decimal" placeholder="Valgfritt"></label>
+            <label for="visibility-report-time">Målt tidspunkt<input id="visibility-report-time" name="observed_at" type="datetime-local" required></label>
+          </div>
+          <label for="visibility-report-condition">Forhold i vannet
+            <select id="visibility-report-condition" name="conditions" required>
+              <option value="unknown">Ukjent årsak</option><option value="clear">Klart vann</option><option value="algae">Alger eller plankton</option><option value="runoff">Avrenning eller partikler</option><option value="stirred">Oppvirvlet bunn</option>
+            </select>
+          </label>
+          <p class="form-message" id="visibility-report-message" role="status" aria-live="polite"></p>
+          <div class="visibility-dialog-actions"><button class="button secondary" type="button" id="visibility-report-cancel-bottom">Avbryt</button><button class="button primary" id="visibility-submit" type="submit" disabled>Lagre siktobservasjon</button></div>
+        </form>
+      </dialog>
   </main>
   <footer class="wrap"><span>Kystblikk</span><span>Sjøkart for planlegging – ikke navigasjon</span></footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="map-layers.js?v=20261204-11" defer></script>
-  <script src="sjokart.js?v=20261206-1" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="sjokart.js?v=20261207-1" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>
