@@ -2,7 +2,7 @@
   "source": {
     "name": "Mattilsynets blåskjellvarsel",
     "url": "https://www.mattilsynet.no/mat-og-drikke/forbrukere/blaskjellvarsel",
-    "checked_at": "2026-12-05T07:20:22Z",
+    "checked_at": "2026-12-12T07:42:14Z",
     "season_message": "Vi tar ikke prøver av blåskjell i vinterhalvåret. Når sesongen starter igjen til våren, publiserer vi nye blåskjellvarsler.",
     "access_test": {
       "automatic_access_confirmed": true,
