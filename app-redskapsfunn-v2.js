@@ -128,6 +128,7 @@ function popupHtml(properties) {
   return `<div class="popup">
     <h3>${escapeHtml(properties.gearDetail || properties.gearGroup)}</h3>
     <dl>
+      <div><dt>Klubb</dt><dd>${escapeHtml(properties.club || "KSDK")}</dd></div>
       <div><dt>Funnet</dt><dd>${escapeHtml(dateText(properties.foundDate))}</dd></div>
       <div><dt>Funnår</dt><dd>${escapeHtml(properties.year || 'Ikke oppgitt')}</dd></div>
       <div><dt>Dybde</dt><dd>${escapeHtml(depthText(properties.depthMeters))}</dd></div>
@@ -149,6 +150,111 @@ function pointCoordinates(feature) {
   return [lat, lon];
 }
 
+const slettaa = {
+  name: 'Slettaa Dykkerklubb', enabled: false, pending: false,
+  layer: null, year: null, features: [], previousFilter: 'Alle'
+};
+
+function osloYear() {
+  return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', year: 'numeric' }).format(new Date()));
+}
+
+async function getSlettaaFeatures(year) {
+  const {url, publishableKey} = window.KYSTBLIKK_SUPABASE;
+  const endpoint = new URL(url + '/rest/v1/fiskeridir_gear_finds');
+  const features = [];
+  const size = 500;
+  for (let offset = 0; ; offset += size) {
+    endpoint.search = new URLSearchParams({
+      select: 'id,club_name,found_year,found_at,latitude,longitude,gear_group,tool_type,depth_m,seabed_conditions',
+      club_name: 'eq.' + slettaa.name, found_year: 'eq.' + year,
+      order: 'id.asc', limit: String(size), offset: String(offset)
+    });
+    const response = await fetch(endpoint, {
+      headers: { apikey: publishableKey, Authorization: 'Bearer ' + publishableKey },
+      credentials: 'omit', signal: AbortSignal.timeout(20000)
+    });
+    if (!response.ok) throw new Error('Kunne ikke hente funn fra Slettaa');
+    const rows = await response.json();
+    for (const row of rows) {
+      if (row.club_name !== slettaa.name || Number(row.found_year) !== year ||
+          row.id == null || row.longitude == null || row.latitude == null) continue;
+      const feature = {
+        id: 'slettaa:' + row.id,
+        geometry: { type: 'Point', coordinates: [row.longitude, row.latitude] },
+        properties: {
+          year, club: slettaa.name, foundDate: row.found_at || '',
+          gearDetail: row.gear_group || row.tool_type || 'Redskap',
+          depthMeters: row.depth_m ?? undefined, seabed: row.seabed_conditions
+        }
+      };
+      if (pointCoordinates(feature)) features.push(feature);
+    }
+    if (rows.length < size) break;
+  }
+  return uniqueFeatures(features);
+}
+
+function slettaaName(club) {
+  const label = escapeHtml(club.name);
+  if (club.name !== slettaa.name) return label;
+  return '<button type="button" class="slettaa-name" aria-pressed="false" aria-controls="map" aria-label="Vis eller skjul funn fra Slettaa Dykkerklubb i år">' + label + '</button>';
+}
+
+function drawSlettaa() {
+  if (!slettaa.layer) slettaa.layer = L.layerGroup();
+  const show = slettaa.enabled && slettaa.year === osloYear() &&
+    (state.filter === 'Alle' || Number(state.filter) === slettaa.year);
+  setLayerVisible(slettaa.layer, show);
+  return show ? slettaa.features : [];
+}
+
+async function toggleSlettaa() {
+  const message = $('#slettaa-message') || $('#club-leaderboard-note');
+  if (slettaa.pending) return;
+  if (!state.map) {
+    message.textContent = 'Kartet er ikke klart. Prøv igjen om litt.';
+    return;
+  }
+  if (slettaa.enabled) {
+    slettaa.enabled = false;
+    if (state.filter === String(slettaa.year)) setFilter(slettaa.previousFilter);
+    else drawMap();
+    message.textContent = '';
+  } else {
+    slettaa.pending = true;
+    const year = osloYear();
+    message.textContent = 'Henter funn fra Slettaa …';
+    try {
+      const points = await getSlettaaFeatures(year);
+      if (!points.length) {
+        message.textContent = 'Ingen kartfestede funn fra Slettaa i ' + year + '.';
+        return;
+      }
+      slettaa.layer.clearLayers();
+      for (const point of points) {
+        L.circleMarker(pointCoordinates(point), {
+          radius: 7, color: '#fff', weight: 2.5, fillColor: '#bc0036', fillOpacity: 1
+        }).bindPopup(popupHtml(point.properties)).addTo(slettaa.layer);
+      }
+      slettaa.features = points;
+      slettaa.year = year;
+      slettaa.previousFilter = state.filter;
+      slettaa.enabled = true;
+      setFilter(String(year), { fit: true });
+      message.textContent = 'Slettaa · ' + formatNumber.format(points.length) + ' funn i ' + year + ' · trykk på navnet igjen for å skjule.';
+    } catch (error) {
+      slettaa.enabled = false;
+      if (slettaa.layer) setLayerVisible(slettaa.layer, false);
+      message.textContent = 'Kunne ikke vise Slettaa. Trykk på navnet for å prøve igjen.';
+      console.error(error);
+    } finally {
+      slettaa.pending = false;
+    }
+  }
+  $$('.slettaa-name').forEach(button => button.setAttribute('aria-pressed', String(slettaa.enabled)));
+}
+
 function filteredFeatures() {
   return state.filter === 'Alle'
     ? state.features
@@ -168,9 +274,17 @@ function drawMap({ fit = false } = {}) {
     const id = feature.id || feature.properties?.id;
     if (id) state.markers.set(String(id), marker);
   });
-  $('#visible-count').textContent = formatNumber.format(visible.length);
-  if (fit && visible.length) {
-    const bounds = L.latLngBounds(visible.map(pointCoordinates));
+  const extra = drawSlettaa();
+  const shown = ($('#toggle-gear').checked ? visible : []).concat(extra);
+  $('#map-title').textContent = extra.length ? ($('#toggle-gear').checked ? 'KSDK og Slettaa' : slettaa.name) : 'KSDK-funn i kartet';
+  const key = $('#slettaa-key');
+  if (key) {
+    key.hidden = !extra.length;
+    key.textContent = 'Slettaa · ' + extra.length + ' funn i ' + slettaa.year;
+  }
+  $('#visible-count').textContent = formatNumber.format(shown.length);
+  if (fit && shown.length) {
+    const bounds = L.latLngBounds(shown.map(pointCoordinates));
     state.map.fitBounds(bounds.pad(.12), { maxZoom: 12 });
   }
 }
@@ -211,7 +325,7 @@ function bindExternalLayerControls(baseLayers) {
       $('#depth-opacity').disabled = !target.checked;
     }
     if (target.id === 'toggle-seamarks') setLayerVisible(state.seamarkLayer, target.checked);
-    if (target.id === 'toggle-gear') setLayerVisible(state.layer, target.checked);
+    if (target.id === 'toggle-gear') { setLayerVisible(state.layer, target.checked); drawMap(); }
   });
 
   const opacity = $('#depth-opacity');
@@ -460,7 +574,7 @@ function renderClubLeaderboard(rows, year) {
     const width = Math.max(club.total > 0 ? 2 : 0, club.total / maxTotal * 100);
     return '<li class="club-bar-row' + (isKsdk ? ' is-ksdk' : '') + '">' +
       '<div class="club-bar-label"><span class="club-bar-rank">' + rank + '</span>' +
-      '<strong class="club-bar-name" title="' + escapeHtml(club.name) + '">' + escapeHtml(club.name) + '</strong>' +
+      '<strong class="club-bar-name" title="' + escapeHtml(club.name) + '">' + slettaaName(club) + '</strong>' +
       '<span class="club-bar-total">' + formatNumber.format(club.total) + '</span></div>' +
       '<div class="club-bar-track" role="img" aria-label="' + escapeHtml(club.name) + ': ' + formatNumber.format(club.total) + ' funn">' +
       '<span style="width:' + width + '%"></span></div><small class="club-bar-gap">' + gap + '</small></li>';
@@ -471,7 +585,7 @@ function renderClubLeaderboard(rows, year) {
     const isKsdk = normalizedClubName(club.name).includes('karmoy sportsdykker');
     const gap = rank === 1 ? 'Leder' : formatClubDifference(topTen[index - 1].total - club.total);
     return '<tr' + (isKsdk ? ' class="is-ksdk"' : '') + '><td>' + rank + '</td><th scope="row">' +
-      escapeHtml(club.name) + (isKsdk ? '<span class="club-ksdk-tag">KSDK</span>' : '') +
+      slettaaName(club) + (isKsdk ? '<span class="club-ksdk-tag">KSDK</span>' : '') +
       '</th><td>' + formatNumber.format(club.total) + '</td><td>' + gap + '</td></tr>';
   }).join('');
 
@@ -488,6 +602,9 @@ function renderClubLeaderboard(rows, year) {
 }
 
 function bindClubLeaderboardToggle() {
+  $('#klubbrangering').addEventListener('click', event => {
+    if (event.target.closest('.slettaa-name')) toggleSlettaa();
+  });
   const buttons = [...document.querySelectorAll('[data-club-view]')];
   const chart = $('#club-chart-view');
   const table = $('#club-table-view');
@@ -508,7 +625,7 @@ async function loadClubLeaderboard() {
   try {
     const config = window.KYSTBLIKK_SUPABASE;
     if (!config?.url || !config?.publishableKey) throw new Error('Supabase-lesetilgang mangler');
-    const year = new Date().getFullYear();
+    const year = osloYear();
     const endpoint = new URL(config.url + '/rest/v1/fiskeridir_club_gear_counts');
     endpoint.search = new URLSearchParams({
       select: 'club_name,total',
@@ -524,8 +641,8 @@ async function loadClubLeaderboard() {
   } catch (error) {
     console.error(error);
     status.textContent = 'Klubbrangeringen er ikke tilgjengelig akkurat nå.';
-    $('#club-podium').innerHTML = '';
-    $('#club-rank-list').innerHTML = '';
+    $('#club-chart-list').innerHTML = '';
+    $('#club-table-body').innerHTML = '';
     $('#club-leaderboard-note').textContent = 'Prøv å laste siden på nytt senere.';
   }
 }
