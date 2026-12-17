@@ -152,7 +152,7 @@ function pointCoordinates(feature) {
 
 const slettaa = {
   name: 'Slettaa Dykkerklubb', enabled: false, pending: false,
-  layer: null, year: null, features: [], previousFilter: 'Alle'
+  layer: null, year: null, features: []
 };
 
 function osloYear() {
@@ -205,6 +205,11 @@ function drawSlettaa() {
   if (!slettaa.layer) slettaa.layer = L.layerGroup();
   const show = slettaa.enabled && slettaa.year === osloYear() &&
     (state.filter === 'Alle' || Number(state.filter) === slettaa.year);
+  if (slettaa.enabled) {
+    $('#slettaa-message').textContent = show
+      ? 'Slettaa · mørkerøde punkter med hvit kant · trykk på navnet igjen for å skjule.'
+      : 'Slettaa vises bare for inneværende år. Velg årets kartfilter eller Alle år.';
+  }
   setLayerVisible(slettaa.layer, show);
   return show ? slettaa.features : [];
 }
@@ -218,8 +223,7 @@ async function toggleSlettaa() {
   }
   if (slettaa.enabled) {
     slettaa.enabled = false;
-    if (state.filter === String(slettaa.year)) setFilter(slettaa.previousFilter);
-    else drawMap();
+    drawMap();
     message.textContent = '';
   } else {
     slettaa.pending = true;
@@ -239,10 +243,9 @@ async function toggleSlettaa() {
       }
       slettaa.features = points;
       slettaa.year = year;
-      slettaa.previousFilter = state.filter;
       slettaa.enabled = true;
-      setFilter(String(year), { fit: true });
-      message.textContent = 'Slettaa · ' + formatNumber.format(points.length) + ' funn i ' + year + ' · trykk på navnet igjen for å skjule.';
+      drawMap({ fit: true });
+
     } catch (error) {
       slettaa.enabled = false;
       if (slettaa.layer) setLayerVisible(slettaa.layer, false);
@@ -280,9 +283,9 @@ function drawMap({ fit = false } = {}) {
   const key = $('#slettaa-key');
   if (key) {
     key.hidden = !extra.length;
-    key.textContent = 'Slettaa · ' + extra.length + ' funn i ' + slettaa.year;
+    key.textContent = 'Slettaa Dykkerklubb · ' + slettaa.year;
   }
-  $('#visible-count').textContent = formatNumber.format(shown.length);
+  $('#visible-count').textContent = formatNumber.format($('#toggle-gear').checked ? visible.length : 0);
   if (fit && shown.length) {
     const bounds = L.latLngBounds(shown.map(pointCoordinates));
     state.map.fitBounds(bounds.pad(.12), { maxZoom: 12 });
