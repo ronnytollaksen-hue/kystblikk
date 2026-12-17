@@ -9,9 +9,16 @@
   <meta name="description" content="Kart over redskap funnet av Karmøy Sportsdykkerklubb.">
   <title>Redskapsfunn | Kystblikk</title>
   <link rel="preconnect" href="https://unpkg.com">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynJfKkMZgqL5xjMZgYjX8vZ7aTs=" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="leaflet-fallback.css?v=20261201-3">
   <link rel="stylesheet" href="styles.css?v=20261204-8">
+  <style>
+    #klubbrangering .slettaa-name { all: unset; display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    #klubbrangering .slettaa-name:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+    #klubbrangering .slettaa-name[aria-pressed="true"] { color: #ff91ac; text-decoration: underline; text-underline-offset: .2em; }
+    #slettaa-message:empty, #slettaa-key[hidden] { display:none }
+    #slettaa-message:not(:empty)::before, #slettaa-key::before { content:""; display:inline-block; width:.8em; height:.8em; border-radius:50%; background:#bc0036; border:2px solid white; vertical-align:middle; margin-right:.45em; }
+  </style>
 </head>
 <body>
   <header class="site-header wrap">
@@ -89,14 +96,16 @@
         </div>
       </div>
       <div class="club-ksdk-status" id="club-ksdk-status" aria-live="polite">Henter KSDKs plassering …</div>
+      <p id="slettaa-message" class="club-leaderboard-note" role="status"></p>
       <p class="club-leaderboard-note" id="club-leaderboard-note">Kilde: Fiskeridirektoratets funnstatistikk. KSDK er markert med turkis.</p>
     </section>
 
     <section class="chart-layout gear-chart-layout wrap" id="kart" aria-labelledby="map-title">
       <div class="map-section-heading">
         <div><p class="eyebrow">SJØKART</p><h2 id="map-title">KSDK-funn i kartet</h2></div>
-        <p><strong id="visible-count">–</strong> funn vises · siste funn <span id="latest-date">–</span></p>
+        <p><strong id="visible-count">–</strong> funn vises · siste KSDK-funn <span id="latest-date">–</span></p>
       </div>
+      <p id="slettaa-key" hidden></p>
       <form class="map-layer-panel" id="map-layer-panel">
         <fieldset class="map-layer-group">
           <legend>Grunnkart</legend>
@@ -151,7 +160,7 @@
   <script src="map-layers.js?v=20261204-9" defer></script>
   <script src="supabase-config.js?v=20261202-1" defer></script>
   <script src="gear-config.js?v=20261202-1" defer></script>
-  <script src="app-redskapsfunn-v2.js?v=20261207-4" defer></script>
+  <script src="app-redskapsfunn-v2.js?v=20261217-slettaa" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>
