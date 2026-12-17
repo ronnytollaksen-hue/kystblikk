@@ -137,6 +137,18 @@ function popupHtml(properties) {
   </div>`;
 }
 
+function bindFindDetails(marker, properties) {
+  const html = popupHtml(properties);
+  marker.bindPopup(html);
+  if (window.matchMedia('(any-hover: hover)').matches) {
+    marker.bindTooltip(html, {
+      className: 'find-details', direction: 'auto', offset: [10, 0], opacity: 1
+    });
+    marker.on('popupopen', () => marker.closeTooltip());
+  }
+  return marker;
+}
+
 function markerStyle(properties) {
   return { radius: 7, color: '#002231', weight: 2, fillColor: yearColor(properties.year), fillOpacity: .92 };
 }
@@ -237,9 +249,9 @@ async function toggleSlettaa() {
       }
       slettaa.layer.clearLayers();
       for (const point of points) {
-        L.circleMarker(pointCoordinates(point), {
+        bindFindDetails(L.circleMarker(pointCoordinates(point), {
           radius: 7, color: '#fff', weight: 2.5, fillColor: '#bc0036', fillOpacity: 1
-        }).bindPopup(popupHtml(point.properties)).addTo(slettaa.layer);
+        }), point.properties).addTo(slettaa.layer);
       }
       slettaa.features = points;
       slettaa.year = year;
@@ -271,8 +283,9 @@ function drawMap({ fit = false } = {}) {
   state.markers.clear();
   const visible = filteredFeatures().filter(pointCoordinates);
   visible.forEach((feature) => {
-    const marker = L.circleMarker(pointCoordinates(feature), markerStyle(feature.properties))
-      .bindPopup(popupHtml(feature.properties))
+    const marker = bindFindDetails(
+      L.circleMarker(pointCoordinates(feature), markerStyle(feature.properties)), feature.properties
+    )
       .addTo(state.layer);
     const id = feature.id || feature.properties?.id;
     if (id) state.markers.set(String(id), marker);
