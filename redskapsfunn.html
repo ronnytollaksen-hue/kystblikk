@@ -18,6 +18,9 @@
     #klubbrangering .slettaa-name[aria-pressed="true"] { color: #ff91ac; text-decoration: underline; text-underline-offset: .2em; }
     #slettaa-message:empty, #slettaa-key[hidden] { display:none }
     #slettaa-message:not(:empty)::before, #slettaa-key::before { content:""; display:inline-block; width:.8em; height:.8em; border-radius:50%; background:#bc0036; border:2px solid white; vertical-align:middle; margin-right:.45em; }
+    .leaflet-tooltip.find-details { background:#062838; color:var(--ink); border:1px solid #356174; border-radius:12px; padding:12px 15px; white-space:normal; width:248px; pointer-events:none; }
+    .leaflet-tooltip.find-details::before { display:none; }
+    .find-details .popup dd { overflow-wrap:anywhere; }
   </style>
 </head>
 <body>
@@ -160,7 +163,7 @@
   <script src="map-layers.js?v=20261204-9" defer></script>
   <script src="supabase-config.js?v=20261202-1" defer></script>
   <script src="gear-config.js?v=20261202-1" defer></script>
-  <script src="app-redskapsfunn-v2.js?v=20261217-slettaa2" defer></script>
+  <script src="app-redskapsfunn-v2.js?v=20261217-funndetaljer" defer></script>
   <script src="konto.js?v=20261202-1" defer></script>
 </body>
 </html>
