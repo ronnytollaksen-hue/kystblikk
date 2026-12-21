@@ -26,7 +26,7 @@ body {
 button, a { font: inherit; }
 button { color: var(--mint); }
 a { color: inherit; }
-.wrap { width: min(1160px, calc(100% - 32px)); margin-inline: auto; }
+.wrap { width: min(1360px, calc(100% - 48px)); margin-inline: auto; }
 .site-header { display: flex; justify-content: space-between; align-items: center; padding-block: 20px; }
 .header-actions { display: flex; align-items: center; gap: 10px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
@@ -135,7 +135,7 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .map-section { gap: 22px; }
 }
 @media (max-width: 600px) {
-  .wrap { width: min(100% - 20px, 1160px); }
+  .wrap { width: min(100% - 20px, 1360px); }
   .site-header { padding-block: 14px; }
   .data-status span { display: none; }
   .header-actions { gap: 7px; }
