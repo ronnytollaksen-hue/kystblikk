@@ -36,9 +36,19 @@
   function dayObject(key) {
     return new Date(key + 'T12:00:00');
   }
-  function weatherIcon(code, label) {
+  function weatherIcon(code, label, rain = null) {
     if (!valid(code)) return '<span class="weather-icon-missing">–</span>';
-    return weatherSymbol(weatherKind(Number(code)), label || weatherText(Number(code)));
+    let icon = weatherSymbol(weatherKind(Number(code)), label || weatherText(Number(code)));
+    if (valid(rain)) {
+      const amount = Number(rain);
+      const [fill, stroke] = amount >= 8 ? ['#566574', '#354554']
+        : amount >= 3 ? ['#8797a4', '#657685']
+          : amount >= 1 ? ['#bbc8d1', '#91a3b0']
+            : amount >= 0.3 ? ['#e8f2f7', '#b9d0da']
+              : ['#f7fcff', '#c2e2ec'];
+      icon = icon.replace('<svg class="weather-svg', '<svg style="--wx-cloud-fill:' + fill + ';--wx-cloud-stroke:' + stroke + '" class="weather-svg');
+    }
+    return icon;
   }
   function codeMode(values) {
     if (!values.length) return null;
@@ -55,21 +65,24 @@
       const key = String(value).slice(0, 10);
       if (key < startDate) return;
       if (!groups.has(key)) groups.set(key, {
-        key, codes: [], periods: periods.map(() => []), temperatures: [], rainfall: [],
+        key, codes: [], periods: periods.map(() => []), periodRainfall: periods.map(() => 0), temperatures: [], rainfall: [],
         winds: [], gusts: [], windDirection: null, peakWind: -1
       });
       const group = groups.get(key);
       const hour = Number(String(value).slice(11, 13));
+      const periodIndex = periods.findIndex((period) => hour >= period.start && hour <= period.end);
       const code = hourly.weather_code?.[index];
       if (valid(code)) {
         group.codes.push(Number(code));
-        const periodIndex = periods.findIndex((period) => hour >= period.start && hour <= period.end);
         if (periodIndex >= 0) group.periods[periodIndex].push(Number(code));
       }
       const temp = hourly.temperature_2m?.[index];
       if (valid(temp)) group.temperatures.push(Number(temp));
       const rain = hourly.precipitation?.[index];
-      if (valid(rain)) group.rainfall.push(Number(rain));
+      if (valid(rain)) {
+        group.rainfall.push(Number(rain));
+        if (periodIndex >= 0) group.periodRainfall[periodIndex] += Number(rain);
+      }
       const wind = hourly.wind_speed_10m?.[index];
       const gust = hourly.wind_gusts_10m?.[index];
       const directionValue = hourly.wind_direction_10m?.[index];
@@ -140,7 +153,7 @@
     const maxRain = Math.max(1, ...days.map((day) => day.rain || 0));
     const maxWind = Math.max(1, ...days.map((day) => day.wind || 0));
     weekGraph.innerHTML = days.map((day) => {
-      const icon = weatherIcon(day.code, valid(day.code) ? weatherText(day.code) : 'Ukjent vær');
+      const icon = weatherIcon(day.code, valid(day.code) ? weatherText(day.code) : 'Ukjent vær', day.rain);
       return '<button class="weather-graph-day" type="button" data-weather-day="' + day.key + '">' +
         '<span class="weather-graph-day-name"><strong>' + esc(day.label) + '</strong>' + icon + '<small>' + (valid(day.high) ? fmt(day.high) + '° / ' + fmt(day.low) + '°' : '–') + '</small></span>' +
         '<span class="weather-graph-metric"><span>Nedbør</span><i class="weather-graph-track"><b style="width:' + ((day.rain || 0) / maxRain * 100) + '%"></b></i><strong>' + (valid(day.rain) ? fmt(day.rain, 1) + ' mm' : '–') + '</strong></span>' +
@@ -189,7 +202,7 @@
     }
     $('#weather-hourly-table').innerHTML = '<table class="weather-hourly-table"><thead><tr><th scope="col">Tid</th><th scope="col">Vær</th><th scope="col">Temp.</th><th scope="col">Nedbør mm</th><th scope="col">Vind(kast) m/s</th></tr></thead><tbody>' +
       rows.map((row) => {
-        const symbol = weatherIcon(row.code, valid(row.code) ? weatherText(row.code) : 'Ukjent vær');
+        const symbol = weatherIcon(row.code, valid(row.code) ? weatherText(row.code) : 'Ukjent vær', row.rain);
         const wind = valid(row.speed) ? fmt(row.speed) + (valid(row.gust) ? ' (' + fmt(row.gust) + ')' : '') : '–';
         const arrow = valid(row.degrees) && valid(row.speed) ? directionSymbol(Number(row.degrees), windStrength(Number(row.speed)), 'wind') : '';
         return '<tr><th scope="row">' + timeFormat.format(row.time) + '</th><td class="weather-hourly-icon">' + symbol + '</td><td class="weather-hourly-temp">' + (valid(row.temp) ? fmt(row.temp) + '°' : '–') + '</td><td class="weather-hourly-precip">' + (valid(row.rain) ? fmt(row.rain, 1) : '–') + '</td><td><span class="weather-hourly-wind">' + wind + ' ' + arrow + '</span></td></tr>';
