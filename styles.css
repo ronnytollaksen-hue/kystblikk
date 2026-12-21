@@ -638,7 +638,7 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 /* Weather, wind and current symbols */
 .graphic-symbol { position: absolute; z-index: 2; top: 12px; right: 14px; width: 58px; height: 58px; }
 .graphic-symbol svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.weather-svg .wx-cloud { fill: #d8f4ff; stroke: #88cfe6; stroke-width: 2; }
+.weather-svg .wx-cloud { fill: var(--wx-cloud-fill, #d8f4ff); stroke: var(--wx-cloud-stroke, #88cfe6); stroke-width: 2; }
 .weather-svg .wx-sun { fill: #ffd76a; stroke: #ffb84c; stroke-width: 2; }
 .weather-svg .wx-ray, .weather-svg .wx-rain, .weather-svg .wx-snow, .weather-svg .wx-fog { fill: none; stroke-linecap: round; stroke-width: 3; }
 .weather-svg .wx-ray { stroke: #ffd76a; }
