@@ -186,12 +186,18 @@ function createWindOverlay() {
   const context = canvas.getContext('2d');
   const status = $('#wind-layer-status');
   const legend = $('#wind-legend');
+  const timeSlider = $('#wind-time-slider');
+  const timeLabel = $('#wind-time-label');
+  const playButton = $('#wind-time-play');
   const baseParticleCount = 360;
   let enabled = false;
   let animationFrame = 0;
   let refreshTimer = 0;
   let abortController;
   let grid;
+  let forecastTimes = [];
+  let forecastFrames = [];
+  let playbackTimer = 0;
   let particles = [];
   let lastFrame = 0;
   let lastFetchCenter;
@@ -232,16 +238,51 @@ function createWindOverlay() {
   }
   function parseWindData(payload, rows, cols, south, north, west, east) {
     const locations = Array.isArray(payload) ? payload : [payload];
-    const cells = locations.map((location) => {
-      const current = location && location.current;
-      if (!current || !Number.isFinite(Number(current.wind_speed_10m)) || !Number.isFinite(Number(current.wind_direction_10m))) return null;
-      const speed = Number(current.wind_speed_10m);
-      const direction = Number(current.wind_direction_10m) * Math.PI / 180;
-      return { speed, east: -Math.sin(direction) * speed, north: -Math.cos(direction) * speed };
+    const times = locations[0]?.hourly?.time;
+    if (!Array.isArray(times) || !times.length || locations.length !== rows * cols) throw new Error('Ufullstendige vindprognoser');
+    const frames = times.map((time, index) => {
+      const cells = locations.map((location) => {
+        const hourly = location?.hourly;
+        const speed = Number(hourly?.wind_speed_10m?.[index]);
+        const degrees = Number(hourly?.wind_direction_10m?.[index]);
+        if (!Number.isFinite(speed) || !Number.isFinite(degrees)) return null;
+        const direction = degrees * Math.PI / 180;
+        return { speed, east: -Math.sin(direction) * speed, north: -Math.cos(direction) * speed };
+      });
+      if (cells.some((cell) => !cell)) throw new Error('Ufullstendige vindprognoser');
+      return { rows, cols, south, north, west, east, cells, fetchedAt: Date.now() };
     });
-    if (cells.length !== rows * cols || cells.some((cell) => !cell)) throw new Error('Ufullstendige vinddata');
-    return { rows, cols, south, north, west, east, cells, fetchedAt: Date.now() };
+    return { times, frames };
   }
+  function renderForecast(index = Number(timeSlider.value)) {
+    if (!forecastFrames.length) return;
+    const safeIndex = Math.max(0, Math.min(forecastFrames.length - 1, Number(index) || 0));
+    timeSlider.value = String(safeIndex);
+    grid = forecastFrames[safeIndex];
+    drawWindField();
+    const date = new Date(forecastTimes[safeIndex]);
+    timeLabel.textContent = new Intl.DateTimeFormat('nb-NO', {
+      weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo'
+    }).format(date);
+    updateStatus('Vindprognose for ' + timeLabel.textContent + ' · m/s');
+  }
+  function stopPlayback() {
+    clearInterval(playbackTimer);
+    playbackTimer = 0;
+    playButton.textContent = '▶';
+    playButton.setAttribute('aria-label', 'Spill av vindprognosen');
+  }
+  timeSlider.addEventListener('input', () => renderForecast(timeSlider.value));
+  playButton.addEventListener('click', () => {
+    if (playbackTimer) { stopPlayback(); return; }
+    if (!forecastFrames.length) return;
+    playButton.textContent = 'Ⅱ';
+    playButton.setAttribute('aria-label', 'Pause vindprognosen');
+    playbackTimer = window.setInterval(() => {
+      const next = Number(timeSlider.value) + 3;
+      renderForecast(next >= forecastFrames.length ? 0 : next);
+    }, 1200);
+  });
   function drawWindField() {
     const width = fieldCanvas.clientWidth;
     const height = fieldCanvas.clientHeight;
@@ -292,24 +333,28 @@ function createWindOverlay() {
     if (!enabled) return;
     const center = map.getCenter();
     const zoom = map.getZoom();
-    if (!force && grid && lastFetchCenter && Date.now() - grid.fetchedAt < 15 * 60 * 1000
+    if (!force && forecastFrames.length && lastFetchCenter && Date.now() - forecastFrames[0].fetchedAt < 15 * 60 * 1000
       && center.distanceTo(lastFetchCenter) < 18000 && Math.abs(zoom - lastFetchZoom) < 2) return;
     if (abortController) abortController.abort();
     abortController = new AbortController();
-    updateStatus('Henter vinddata …');
+    updateStatus('Henter vindprognose …');
     const extent = boundsGrid();
     const latitudes = extent.coordinates.map((point) => point.lat).join(',');
     const longitudes = extent.coordinates.map((point) => point.lon).join(',');
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitudes}&longitude=${longitudes}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=Europe%2FOslo`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitudes}&longitude=${longitudes}&hourly=wind_speed_10m,wind_direction_10m&forecast_days=7&wind_speed_unit=ms&timezone=Europe%2FOslo`;
     try {
       const response = await fetch(url, { signal: abortController.signal, headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error(`Vindkilden svarte ${response.status}`);
-      grid = parseWindData(await response.json(), extent.rows, extent.cols, extent.south, extent.north, extent.west, extent.east);
-      drawWindField();
+      const forecast = parseWindData(await response.json(), extent.rows, extent.cols, extent.south, extent.north, extent.west, extent.east);
+      forecastTimes = forecast.times;
+      forecastFrames = forecast.frames;
+      timeSlider.max = String(forecastFrames.length - 1);
+      timeSlider.step = '3';
+      timeSlider.disabled = false;
+      playButton.disabled = false;
+      renderForecast(Math.min(Number(timeSlider.value) || 0, forecastFrames.length - 1));
       lastFetchCenter = center;
       lastFetchZoom = zoom;
-      const time = new Intl.DateTimeFormat('no-NO', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Oslo' }).format(new Date());
-      updateStatus(`Vindprognose hentet kl. ${time} · m/s`);
     } catch (error) {
       if (error.name === 'AbortError') return;
       updateStatus('Vinddata kunne ikke lastes akkurat nå.', true);
@@ -394,6 +439,7 @@ function createWindOverlay() {
     if (!value) {
       cancelAnimationFrame(animationFrame);
       clearInterval(refreshTimer);
+      stopPlayback();
       if (abortController) abortController.abort();
       context.clearRect(0, 0, canvas.width, canvas.height);
       fieldContext.clearRect(0, 0, fieldCanvas.width, fieldCanvas.height);
