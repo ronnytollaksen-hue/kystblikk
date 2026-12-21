@@ -26,7 +26,7 @@ body {
 button, a { font: inherit; }
 button { color: var(--mint); }
 a { color: inherit; }
-.wrap { width: min(1360px, calc(100% - 48px)); margin-inline: auto; }
+.wrap { width: min(94vw, 1800px); margin-inline: auto; }
 .site-header { display: flex; justify-content: space-between; align-items: center; padding-block: 20px; }
 .header-actions { display: flex; align-items: center; gap: 10px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
