@@ -152,7 +152,7 @@
   function hourlyRows(day) {
     const hourly = detailState.weather?.hourly;
     if (!Array.isArray(hourly?.time)) return [];
-    const cutoff = day.key === dayKey(selectedForecastTime) ? selectedForecastTime.getTime() : day.date.getTime();
+    const cutoff = day.key === dayKey(selectedForecastTime) ? selectedForecastTime.getTime() : new Date(day.key + 'T00:00:00').getTime();
     return hourly.time.map((time, index) => ({ time, index, date: new Date(time) }))
       .filter((point) => String(point.time).slice(0, 10) === day.key && point.date.getTime() >= cutoff)
       .map((point) => {
