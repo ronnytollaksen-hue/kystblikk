@@ -1167,7 +1167,7 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .weather-day-nav { display: flex; gap: 6px; }
 .weather-day-nav .button, .weather-day-heading > .button { min-height: 34px; padding-inline: 10px; font-size: .68rem; white-space: nowrap; }
 .weather-day-nav button:disabled { opacity: .45; cursor: default; }
-.weather-hourly-table { min-width: 900px; }
+.weather-hourly-table { min-width: 0; table-layout: fixed; }
 .weather-hourly-table tbody th { color: var(--ink); font-size: .76rem; font-weight: 700; }
 .weather-hourly-icon svg { width: 32px; height: 32px; vertical-align: middle; }
 .weather-hourly-temp { color: #ff9a9e; white-space: nowrap; }
@@ -1205,7 +1205,13 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .weather-day-heading > .button { grid-column: 1; grid-row: 2; justify-self: start; }
   .weather-day-nav { grid-column: 2; grid-row: 2; }
   .weather-day-nav .button { min-height: 32px; padding-inline: 7px; font-size: .61rem; }
-  .weather-hourly-table { min-width: 820px; }
+  .weather-hourly-table { min-width: 0; table-layout: fixed; }
+  .weather-hourly-table th, .weather-hourly-table td { padding: 6px 3px; font-size: .65rem; }
+  .weather-hourly-table thead th { white-space: normal; font-size: .58rem; line-height: 1.15; }
+  .weather-hourly-table tbody th { font-size: .65rem; }
+  .weather-hourly-icon svg { width: 25px; height: 25px; }
+  .weather-hourly-wind { gap: 2px; font-size: .63rem; }
+  .weather-hourly-wind svg { width: 17px; height: 17px; }
 }
 
 @media (max-width: 600px) {
