@@ -1207,3 +1207,42 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .weather-day-nav .button { min-height: 32px; padding-inline: 7px; font-size: .61rem; }
   .weather-hourly-table { min-width: 820px; }
 }
+
+@media (max-width: 600px) {
+  .weather-week-table { display: block; min-width: 0; }
+  .weather-week-table thead { display: none; }
+  .weather-week-table tbody { display: grid; gap: 6px; padding: 6px; }
+  .weather-week-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(112px, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "day temp rain" "periods periods wind";
+    align-items: center;
+    gap: 3px 5px;
+    padding: 6px;
+    border: 1px solid rgba(100,237,200,.16);
+    border-radius: 10px;
+    background: rgba(0,19,31,.34);
+  }
+  .weather-week-table tbody th { grid-area: day; min-width: 0; padding: 3px; }
+  .weather-week-table tbody td { min-width: 0; padding: 3px 2px; border: 0; }
+  .weather-week-table tbody td:nth-child(2) { grid-area: periods; }
+  .weather-week-table tbody td:nth-child(3) { grid-area: temp; }
+  .weather-week-table tbody td:nth-child(4) { grid-area: rain; }
+  .weather-week-table tbody td:nth-child(5) { grid-area: wind; }
+  .weather-week-table tbody td:nth-child(3)::before,
+  .weather-week-table tbody td:nth-child(4)::before,
+  .weather-week-table tbody td:nth-child(5)::before {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: .54rem;
+    line-height: 1.1;
+    content: attr(data-label);
+  }
+  .weather-day-select { font-size: .68rem; line-height: 1.2; }
+  .weather-week-temp, .weather-week-precip, .weather-week-wind { font-size: .68rem; }
+  .weather-period-icons { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; }
+  .weather-period-icons > span small { font-size: .5rem; }
+  .weather-period-icons svg { width: 26px; height: 26px; }
+  .weather-graph-day { grid-template-columns: 1fr; gap: 7px; }
+}
