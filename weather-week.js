@@ -187,12 +187,12 @@
       $('#weather-hourly-table').innerHTML = '<p class="weather-forecast-loading">Ingen timeverdier for denne dagen.</p>';
       return;
     }
-    $('#weather-hourly-table').innerHTML = '<table class="weather-hourly-table"><thead><tr><th scope="col">Tid</th><th scope="col">Vær</th><th scope="col">Temp.</th><th scope="col">Nedbør mm</th><th scope="col">Vind(kast) m/s</th><th scope="col">Vindbeskrivelse</th></tr></thead><tbody>' +
+    $('#weather-hourly-table').innerHTML = '<table class="weather-hourly-table"><thead><tr><th scope="col">Tid</th><th scope="col">Vær</th><th scope="col">Temp.</th><th scope="col">Nedbør mm</th><th scope="col">Vind(kast) m/s</th></tr></thead><tbody>' +
       rows.map((row) => {
         const symbol = weatherIcon(row.code, valid(row.code) ? weatherText(row.code) : 'Ukjent vær');
         const wind = valid(row.speed) ? fmt(row.speed) + (valid(row.gust) ? ' (' + fmt(row.gust) + ')' : '') : '–';
         const arrow = valid(row.degrees) && valid(row.speed) ? directionSymbol(Number(row.degrees), windStrength(Number(row.speed)), 'wind') : '';
-        return '<tr><th scope="row">' + timeFormat.format(row.time) + '</th><td class="weather-hourly-icon">' + symbol + '</td><td class="weather-hourly-temp">' + (valid(row.temp) ? fmt(row.temp) + '°' : '–') + '</td><td class="weather-hourly-precip">' + (valid(row.rain) ? fmt(row.rain, 1) : '–') + '</td><td><span class="weather-hourly-wind">' + wind + ' ' + arrow + '</span></td><td class="weather-hourly-description">' + esc(row.windText) + '</td></tr>';
+        return '<tr><th scope="row">' + timeFormat.format(row.time) + '</th><td class="weather-hourly-icon">' + symbol + '</td><td class="weather-hourly-temp">' + (valid(row.temp) ? fmt(row.temp) + '°' : '–') + '</td><td class="weather-hourly-precip">' + (valid(row.rain) ? fmt(row.rain, 1) : '–') + '</td><td><span class="weather-hourly-wind">' + wind + ' ' + arrow + '</span></td></tr>';
       }).join('') + '</tbody></table>';
   }
   function renderContent() {
