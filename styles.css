@@ -951,6 +951,11 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .wind-legend-heading span.error { color: #ff9aac; }
 .wind-scale { height: 8px; margin-top: 7px; border-radius: 99px; background: linear-gradient(90deg, #4e9fe8 0%, #43cf91 20%, #d9e65c 40%, #ffae43 60%, #f05b49 80%, #bb55d9 100%); }
 .wind-scale-labels { display: flex; justify-content: space-between; gap: 4px; margin-top: 2px; color: var(--muted); font-size: .63rem; font-variant-numeric: tabular-nums; }
+.wind-time-control { display: grid; grid-template-columns: 32px minmax(70px, 1fr) auto; align-items: center; gap: 8px; margin-top: 8px; }
+.wind-time-control input[type="range"] { width: 100%; min-width: 0; accent-color: var(--mint); cursor: pointer; }
+.wind-time-control > span { color: var(--ink); font-size: .67rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wind-time-play { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 50%; color: var(--mint); background: var(--panel-2); cursor: pointer; }
+.wind-time-play:disabled, .wind-time-control input:disabled { opacity: .5; cursor: default; }
 
 .map-use-place-prompt { display: grid; min-width: 180px; gap: 10px; }
 .map-use-place-prompt > strong { color: #effaff; font-size: .9rem; line-height: 1.3; }
