@@ -263,7 +263,8 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
 .subpage-hero { min-height: 190px; display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 30px; padding: 34px 40px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(135deg, rgba(4,37,51,.98), rgba(0,20,31,.94)); }
 .subpage-hero h1 { font-size: clamp(2.6rem, 6vw, 4.8rem); }
 .subpage-hero p:not(.eyebrow) { max-width: 720px; margin: 12px 0 0; color: var(--muted); }
-.chart-layout { display: grid; gap: 14px; padding-block: 4px 54px; }
+.chart-layout { display: grid; grid-template-columns: minmax(0, 1fr); width: min(94vw, 1800px); min-width: 0; gap: 14px; padding-block: 4px 54px; }
+.chart-layout > * { min-width: 0; }
 .map-layer-panel { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
 .map-layer-group { min-width: 0; margin: 0; padding: 0; border: 0; }
 .map-layer-group legend { margin-bottom: 7px; color: var(--mint); font-size: .72rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
