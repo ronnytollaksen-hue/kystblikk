@@ -145,7 +145,7 @@
     const periodIcons = (group) => periods.map((period, index) => {
       const code = codeMode(group.periods[index]);
       const label = period.label + ': ' + (valid(code) ? weatherText(code) : 'Ingen data');
-      return '<span title="' + esc(label) + '"><small>' + period.label.slice(0, 1) + '</small>' + weatherIcon(code, label) + '</span>';
+      return '<span title="' + esc(label) + '"><small>' + period.label.slice(0, 1) + '</small>' + weatherIcon(code, label, group.periodRainfall?.[index]) + '</span>';
     }).join('');
     weekTable.innerHTML = '<table class="weather-week-table"><thead><tr><th scope="col">Dag</th><th scope="col"><span class="weather-week-weather-heading">Vær</span><span class="weather-period-heading">' + periodHeader + '</span></th><th scope="col">Temperatur<br>høy / lav</th><th scope="col">Nedbør</th><th scope="col">Vind / kast</th></tr></thead><tbody>' +
       days.map((day) => '<tr data-weather-day="' + day.key + '" tabindex="0" aria-label="Vis timeprognose for ' + esc(day.label) + '"><th scope="row"><button type="button" class="weather-day-select" data-weather-day="' + day.key + '">' + esc(day.label) + '</button></th><td><div class="weather-period-icons">' + periodIcons(day) + '</div></td><td class="weather-week-temp" data-label="Temp.">' + (valid(day.high) ? fmt(day.high) + '°' : '–') + ' / <em>' + (valid(day.low) ? fmt(day.low) + '°' : '–') + '</em></td><td class="weather-week-precip" data-label="Nedbør">' + (valid(day.rain) ? fmt(day.rain, 1) + ' mm' : '–') + '</td><td class="weather-week-wind" data-label="Vind">' + (valid(day.wind) ? fmt(day.wind) : '–') + (valid(day.gust) ? ' (' + fmt(day.gust) + ')' : '') + ' m/s</td></tr>').join('') +
