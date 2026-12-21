@@ -134,8 +134,8 @@
       const label = period.label + ': ' + (valid(code) ? weatherText(code) : 'Ingen data');
       return '<span title="' + esc(label) + '"><small>' + period.label.slice(0, 1) + '</small>' + weatherIcon(code, label) + '</span>';
     }).join('');
-    weekTable.innerHTML = '<table class="weather-week-table"><thead><tr><th scope="col">Dag</th><th scope="col"><span class="weather-week-weather-heading">Vær</span><span class="weather-period-heading">' + periodHeader + '</span></th><th scope="col">Temperatur<br>høy / lav</th><th scope="col">Nedbør</th><th scope="col">Vind</th></tr></thead><tbody>' +
-      days.map((day) => '<tr data-weather-day="' + day.key + '" tabindex="0" aria-label="Vis timeprognose for ' + esc(day.label) + '"><th scope="row"><button type="button" class="weather-day-select" data-weather-day="' + day.key + '">' + esc(day.label) + '</button></th><td><div class="weather-period-icons">' + periodIcons(day) + '</div></td><td class="weather-week-temp" data-label="Temp.">' + (valid(day.high) ? fmt(day.high) + '°' : '–') + ' / <em>' + (valid(day.low) ? fmt(day.low) + '°' : '–') + '</em></td><td class="weather-week-precip" data-label="Nedbør">' + (valid(day.rain) ? fmt(day.rain, 1) + ' mm' : '–') + '</td><td class="weather-week-wind" data-label="Vind">' + (valid(day.wind) ? fmt(day.wind) + ' m/s' : '–') + '</td></tr>').join('') +
+    weekTable.innerHTML = '<table class="weather-week-table"><thead><tr><th scope="col">Dag</th><th scope="col"><span class="weather-week-weather-heading">Vær</span><span class="weather-period-heading">' + periodHeader + '</span></th><th scope="col">Temperatur<br>høy / lav</th><th scope="col">Nedbør</th><th scope="col">Vind / kast</th></tr></thead><tbody>' +
+      days.map((day) => '<tr data-weather-day="' + day.key + '" tabindex="0" aria-label="Vis timeprognose for ' + esc(day.label) + '"><th scope="row"><button type="button" class="weather-day-select" data-weather-day="' + day.key + '">' + esc(day.label) + '</button></th><td><div class="weather-period-icons">' + periodIcons(day) + '</div></td><td class="weather-week-temp" data-label="Temp.">' + (valid(day.high) ? fmt(day.high) + '°' : '–') + ' / <em>' + (valid(day.low) ? fmt(day.low) + '°' : '–') + '</em></td><td class="weather-week-precip" data-label="Nedbør">' + (valid(day.rain) ? fmt(day.rain, 1) + ' mm' : '–') + '</td><td class="weather-week-wind" data-label="Vind">' + (valid(day.wind) ? fmt(day.wind) : '–') + (valid(day.gust) ? ' (' + fmt(day.gust) + ')' : '') + ' m/s</td></tr>').join('') +
       '</tbody></table>';
     const maxRain = Math.max(1, ...days.map((day) => day.rain || 0));
     const maxWind = Math.max(1, ...days.map((day) => day.wind || 0));
@@ -144,7 +144,7 @@
       return '<button class="weather-graph-day" type="button" data-weather-day="' + day.key + '">' +
         '<span class="weather-graph-day-name"><strong>' + esc(day.label) + '</strong>' + icon + '<small>' + (valid(day.high) ? fmt(day.high) + '° / ' + fmt(day.low) + '°' : '–') + '</small></span>' +
         '<span class="weather-graph-metric"><span>Nedbør</span><i class="weather-graph-track"><b style="width:' + ((day.rain || 0) / maxRain * 100) + '%"></b></i><strong>' + (valid(day.rain) ? fmt(day.rain, 1) + ' mm' : '–') + '</strong></span>' +
-        '<span class="weather-graph-metric wind"><span>Vind</span><i class="weather-graph-track"><b style="width:' + ((day.wind || 0) / maxWind * 100) + '%"></b></i><strong>' + (valid(day.wind) ? fmt(day.wind) + ' m/s' : '–') + '</strong></span>' +
+        '<span class="weather-graph-metric wind"><span>Vind</span><i class="weather-graph-track"><b style="width:' + ((day.wind || 0) / maxWind * 100) + '%"></b></i><strong>' + (valid(day.wind) ? fmt(day.wind) : '–') + (valid(day.gust) ? ' (' + fmt(day.gust) + ')' : '') + ' m/s</strong></span>' +
         '</button>';
     }).join('');
     setWeekMode(weekMode);
