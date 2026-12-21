@@ -1100,3 +1100,110 @@ footer { display: flex; justify-content: space-between; gap: 20px; padding-block
   .club-table-scroll th, .club-table-scroll td { padding: 7px 8px; font-size: .68rem; }
   .club-ksdk-status { margin-top: 9px; padding: 7px 9px; font-size: .69rem; }
 }
+
+
+/* Combined weather tile and selectable week/hour forecast */
+.conditions-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.weather-wind-card { min-height: 198px; padding: 17px 18px 24px; }
+.weather-wind-card .weather-wind-title { margin: 0 0 8px; color: var(--muted); font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.weather-wind-grid { display: grid; grid-template-columns: 1fr 1fr; min-height: 130px; }
+.weather-wind-part { min-width: 0; padding: 3px 12px 0 0; }
+.weather-wind-part + .weather-wind-part { padding: 3px 0 0 12px; border-left: 1px solid rgba(166,193,204,.18); }
+.weather-wind-part-heading { display: flex; align-items: center; gap: 7px; min-height: 40px; color: var(--mint); font-size: .68rem; font-weight: 800; text-transform: uppercase; }
+.weather-wind-card .graphic-symbol { position: relative; inset: auto; flex: 0 0 38px; width: 38px; height: 38px; }
+.weather-wind-card .weather-wind-temperature { margin: 4px 0 7px; color: var(--ink); font-size: clamp(1.25rem, 2.2vw, 1.75rem); line-height: 1; letter-spacing: -.04em; }
+.weather-wind-card .weather-wind-part > small { position: relative; z-index: 1; display: block; margin-top: 4px; color: var(--muted); font-size: .68rem; line-height: 1.35; }
+.weather-wind-card .weather-wind-part > b { display: block; margin-top: 5px; color: var(--ink); font-size: .78rem; line-height: 1.2; }
+.weather-wind-card .condition-values { gap: 5px; margin: 0 0 5px; }
+.weather-wind-card .condition-values > div { grid-template-columns: 1fr auto; gap: 4px; padding-top: 5px; }
+.weather-wind-card .condition-values span { font-size: .65rem; }
+.weather-wind-card .condition-values strong, .weather-wind-card .condition-values b { font-size: .86rem; }
+.weather-wind-hint { position: absolute; right: 17px; bottom: 8px; z-index: 1; color: var(--mint) !important; font-size: .61rem !important; }
+.weather-forecast-dialog { width: min(1280px, calc(100vw - 28px)); max-height: min(94vh, 940px); padding: 0; border: 1px solid var(--line); border-radius: 22px; color: var(--ink); background: linear-gradient(145deg, #082b3d, #031b28); box-shadow: 0 30px 90px rgba(0,0,0,.62); overflow: auto; }
+.weather-forecast-dialog::backdrop { background: rgba(0,12,20,.82); backdrop-filter: blur(6px); }
+.weather-forecast-dialog [hidden] { display: none !important; }
+.weather-forecast-shell { display: grid; gap: 15px; padding: clamp(15px, 2.6vw, 28px); }
+.weather-forecast-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.weather-forecast-heading .eyebrow { margin: 0 0 4px; }
+.weather-forecast-heading h2 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.5rem); }
+.weather-forecast-heading > div > p:last-child { margin: 5px 0 0; color: var(--muted); font-size: .8rem; }
+.weather-week-toolbar { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 10px; }
+.weather-week-toolbar > p { margin: 0; color: var(--muted); font-size: .75rem; }
+.weather-week-view-toggle { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(0,19,31,.65); }
+.weather-week-view-toggle button { min-height: 34px; min-width: 82px; padding: 4px 12px; border: 0; border-radius: 999px; color: var(--muted); background: transparent; font: inherit; font-size: .77rem; font-weight: 800; cursor: pointer; }
+.weather-week-view-toggle button.active { color: #00131f; background: var(--mint); }
+.weather-week-table-wrap, .weather-hourly-table-wrap { overflow: auto; border: 1px solid rgba(100,237,200,.22); border-radius: 13px; background: rgba(0,19,31,.38); }
+.weather-week-table, .weather-hourly-table { width: 100%; border-collapse: collapse; text-align: center; }
+.weather-week-table { min-width: 720px; }
+.weather-week-table th, .weather-week-table td, .weather-hourly-table th, .weather-hourly-table td { padding: 8px 9px; border-bottom: 1px solid rgba(100,237,200,.16); }
+.weather-week-table thead th, .weather-hourly-table thead th { color: var(--muted); font-size: .7rem; font-weight: 700; white-space: nowrap; }
+.weather-week-table tbody th { text-align: left; }
+.weather-day-select { padding: 0; border: 0; color: var(--ink); background: transparent; font: inherit; font-size: .8rem; font-weight: 800; text-align: left; cursor: pointer; }
+.weather-day-select:hover, .weather-day-select:focus-visible { color: var(--mint); text-decoration: underline; }
+.weather-period-heading, .weather-period-icons { display: grid; grid-template-columns: repeat(4, minmax(34px, 1fr)); gap: 3px; }
+.weather-period-heading { margin-top: 5px; color: var(--muted); font-size: .55rem; font-weight: 600; }
+.weather-period-icons { align-items: center; }
+.weather-period-icons > span { display: grid; justify-items: center; color: var(--muted); font-size: .54rem; }
+.weather-period-icons svg { width: 31px; height: 31px; }
+.weather-week-temp { color: #ff9a9e; font-size: .82rem; white-space: nowrap; }
+.weather-week-temp em { color: var(--muted); font-style: normal; }
+.weather-week-precip { color: #68bfff; font-size: .82rem; white-space: nowrap; }
+.weather-week-wind { color: var(--ink); font-size: .82rem; white-space: nowrap; }
+.weather-week-table tbody tr { cursor: pointer; transition: background .15s ease; }
+.weather-week-table tbody tr:hover, .weather-week-table tbody tr:focus-within { background: rgba(100,237,200,.08); }
+.weather-week-table tbody tr:last-child th, .weather-week-table tbody tr:last-child td, .weather-hourly-table tbody tr:last-child th, .weather-hourly-table tbody tr:last-child td { border-bottom: 0; }
+.weather-week-graph { display: grid; gap: 7px; }
+.weather-graph-day { display: grid; grid-template-columns: minmax(145px, .9fr) minmax(180px, 1.1fr) minmax(180px, 1.1fr); align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 1px solid rgba(100,237,200,.18); border-radius: 11px; color: var(--ink); background: rgba(0,19,31,.4); text-align: left; cursor: pointer; }
+.weather-graph-day:hover, .weather-graph-day:focus-visible { border-color: var(--mint); background: rgba(100,237,200,.08); }
+.weather-graph-day-name { display: flex; align-items: center; gap: 8px; font-size: .76rem; font-weight: 800; }
+.weather-graph-day-name svg { width: 34px; height: 34px; }
+.weather-graph-metric { display: grid; grid-template-columns: 82px minmax(35px,1fr) auto; align-items: center; gap: 7px; font-size: .66rem; }
+.weather-graph-metric > span:first-child { color: var(--muted); }
+.weather-graph-track { height: 9px; overflow: hidden; border-radius: 99px; background: rgba(166,193,204,.16); }
+.weather-graph-track b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #35c6ef, #64edc8); }
+.weather-graph-metric.wind .weather-graph-track b { background: linear-gradient(90deg, #64edc8, #ffd76a); }
+.weather-day-heading { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.weather-day-heading h3 { margin: 0; color: var(--ink); font-size: clamp(1rem, 2.4vw, 1.3rem); text-align: center; }
+.weather-day-nav { display: flex; gap: 6px; }
+.weather-day-nav .button, .weather-day-heading > .button { min-height: 34px; padding-inline: 10px; font-size: .68rem; white-space: nowrap; }
+.weather-day-nav button:disabled { opacity: .45; cursor: default; }
+.weather-hourly-table { min-width: 900px; }
+.weather-hourly-table tbody th { color: var(--ink); font-size: .76rem; font-weight: 700; }
+.weather-hourly-icon svg { width: 32px; height: 32px; vertical-align: middle; }
+.weather-hourly-temp { color: #ff9a9e; white-space: nowrap; }
+.weather-hourly-precip { color: #68bfff; white-space: nowrap; }
+.weather-hourly-wind { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.weather-hourly-wind svg { width: 24px; height: 24px; }
+.weather-hourly-description { color: var(--muted); font-size: .74rem; white-space: nowrap; }
+.weather-forecast-loading { padding: 22px; color: var(--muted); text-align: center; }
+.weather-forecast-footnote { margin: 0; color: var(--muted); font-size: .69rem; text-align: center; }
+@media (max-width: 900px) {
+  .weather-week-table { min-width: 700px; }
+  .weather-graph-day { grid-template-columns: minmax(130px, .8fr) minmax(150px,1fr) minmax(150px,1fr); }
+}
+@media (max-width: 600px) {
+  .conditions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weather-wind-card { grid-column: 1 / -1; min-height: 188px; padding: 13px 12px 22px; }
+  .weather-wind-grid { min-height: 125px; }
+  .weather-wind-part { padding-right: 8px; }
+  .weather-wind-part + .weather-wind-part { padding-left: 8px; }
+  .weather-wind-part-heading { min-height: 36px; }
+  .weather-wind-card .graphic-symbol { flex-basis: 34px; width: 34px; height: 34px; }
+  .weather-wind-card .weather-wind-part > small { font-size: .62rem; }
+  .weather-wind-card .condition-values span { font-size: .59rem; }
+  .weather-wind-card .condition-values strong, .weather-wind-card .condition-values b { font-size: .74rem; }
+  .weather-wind-card .weather-wind-part > b { font-size: .68rem; }
+  .weather-forecast-dialog { width: calc(100vw - 12px); max-height: calc(100dvh - 12px); border-radius: 15px; }
+  .weather-forecast-shell { gap: 11px; padding: 13px 10px; }
+  .weather-week-toolbar { flex-wrap: wrap; gap: 7px; }
+  .weather-week-toolbar > p { width: 100%; text-align: center; }
+  .weather-week-table { min-width: 700px; }
+  .weather-graph-day { grid-template-columns: 1fr; gap: 7px; }
+  .weather-graph-metric { grid-template-columns: 64px minmax(30px,1fr) auto; }
+  .weather-day-heading { grid-template-columns: 1fr auto; gap: 8px; }
+  .weather-day-heading h3 { grid-column: 1 / -1; grid-row: 1; text-align: left; }
+  .weather-day-heading > .button { grid-column: 1; grid-row: 2; justify-self: start; }
+  .weather-day-nav { grid-column: 2; grid-row: 2; }
+  .weather-day-nav .button { min-height: 32px; padding-inline: 7px; font-size: .61rem; }
+  .weather-hourly-table { min-width: 820px; }
+}
